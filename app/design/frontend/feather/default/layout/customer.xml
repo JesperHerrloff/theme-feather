@@ -1,7 +1,9 @@
 <?xml version="1.0"?>
 <!--
-    Feather har inloggning och registrering. Övriga kundsidor (konto, adresser, glömt lösenord)
-    renderas med reservtemat, så deras handtag behövs inte här.
+    Customer pages. The account pages keep the core names customer_account_navigation and
+    my.account.wrapper, so the layout files of sales, newsletter, review, wishlist and other modules
+    add their links and pages as usual. Feather replaces their templates at the same paths.
+    Pages that are not in feather/supported/page_handles still fall back.
 -->
 <layout version="0.1.0">
     <customer_account_login translate="label">
@@ -33,4 +35,105 @@
             </block>
         </reference>
     </customer_account_create>
+    <customer_account_forgotpassword translate="label">
+        <label>Customer Forgot Password Form</label>
+        <reference name="head">
+            <action method="setTitle" translate="title" module="customer"><title>Forgot Your Password</title></action>
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="customer/account_forgotpassword" name="forgotPassword" template="customer/form/forgotpassword.phtml"/>
+        </reference>
+    </customer_account_forgotpassword>
+
+    <customer_account_changeforgotten translate="label">
+        <label>Reset Forgotten Customer Password</label>
+        <reference name="head">
+            <action method="setTitle" translate="title" module="customer"><title>Reset a Password</title></action>
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="customer/account_changeforgotten" name="changeForgottenPassword" template="customer/form/resetforgottenpassword.phtml"/>
+        </reference>
+    </customer_account_changeforgotten>
+
+    <customer_account_logoutsuccess translate="label">
+        <label>Customer Account Logout Success</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="core/template" name="customer_logout" template="customer/logout.phtml"/>
+        </reference>
+    </customer_account_logoutsuccess>
+
+    <!-- All account pages: navigation in the sidebar, the page in my.account.wrapper. -->
+    <customer_account translate="label">
+        <label>Customer My Account (All Pages)</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/2columns-left.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="page/html_wrapper" name="my.account.wrapper" translate="label">
+                <label>My Account Wrapper</label>
+                <action method="setElementClass"><value>space-y-8</value></action>
+            </block>
+        </reference>
+        <reference name="feather.sidebar">
+            <block type="customer/account_navigation" name="customer_account_navigation" before="-" template="customer/account/navigation.phtml">
+                <action method="addLink" translate="label" module="customer"><name>account</name><path>customer/account/</path><label>Account Dashboard</label></action>
+                <action method="addLink" translate="label" module="customer"><name>account_edit</name><path>customer/account/edit/</path><label>Account Information</label></action>
+                <action method="addLink" translate="label" module="customer"><name>address_book</name><path>customer/address/</path><label>Address Book</label></action>
+            </block>
+        </reference>
+    </customer_account>
+
+    <customer_account_index translate="label">
+        <label>Customer My Account Dashboard</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="customer/account_dashboard" name="customer_account_dashboard" template="customer/account/dashboard.phtml">
+                <block type="customer/account_dashboard_hello" name="customer_account_dashboard_hello" as="hello" template="customer/account/dashboard/hello.phtml"/>
+                <block type="core/template" name="customer_account_dashboard_top" as="top"/>
+                <block type="customer/account_dashboard_info" name="customer_account_dashboard_info" as="info" template="customer/account/dashboard/info.phtml"/>
+                <block type="customer/account_dashboard_address" name="customer_account_dashboard_address" as="address" template="customer/account/dashboard/address.phtml"/>
+            </block>
+        </reference>
+    </customer_account_index>
+
+    <customer_account_edit translate="label">
+        <label>Customer Account Edit Form</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="customer/form_edit" name="customer_edit" template="customer/form/edit.phtml"/>
+        </reference>
+    </customer_account_edit>
+
+    <customer_address_index translate="label">
+        <label>Customer My Account Address Book</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="customer/address_book" name="address_book" template="customer/address/book.phtml"/>
+        </reference>
+    </customer_address_index>
+
+    <customer_address_form translate="label">
+        <label>Customer My Account Address Edit Form</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="customer/address_edit" name="customer_address_edit" template="customer/address/edit.phtml"/>
+        </reference>
+    </customer_address_form>
 </layout>

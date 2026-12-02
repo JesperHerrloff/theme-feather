@@ -1,0 +1,56 @@
+<?php
+/**
+ * Drop-down, multiple select, radio buttons or checkboxes. Radio buttons and checkboxes are grouped
+ * in a fieldset whose legend is the option title. A required checkbox group uses
+ * featherRequiredGroup, since HTML cannot require "at least one" box.
+ *
+ * @var CtrlGuru_Feather_Block_Product_View_Options_Type_Select $this
+ */
+$option = $this->getOption();
+$optionId = (int) $option->getId();
+$type = $option->getType();
+$required = (bool) $option->getIsRequire();
+$chosen = $this->getPreconfiguredValueIds();
+$star = $required ? ' <span aria-hidden="true">*</span>' : '';
+$valueLabel = function (Mage_Catalog_Model_Product_Option_Value $value): string {
+    $price = strip_tags($this->getValuePriceText($value));
+    return $this->escapeHtml($value->getTitle()) . ($price !== '' ? ' ' . $price : '');
+};
+$isSelect = in_array($type, [Mage_Catalog_Model_Product_Option::OPTION_TYPE_DROP_DOWN, Mage_Catalog_Model_Product_Option::OPTION_TYPE_MULTIPLE], true);
+?>
+<?php if ($isSelect): ?>
+    <?php $multiple = $type === Mage_Catalog_Model_Product_Option::OPTION_TYPE_MULTIPLE ?>
+    <div>
+        <label for="select_<?= $optionId ?>" class="block font-medium"><?= $this->escapeHtml($option->getTitle()) ?><?= $star ?></label>
+        <select id="select_<?= $optionId ?>" name="options[<?= $optionId ?>]<?= $multiple ? '[]' : '' ?>" class="field max-w-md" data-option="<?= $optionId ?>"
+                <?= $multiple ? 'multiple size="' . min(6, count($option->getValues())) . '"' : '' ?><?= $required ? ' required' : '' ?>>
+            <?php if (!$multiple): ?>
+                <option value=""><?= Mage::helper('catalog')->__('-- Please Select --') ?></option>
+            <?php endif ?>
+            <?php foreach ($option->getValues() as $value): ?>
+                <option value="<?= (int) $value->getOptionTypeId() ?>"<?= in_array((string) $value->getOptionTypeId(), $chosen, true) ? ' selected' : '' ?>><?= $valueLabel($value) ?></option>
+            <?php endforeach ?>
+        </select>
+    </div>
+<?php else: ?>
+    <?php $checkbox = $type === Mage_Catalog_Model_Product_Option::OPTION_TYPE_CHECKBOX ?>
+    <fieldset<?= $checkbox && $required ? ' x-data="featherRequiredGroup" data-message="' . $this->escapeHtml(Mage::helper('catalog')->__('This is a required option')) . '"' : '' ?>>
+        <legend class="font-medium"><?= $this->escapeHtml($option->getTitle()) ?><?= $star ?></legend>
+        <div class="mt-1 space-y-1">
+            <?php if (!$checkbox && !$required): ?>
+                <label class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="radio" name="options[<?= $optionId ?>]" value=""<?= $chosen ? '' : ' checked' ?> data-option="<?= $optionId ?>">
+                    <?= Mage::helper('catalog')->__('None') ?>
+                </label>
+            <?php endif ?>
+            <?php foreach ($option->getValues() as $value): ?>
+                <?php $valueId = (int) $value->getOptionTypeId() ?>
+                <label class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="<?= $checkbox ? 'checkbox' : 'radio' ?>" name="options[<?= $optionId ?>]<?= $checkbox ? '[]' : '' ?>" value="<?= $valueId ?>"
+                           data-option="<?= $optionId ?>"<?= in_array((string) $valueId, $chosen, true) ? ' checked' : '' ?><?= !$checkbox && $required ? ' required' : '' ?>>
+                    <?= $valueLabel($value) ?>
+                </label>
+            <?php endforeach ?>
+        </div>
+    </fieldset>
+<?php endif ?>

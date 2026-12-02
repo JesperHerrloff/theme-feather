@@ -1,0 +1,135 @@
+<?php
+/**
+ * Address fields except name and email: company, street, city, country, region, postcode,
+ * telephone, fax and VAT number. Country comes before region and postcode, since it decides
+ * whether those are a list, a text field or required (featherAddress in src/js/components/address.js).
+ *
+ * Set on the block:
+ *   address       Mage_Customer_Model_Address_Abstract (may be empty)
+ *   id_format     sprintf format for ids, '%s' or 'billing-%s'
+ *   name_format   sprintf format for names, '%s' or 'billing[%s]'
+ *   section       autocomplete section, '' or 'billing' / 'shipping'
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+/** @var Mage_Customer_Model_Address_Abstract $address */
+$address = $this->getAddress() ?: Mage::getModel('customer/address');
+$idFormat = $this->getIdFormat() ?: '%s';
+$nameFormat = $this->getNameFormat() ?: '%s';
+$section = $this->getSection() ? $this->getSection() . ' ' : '';
+$id = static fn(string $field): string => sprintf($idFormat, $field);
+$name = static fn(string $field): string => sprintf($nameFormat, $field);
+
+/** @var Mage_Customer_Helper_Address $addressHelper */
+$addressHelper = $this->helper('customer/address');
+/** @var Mage_Directory_Helper_Data $directory */
+$directory = $this->helper('directory');
+$isRequired = static fn(string $code): bool => str_contains($addressHelper->getAttributeValidationClass($code), 'required-entry');
+
+$countryId = $address->getCountryId() ?: Mage::helper('core')->getDefaultCountry();
+$countries = Mage::getResourceModel('directory/country_collection')->loadByStore()->toOptionArray(false);
+$regionData = Mage::helper('core')->jsonDecode($directory->getRegionJsonByStore());
+$regions = $regionData[$countryId] ?? [];
+uasort($regions, static fn(array $a, array $b): int => strcoll($a['name'], $b['name']));
+$regionsRequired = $regionData['config']['regions_required'] ?? [];
+$showAllRegions = (bool) ($regionData['config']['show_all_regions'] ?? true);
+$optionalZip = $directory->getCountriesWithOptionalZip();
+$regionRequired = in_array($countryId, $regionsRequired, true);
+$zipRequired = !in_array($countryId, $optionalZip, true);
+$streetLines = max(1, (int) $addressHelper->getStreetLines());
+
+// The region data is printed once per page, also when billing and shipping both use this template.
+$sourceId = 'feather-address-data';
+$printSource = !Mage::registry('feather_address_data');
+if ($printSource) {
+    Mage::register('feather_address_data', true);
+}
+$star = '<span aria-hidden="true">*</span>';
+$text = function (string $field, string $label, string $autocomplete, bool $required, $value, string $type = 'text') use ($id, $name, $star): string {
+    return sprintf(
+        '<div><label for="%1$s" class="block font-medium">%2$s%3$s</label>'
+        . '<input id="%1$s" type="%7$s" name="%4$s" value="%5$s" autocomplete="%6$s" maxlength="255" class="field"%8$s></div>',
+        $this->escapeHtml($id($field)),
+        $this->escapeHtml($this->__($label)),
+        $required ? ' ' . $star : '',
+        $this->escapeHtml($name($field)),
+        $this->escapeHtml((string) $value),
+        $autocomplete,
+        $type,
+        $required ? ' required' : '',
+    );
+};
+?>
+<?php if ($printSource): ?>
+<script type="application/json" id="<?= $sourceId ?>"><?= Mage::helper('core')->jsonEncode(['regions' => $regionData, 'optionalZip' => array_values($optionalZip)]) ?></script>
+<?php endif ?>
+<?= $text('company', 'Company', $section . 'organization', $isRequired('company'), $address->getCompany()) ?>
+
+<div x-data="featherAddress('<?= $sourceId ?>')" class="space-y-4">
+    <div>
+        <label for="<?= $this->escapeHtml($id('country_id')) ?>" class="block font-medium"><?= $this->__('Country') ?> <?= $star ?></label>
+        <select id="<?= $this->escapeHtml($id('country_id')) ?>" name="<?= $this->escapeHtml($name('country_id')) ?>"
+                autocomplete="<?= $section ?>country" required class="field" x-ref="country" x-model="country">
+            <?php foreach ($countries as $country): ?>
+                <option value="<?= $this->escapeHtml($country['value']) ?>"<?= $country['value'] === $countryId ? ' selected' : '' ?>><?= $this->escapeHtml($country['label']) ?></option>
+            <?php endforeach ?>
+        </select>
+    </div>
+
+    <?php for ($i = 1; $i <= $streetLines; $i++): ?>
+        <div>
+            <?php if ($i === 1): ?>
+                <label for="<?= $this->escapeHtml($id('street1')) ?>" class="block font-medium"><?= $this->__('Street Address') ?> <?= $star ?></label>
+            <?php else: ?>
+                <label for="<?= $this->escapeHtml($id('street' . $i)) ?>" class="block font-medium"><?= $this->__('Street Address %s', $i) ?></label>
+            <?php endif ?>
+            <input id="<?= $this->escapeHtml($id('street' . $i)) ?>" type="text" name="<?= $this->escapeHtml($name('street')) ?>[]"
+                   value="<?= $this->escapeHtml($address->getStreet($i)) ?>" autocomplete="<?= $section ?>address-line<?= min($i, 3) ?>"
+                   maxlength="255" class="field"<?= $i === 1 ? ' required' : '' ?>>
+        </div>
+    <?php endfor ?>
+
+    <?= $text('city', 'City', $section . 'address-level2', true, $address->getCity()) ?>
+
+    <div<?= $regions ? '' : ' hidden' ?> :hidden="!hasRegions">
+        <label for="<?= $this->escapeHtml($id('region_id')) ?>" class="block font-medium">
+            <?= $this->__('State/Province') ?>
+            <span aria-hidden="true"<?= $regionRequired ? '' : ' hidden' ?> :hidden="!regionRequired">*</span>
+        </label>
+        <select id="<?= $this->escapeHtml($id('region_id')) ?>" name="<?= $this->escapeHtml($name('region_id')) ?>"
+                autocomplete="<?= $section ?>address-level1" class="field" x-ref="region"
+                <?= $regions ? '' : 'disabled' ?> :disabled="!hasRegions"
+                <?= $regions && $regionRequired ? 'required' : '' ?> :required="hasRegions && regionRequired">
+            <option value=""><?= $this->__('Please select region, state or province') ?></option>
+            <?php foreach ($regions as $regionId => $region): ?>
+                <option value="<?= $this->escapeHtml($regionId) ?>"<?= (string) $regionId === (string) $address->getRegionId() ? ' selected' : '' ?>><?= $this->escapeHtml($region['name']) ?></option>
+            <?php endforeach ?>
+        </select>
+    </div>
+    <div<?= !$regions && ($showAllRegions || $regionRequired) ? '' : ' hidden' ?> :hidden="hasRegions || !showRegionInput">
+        <label for="<?= $this->escapeHtml($id('region')) ?>" class="block font-medium">
+            <?= $this->__('State/Province') ?>
+            <span aria-hidden="true"<?= $regionRequired ? '' : ' hidden' ?> :hidden="!regionRequired">*</span>
+        </label>
+        <input id="<?= $this->escapeHtml($id('region')) ?>" type="text" name="<?= $this->escapeHtml($name('region')) ?>"
+               value="<?= $this->escapeHtml($regions ? '' : $address->getRegion()) ?>" autocomplete="<?= $section ?>address-level1" maxlength="255" class="field"
+               <?= $regions ? 'disabled' : '' ?> :disabled="hasRegions || !showRegionInput"
+               <?= !$regions && $regionRequired ? 'required' : '' ?> :required="!hasRegions && regionRequired">
+    </div>
+
+    <div>
+        <label for="<?= $this->escapeHtml($id('postcode')) ?>" class="block font-medium">
+            <?= $this->__('Zip/Postal Code') ?>
+            <span aria-hidden="true"<?= $zipRequired ? '' : ' hidden' ?> :hidden="!zipRequired">*</span>
+        </label>
+        <input id="<?= $this->escapeHtml($id('postcode')) ?>" type="text" name="<?= $this->escapeHtml($name('postcode')) ?>"
+               value="<?= $this->escapeHtml($address->getPostcode()) ?>" autocomplete="<?= $section ?>postal-code" maxlength="255" class="field"
+               <?= $zipRequired ? 'required' : '' ?> :required="zipRequired">
+    </div>
+</div>
+
+<?= $text('telephone', 'Telephone', $section . 'tel', $isRequired('telephone'), $address->getTelephone(), 'tel') ?>
+<?= $text('fax', 'Fax', $section . 'fax tel', $isRequired('fax'), $address->getFax(), 'tel') ?>
+<?php if ($addressHelper->isVatAttributeVisible()): ?>
+    <?= $text('vat_id', 'VAT Number', 'off', $isRequired('vat_id'), $address->getVatId()) ?>
+<?php endif ?>

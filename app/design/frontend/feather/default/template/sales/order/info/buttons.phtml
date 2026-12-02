@@ -1,0 +1,14 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_Info_Buttons $this
+ */
+$order = $this->getOrder();
+?>
+<?php if ($this->helper('rss/order')->isStatusNotificationAllow()): ?>
+    <a href="<?= $this->escapeHtml($this->helper('rss/order')->getStatusHistoryRssUrl($order)) ?>" class="tap-target"><?= $this->__('Subscribe to Order Status') ?></a>
+<?php endif ?>
+<?php if ($this->helper('sales/reorder')->canReorder($order)): ?>
+    <a href="<?= $this->escapeHtml($this->getReorderUrl($order)) ?>" class="tap-target"><?= $this->__('Reorder') ?></a>
+<?php endif ?>
+<a href="<?= $this->escapeHtml($this->getPrintUrl($order)) ?>" target="_blank" class="tap-target"><?= $this->__('Print Order') ?><span class="sr-only"> (<?= $this->__('opens in a new window') ?>)</span></a>
+<?= $this->getChildHtml() ?>

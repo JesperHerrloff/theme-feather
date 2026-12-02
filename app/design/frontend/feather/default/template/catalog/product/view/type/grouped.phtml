@@ -1,0 +1,60 @@
+<?php
+/**
+ * Grouped product: a table of the products in the group, each with its price and quantity
+ * (super_group[id]). The product page leaves out its own quantity field for this type.
+ *
+ * @var Mage_Catalog_Block_Product_View_Type_Grouped $this
+ */
+$this->setPreconfiguredValue();
+$product = $this->getProduct();
+$items = $this->getAssociatedProducts();
+$canBuy = $product->isSaleable();
+$showPrice = $this->getCanShowProductPrice($product);
+?>
+<?php if (!$items): ?>
+    <p><?= $this->__('No options of this product are available.') ?></p>
+    <?php return ?>
+<?php endif ?>
+<div class="overflow-x-auto" role="region" aria-labelledby="grouped-items-caption" tabindex="0">
+    <table id="grouped-items" class="w-full border-collapse">
+        <caption id="grouped-items-caption" class="mb-2 text-left font-medium"><?= $this->__('Products in this set') ?></caption>
+        <thead>
+            <tr class="border-b border-gray-300">
+                <th scope="col" class="py-2 pr-3 text-left text-sm font-bold"><?= $this->__('Product Name') ?></th>
+                <?php if ($showPrice): ?>
+                    <th scope="col" class="px-3 py-2 text-right text-sm font-bold"><?= $this->__('Price') ?></th>
+                <?php endif ?>
+                <?php if ($canBuy): ?>
+                    <th scope="col" class="py-2 pl-3 text-right text-sm font-bold"><?= $this->__('Qty') ?></th>
+                <?php endif ?>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($items as $item): ?>
+                <?php $itemId = (int) $item->getId() ?>
+                <tr class="border-b border-gray-200">
+                    <th scope="row" id="grouped-item-<?= $itemId ?>" class="py-3 pr-3 text-left font-normal"><?= $this->escapeHtml($item->getName()) ?></th>
+                    <?php if ($showPrice): ?>
+                        <td class="px-3 py-3 text-right">
+                            <?php if ($this->getCanShowProductPrice($item)): ?>
+                                <?= $this->getPriceHtml($item, true) ?>
+                                <?= $this->getTierPriceHtml($item) ?>
+                            <?php endif ?>
+                        </td>
+                    <?php endif ?>
+                    <?php if ($canBuy): ?>
+                        <td class="py-3 pl-3 text-right">
+                            <?php if ($item->isSaleable()): ?>
+                                <label for="super_group_<?= $itemId ?>" class="sr-only"><?= $this->__('Qty') ?>, <?= $this->escapeHtml($item->getName()) ?></label>
+                                <input id="super_group_<?= $itemId ?>" type="number" name="super_group[<?= $itemId ?>]" min="0" step="1" inputmode="numeric"
+                                       value="<?= (float) $item->getQty() ?>" class="field ml-auto w-20">
+                            <?php else: ?>
+                                <?= $this->__('Out of stock') ?>
+                            <?php endif ?>
+                        </td>
+                    <?php endif ?>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+</div>

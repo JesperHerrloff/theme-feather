@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <!--
-    Ersätter base/default/layout/catalog_msrp.xml. MAP-popupen (Minimum Advertised Price) bygger på
-    Prototype och stöds inte i Feather ännu. Handtagen finns kvar tomma, eftersom andra layoutfiler
-    pekar på dem med <update handle="MAP_popup"/>.
+    Replaces base/default/layout/catalog_msrp.xml. The MAP popup (Minimum Advertised Price) depends on
+    Prototype and is not supported in Feather yet. The handles are kept empty, because other layout files
+    point to them with <update handle="MAP_popup"/>.
 -->
 <layout version="0.1.0">
     <MAP_popup/>

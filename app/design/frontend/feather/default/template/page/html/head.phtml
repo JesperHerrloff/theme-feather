@@ -10,7 +10,7 @@ $js = $this->getFeatherJsUrl();
 <title><?= $this->getTitle() ?></title>
 <meta name="description" content="<?= $this->escapeHtml($this->getDescription()) ?>">
 <meta name="robots" content="<?= $this->escapeHtml($this->getRobots()) ?>">
-<?php /* Före css: skript-beroende stilar (.js / .no-js) gäller från första målningen. */ ?>
+<?php /* Before css: script-dependent styles (.js / .no-js) apply from first paint. */ ?>
 <script>document.documentElement.classList.replace('no-js','js')</script>
 <?php if ($css): ?>
 <link rel="stylesheet" href="<?= $this->escapeHtml($css) ?>">
@@ -23,5 +23,5 @@ $js = $this->getFeatherJsUrl();
 <?= $this->getAllowedChildrenHtml() ?>
 <?= $this->getIncludes() ?>
 <?php if (Mage::getIsDeveloperMode() && ($skipped = $this->getSkippedAssets())): ?>
-<!-- Feather skrev inte ut <?= count($skipped) ?> legacy-filer från layouten: <?= $this->escapeHtml(implode(', ', $skipped)) ?> -->
+<!-- Feather did not print <?= count($skipped) ?> legacy files from the layout: <?= $this->escapeHtml(implode(', ', $skipped)) ?> -->
 <?php endif ?>

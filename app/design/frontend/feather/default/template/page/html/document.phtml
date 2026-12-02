@@ -1,6 +1,6 @@
 <?php
 /**
- * Hela html-dokumentet. Rotmallarna sätter featherSidebar till none, left eller empty.
+ * The whole html document. The root templates set featherSidebar to none, left or empty.
  *
  * @var Mage_Page_Block_Html $this
  */
@@ -24,7 +24,7 @@ $isEmpty = $sidebarMode === 'empty';
     <?= $this->getChildHtml('messages') ?>
 <?php if ($sidebar !== ''): ?>
     <div class="grid gap-8 lg:grid-cols-[16rem_1fr]">
-        <?php /* Sidopanelen först i DOM:en, så att fokusordningen följer den visuella ordningen. */ ?>
+        <?php /* Sidebar first in the DOM, so the focus order follows the visual order. */ ?>
         <div><?= $sidebar ?></div>
         <div class="min-w-0"><?= $this->getChildHtml('content') ?></div>
     </div>

@@ -8,7 +8,7 @@
         </reference>
     </cms_page>
 
-    <!-- Startsidan och 404 renderar CMS-innehåll, ibland med produktwidgetar. -->
+    <!-- The home page and 404 render CMS content, sometimes with product widgets. -->
     <cms_index_index>
         <reference name="root">
             <action method="addBodyClass"><classname>feather-home</classname></action>

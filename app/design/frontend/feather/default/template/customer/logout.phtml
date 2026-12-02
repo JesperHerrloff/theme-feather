@@ -1,0 +1,10 @@
+<?php
+/**
+ * Logout confirmation. Core redirects to the home page after five seconds; Feather does not,
+ * since a timed redirect the user cannot turn off fails WCAG 2.2.1.
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= Mage::helper('customer')->__('You are now logged out') ?></h1>
+<p class="mt-4"><a href="<?= $this->escapeHtml($this->getUrl()) ?>" class="btn-secondary"><?= $this->__('Continue Shopping') ?></a></p>

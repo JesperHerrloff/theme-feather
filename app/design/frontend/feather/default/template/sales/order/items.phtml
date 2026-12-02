@@ -1,0 +1,18 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_Items $this
+ */
+$order = $this->getOrder();
+$tableId = 'order-items';
+$caption = $this->__('Items Ordered');
+$columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right'];
+include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+?>
+    <tbody>
+        <?php foreach ($order->getItemsCollection() as $item): ?>
+            <?php if (!$item->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+        <?php endforeach ?>
+    </tbody>
+    <tfoot><?= $this->getChildHtml('order_totals') ?></tfoot>
+</table>
+</div>

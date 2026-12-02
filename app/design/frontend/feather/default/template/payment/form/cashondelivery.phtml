@@ -1,0 +1,10 @@
+<?php
+/**
+ * Instructions for cashondelivery, as set in the payment method's configuration.
+ *
+ * @var Mage_Payment_Block_Form_Cashondelivery $this
+ */
+?>
+<?php if ($instructions = $this->getInstructions()): ?>
+    <p><?= nl2br($this->escapeHtml($instructions)) ?></p>
+<?php endif ?>

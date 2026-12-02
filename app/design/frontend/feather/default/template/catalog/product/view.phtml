@@ -1,7 +1,10 @@
 <?php
 /**
- * Produktsida för enkla, virtuella och konfigurerbara produkter (andra typer faller tillbaka).
- * Köpformuläret skickas som ett vanligt POST-formulär; webbläsaren kontrollerar obligatoriska fält.
+ * Product page. The add-to-cart form is a plain POST form; the browser validates required fields.
+ * Product types add their fields as children (configurable, grouped, bundle, downloadable), and
+ * custom options come from the 'options' child. When the product has options, core's price
+ * configuration is printed as JSON for the featherPrice store (src/js/components/price.js),
+ * which updates the shown price as options are chosen.
  *
  * @var Mage_Catalog_Block_Product_View $this
  */
@@ -9,6 +12,13 @@ $product = $this->getProduct();
 $output = $this->helper('catalog/output');
 $short = $product->getShortDescription() ? $output->productAttribute($product, $product->getShortDescription(), 'short_description') : '';
 $canBuy = $product->isSaleable();
+$hasOptions = $canBuy && $this->hasOptions();
+$isGrouped = $product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_GROUPED;
+if ($hasOptions) {
+    $priceConfig = Mage::helper('core')->jsonDecode($this->getJsonConfig());
+    $priceConfig['currency'] = Mage::app()->getStore()->getCurrentCurrencyCode();
+    $priceConfig['locale'] = str_replace('_', '-', Mage::app()->getLocale()->getLocaleCode());
+}
 ?>
 <div class="grid gap-8 lg:grid-cols-2">
     <div><?= $this->getChildHtml('media') ?></div>
@@ -16,6 +26,10 @@ $canBuy = $product->isSaleable();
     <div>
         <h1 class="text-3xl font-bold"><?= $output->productAttribute($product, $this->escapeHtml($product->getName()), 'name') ?></h1>
         <p class="mt-1 text-sm text-gray-700"><?= $this->__('SKU') ?>: <?= $this->escapeHtml($product->getSku()) ?></p>
+
+        <?php if ($this->getChild('reviews')): ?>
+            <div class="mt-2"><?php $reviewsUrl = '#reviews'; $formUrl = '#review-form'; include Mage::getDesign()->getTemplateFilename('feather/review/summary.phtml') ?></div>
+        <?php endif ?>
 
         <div class="mt-4 text-2xl" aria-live="polite" aria-atomic="true"><?= $this->getPriceHtml($product) ?></div>
         <?= $this->getTierPriceHtml() ?>
@@ -29,26 +43,57 @@ $canBuy = $product->isSaleable();
         <?php endif ?>
 
         <?php if ($canBuy): ?>
+            <?php if ($hasOptions): ?>
+                <script type="application/json" id="product-price-config"><?= str_replace('</', '<\/', Mage::helper('core')->jsonEncode($priceConfig)) ?></script>
+            <?php endif ?>
             <form action="<?= $this->escapeHtml($this->getSubmitUrl($product, ['_secure' => $this->_isSecure()])) ?>" method="post"
-                  id="product_addtocart_form" class="mt-6 space-y-4"<?= $product->isConfigurable() ? ' x-data="featherConfigurable(' . (int) $product->getId() . ')"' : '' ?>>
+                  id="product_addtocart_form" class="mt-6 space-y-6"<?= $hasOptions ? ' enctype="multipart/form-data"' : '' ?>>
                 <?= $this->getBlockHtml('formkey') ?>
                 <input type="hidden" name="product" value="<?= (int) $product->getId() ?>">
                 <input type="hidden" name="related_product" value="">
 
                 <?= $this->getChildHtml('configurable') ?>
+                <?= $this->getChildHtml('grouped') ?>
+                <?= $this->getChildHtml('downloadable') ?>
+                <?= $this->getChildHtml('bundle') ?>
+                <?= $this->getChildHtml('options') ?>
 
                 <div class="flex flex-wrap items-end gap-3">
-                    <div>
-                        <label for="qty" class="block font-medium"><?= $this->__('Qty') ?></label>
-                        <input id="qty" type="number" name="qty" min="1" step="1" inputmode="numeric" required
-                               value="<?= max(1, (int) $this->getProductDefaultQty()) ?>" class="field w-24">
-                    </div>
+                    <?php if (!$isGrouped): ?>
+                        <div>
+                            <label for="qty" class="block font-medium"><?= $this->__('Qty') ?></label>
+                            <input id="qty" type="number" name="qty" min="1" step="1" inputmode="numeric" required
+                                   value="<?= max(1, (int) $this->getProductDefaultQty()) ?>" class="field w-24">
+                        </div>
+                    <?php endif ?>
                     <button type="submit" class="btn px-8"><?= $this->__('Add to Cart') ?></button>
                 </div>
             </form>
         <?php endif ?>
+
+        <?php
+        // Wishlist: submits the product form to wishlist/index/add, so chosen options are kept
+        // (formnovalidate: options are not required to save a product for later).
+        $wishlistUrl = $this->helper('wishlist')->isAllow() ? $this->helper('wishlist')->getAddUrl($product) : null;
+        /** @var Mage_Catalog_Helper_Product_Compare $compare */
+        $compare = $this->helper('catalog/product_compare');
+        $compareCount = $compare->getItemCount();
+        $linkClass = 'tap-target text-blue-800 underline underline-offset-[0.2em] hover:text-blue-950';
+        ?>
+        <div class="mt-2 flex flex-wrap gap-x-6">
+            <?php if ($wishlistUrl && $canBuy): ?>
+                <button type="submit" form="product_addtocart_form" formaction="<?= $this->escapeHtml($wishlistUrl) ?>" formnovalidate class="<?= $linkClass ?>"><?= $this->__('Add to Wishlist') ?></button>
+            <?php elseif ($wishlistUrl): ?>
+                <a href="<?= $this->escapeHtml($wishlistUrl) ?>" class="tap-target"><?= $this->__('Add to Wishlist') ?></a>
+            <?php endif ?>
+            <a href="<?= $this->escapeHtml($compare->getAddUrl($product)) ?>" class="tap-target"><?= $this->__('Add to Compare') ?></a>
+            <?php if ($compareCount): ?>
+                <a href="<?= $this->escapeHtml($compare->getListUrl()) ?>" class="tap-target"><?= $this->__('Compare Products') ?> (<?= (int) $compareCount ?>)</a>
+            <?php endif ?>
+        </div>
     </div>
 </div>
 
 <?= $this->getChildHtml('description') ?>
 <?= $this->getChildHtml('attributes') ?>
+<?= $this->getChildHtml('reviews') ?>

@@ -1,0 +1,59 @@
+<?php
+/**
+ * Review form. Each rating is a fieldset of radio buttons (1 to 5 stars); all fields are required.
+ * Guests get a link to log in or register when only customers may write reviews.
+ *
+ * @var Mage_Review_Block_Form $this
+ * @var Varien_Object $data
+ * @var Mage_Core_Model_Message_Collection|null $messages Errors from a rejected post (review session)
+ */
+$ratings = $this->getRatings();
+$hasRatings = $ratings && $ratings->getSize();
+$star = '<span aria-hidden="true">*</span>';
+?>
+<div id="review-form" class="max-w-xl scroll-mt-4">
+    <h3 class="text-xl font-bold"><?= $this->__('Write Your Own Review') ?></h3>
+    <?php if ($this->getAllowWriteReviewFlag()): ?>
+        <?php foreach ($messages instanceof Mage_Core_Model_Message_Collection ? $messages->getItems() : [] as $message): ?>
+            <p role="<?= $message->getType() === Mage_Core_Model_Message::ERROR ? 'alert' : 'status' ?>" class="mt-2 <?= $message->getType() === Mage_Core_Model_Message::ERROR ? 'text-red-800' : 'text-green-800' ?>"><?= $this->escapeHtml($message->getText()) ?></p>
+        <?php endforeach ?>
+        <form action="<?= $this->escapeHtml($this->getAction()) ?>" method="post" class="mt-4 space-y-4">
+            <?= $this->getBlockHtml('formkey') ?>
+            <?= $this->getChildHtml('form_fields_before') ?>
+            <p><?= $this->__("You're reviewing:") ?> <strong><?= $this->escapeHtml($this->getProductInfo()->getName()) ?></strong></p>
+            <?php if ($hasRatings): ?>
+                <?php foreach ($ratings as $rating): ?>
+                    <fieldset>
+                        <legend class="font-medium"><?= $this->escapeHtml($rating->getRatingCode()) ?> <?= $star ?></legend>
+                        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                            <?php foreach ($rating->getOptions() as $option): ?>
+                                <?php $value = (int) $option->getValue() ?>
+                                <label class="flex min-h-6 items-center gap-1">
+                                    <input class="checkbox shrink-0" type="radio" name="ratings[<?= (int) $rating->getId() ?>]" value="<?= (int) $option->getId() ?>" required>
+                                    <?= $value === 1 ? $this->__('1 star') : $this->__('%d stars', $value) ?>
+                                </label>
+                            <?php endforeach ?>
+                        </div>
+                    </fieldset>
+                <?php endforeach ?>
+            <?php endif ?>
+            <div>
+                <label for="nickname_field" class="block font-medium"><?= $this->__('Nickname') ?> <?= $star ?></label>
+                <input id="nickname_field" type="text" name="nickname" value="<?= $this->escapeHtml($data->getNickname()) ?>" autocomplete="nickname" maxlength="128" required class="field">
+            </div>
+            <div>
+                <label for="summary_field" class="block font-medium"><?= $this->__('Summary of Your Review') ?> <?= $star ?></label>
+                <input id="summary_field" type="text" name="title" value="<?= $this->escapeHtml($data->getTitle()) ?>" maxlength="255" required class="field">
+            </div>
+            <div>
+                <label for="review_field" class="block font-medium"><?= $this->__('Review') ?> <?= $star ?></label>
+                <textarea id="review_field" name="detail" rows="5" required class="field"><?= $this->escapeHtml($data->getDetail()) ?></textarea>
+            </div>
+            <button type="submit" class="btn"><?= $this->__('Submit Review') ?></button>
+        </form>
+    <?php else: ?>
+        <p class="mt-2">
+            <?= $this->__('Only registered users can write reviews. Please, <a href="%s">log in</a> or <a href="%s">register</a>', $this->escapeHtml($this->getLoginLink()), $this->escapeHtml(Mage::helper('customer')->getRegisterUrl())) ?>
+        </p>
+    <?php endif ?>
+</div>

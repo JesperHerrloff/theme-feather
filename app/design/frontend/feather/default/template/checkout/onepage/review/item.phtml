@@ -1,0 +1,32 @@
+<?php
+/**
+ * One item in the order review (all product types; downloadable items also list their links).
+ *
+ * @var Mage_Checkout_Block_Cart_Item_Renderer $this
+ */
+$item = $this->getItem();
+$checkout = $this->helper('checkout');
+$inclTax = $this->helper('tax')->displayCartPriceInclTax();
+$unit = $inclTax ? $checkout->getPriceInclTax($item) : $item->getCalculationPrice();
+$row = $inclTax ? $checkout->getSubtotalInclTax($item) : $item->getRowTotal();
+?>
+<tr class="border-b border-gray-200 align-top">
+    <th scope="row" class="py-3 pr-3 text-left font-normal">
+        <span class="font-semibold"><?= $this->escapeHtml($this->getProductName()) ?></span>
+        <?php if ($options = $this->getOptionList()): ?>
+            <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-sm text-gray-700">
+                <?php foreach ($options as $option): ?>
+                    <?php $value = $this->getFormatedOptionValue($option) ?>
+                    <dt><?= $this->escapeHtml($option['label']) ?>:</dt>
+                    <dd><?= $value['value'] ?></dd>
+                <?php endforeach ?>
+            </dl>
+        <?php endif ?>
+        <?php if ($this instanceof Mage_Downloadable_Block_Checkout_Cart_Item_Renderer && ($links = $this->getLinks())): ?>
+            <p class="mt-1 text-sm"><?= $this->escapeHtml($this->getLinksTitle()) ?>: <?= $this->escapeHtml(implode(', ', array_map(static fn($link) => $link->getTitle(), $links))) ?></p>
+        <?php endif ?>
+    </th>
+    <td class="px-3 py-3 text-right"><?= $checkout->formatPrice($unit) ?></td>
+    <td class="px-3 py-3 text-right"><?= (float) $item->getQty() ?></td>
+    <td class="py-3 pl-3 text-right"><?= $checkout->formatPrice($row) ?></td>
+</tr>

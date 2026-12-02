@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /**
- * CMS-sida där alla bilder utom den första laddas lat. Innehållet skrivs i admin och har sällan
- * loading-attribut, så dolda bildspelsbilder och bilder längre ner hämtas annars direkt.
- * Innehållet läggs i cms-content (src/css/cms.css), som ger typografi och exempeldatans rutnät.
+ * CMS page where all images except the first are lazy-loaded. Content is written in admin and rarely has
+ * loading attributes, so slideshow images that are not shown and images further down would otherwise load immediately.
+ * Content goes in cms-content (src/css/cms.css), which provides typography and the sample data's grid.
  */
 class CtrlGuru_Feather_Block_Cms_Page extends Mage_Cms_Block_Page
 {

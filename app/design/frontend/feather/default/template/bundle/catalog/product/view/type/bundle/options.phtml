@@ -1,0 +1,29 @@
+<?php
+/**
+ * Options of a bundle product. Each option is rendered by its type's block (select, radio,
+ * checkbox, multi), whose templates include feather/bundle/option.phtml. featherBundle reads core's
+ * bundle JSON, sums the chosen selections times their quantity into the featherPrice store, which
+ * shows the total in "Price as configured", and switches the quantity field when the selection
+ * changes. Tier prices of selections are not included in the live total; the cart applies them.
+ *
+ * @var Mage_Bundle_Block_Catalog_Product_View_Type_Bundle $this
+ */
+$product = $this->getProduct();
+$options = $this->getOptions();
+if (!$product->isSaleable() || !$options) {
+    return;
+}
+$productId = (int) $product->getId();
+?>
+<script type="application/json" id="bundle-config-<?= $productId ?>"><?= str_replace('</', '<\/', $this->getJsonConfig()) ?></script>
+<div x-data="featherBundle(<?= $productId ?>)" @change="recalc()" @input.debounce.250ms="recalc()" class="space-y-4">
+    <?php foreach ($options as $option): ?>
+        <?php if ($option->getSelections()): ?>
+            <?= $this->getOptionHtml($option) ?>
+        <?php endif ?>
+    <?php endforeach ?>
+    <p class="text-lg">
+        <?= $this->__('Price as configured') ?>:
+        <span id="configured-price-<?= $productId ?>" class="font-semibold" aria-live="polite" aria-atomic="true"><?= $this->helper('core')->currency(0, true, false) ?></span>
+    </p>
+</div>

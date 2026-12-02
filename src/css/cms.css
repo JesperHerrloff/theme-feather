@@ -1,10 +1,10 @@
 /*
- * Innehåll som skrivs i admin (CMS-sidor, kategoribeskrivningar, produktbeskrivningar).
- * Ingår i paketen där sådant innehåll visas. Exempeldatans startsida har bildspel och
- * kampanjrutor med rwd-klasser; här visas första bilden i bildspelet och rutorna i rutnät.
+ * Content written in admin (CMS pages, category descriptions, product descriptions).
+ * Included in the bundles where such content is shown. The sample data's home page has a slideshow and
+ * promo tiles with rwd classes; here the first slide is shown and the tiles are laid out in a grid.
  */
 @utility cms-content {
-  /* Bara element utan klass: block och widgetar i innehållet (New Products m.fl.) styr sig själva. */
+  /* Only elements without a class: blocks and widgets in the content (New Products etc.) style themselves. */
   & :is(p, ul, ol, table):not([class]) { margin-bottom: 1rem; }
   & ul:not([class]) { list-style: disc; padding-left: 1.25rem; }
   & ol:not([class]) { list-style: decimal; padding-left: 1.25rem; }
@@ -12,7 +12,7 @@
   & h3:not([class]) { font-size: 1.25rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
   & img:not([class]) { margin-inline: auto; }
 
-  /* Startsidan i exempeldatan */
+  /* The sample data's home page */
   & .slideshow-container { position: relative; margin-bottom: 1.5rem; }
   & .slideshow { list-style: none; padding: 0; }
   & .slideshow > li:not(:first-child),

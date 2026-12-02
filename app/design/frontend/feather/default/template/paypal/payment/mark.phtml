@@ -1,0 +1,9 @@
+<?php
+/**
+ * PayPal's acceptance mark next to the method name, and a link about PayPal.
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+?>
+<img src="<?= $this->escapeHtml($this->getPaymentAcceptanceMarkSrc()) ?>" alt="" class="inline h-6 w-auto" loading="lazy">
+<a href="<?= $this->escapeHtml($this->getPaymentAcceptanceMarkHref()) ?>" target="_blank" rel="noopener" class="text-sm"><?= Mage::helper('paypal')->__('What is PayPal?') ?><span class="sr-only"> <?= $this->__('(opens in a new window)') ?></span></a>

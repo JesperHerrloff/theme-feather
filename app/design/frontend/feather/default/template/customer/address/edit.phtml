@@ -1,0 +1,51 @@
+<?php
+/**
+ * Add or edit an address. The address fields are in feather/address/fields.phtml, shared with checkout.
+ *
+ * @var Mage_Customer_Block_Address_Edit $this
+ */
+$address = $this->getAddress();
+$fields = $this->getLayout()->createBlock('core/template')
+    ->setTemplate('feather/address/fields.phtml')
+    ->setAddress($address);
+?>
+<h1 class="text-3xl font-bold"><?= $this->escapeHtml($this->getTitle()) ?></h1>
+<form action="<?= $this->escapeHtml($this->getSaveUrl()) ?>" method="post" class="max-w-xl space-y-6">
+    <?= $this->getBlockHtml('formkey') ?>
+    <input type="hidden" name="success_url" value="<?= $this->escapeHtml($this->getSuccessUrl()) ?>">
+    <input type="hidden" name="error_url" value="<?= $this->escapeHtml($this->getErrorUrl()) ?>">
+
+    <fieldset class="space-y-4">
+        <legend class="text-xl font-bold"><?= $this->__('Contact Information') ?></legend>
+        <?= $this->getNameBlockHtml() ?>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+        <legend class="text-xl font-bold"><?= $this->__('Address') ?></legend>
+        <?= $fields->toHtml() ?>
+    </fieldset>
+
+    <fieldset class="space-y-2">
+        <legend class="sr-only"><?= $this->__('Default Addresses') ?></legend>
+        <?php foreach ([['billing', 'Default Billing Address', 'Use as my default billing address'], ['shipping', 'Default Shipping Address', 'Use as my default shipping address']] as [$type, $isLabel, $useLabel]): ?>
+            <?php $is = $type === 'billing' ? $this->isDefaultBilling() : $this->isDefaultShipping() ?>
+            <?php $can = $type === 'billing' ? $this->canSetAsDefaultBilling() : $this->canSetAsDefaultShipping() ?>
+            <?php if ($is): ?>
+                <p class="font-bold"><?= $this->__($isLabel) ?></p>
+            <?php elseif ($can): ?>
+                <div class="flex items-center gap-2">
+                    <input id="primary_<?= $type ?>" type="checkbox" name="default_<?= $type ?>" value="1" class="checkbox">
+                    <label for="primary_<?= $type ?>"><?= $this->__($useLabel) ?></label>
+                </div>
+            <?php else: ?>
+                <input type="hidden" name="default_<?= $type ?>" value="1">
+            <?php endif ?>
+        <?php endforeach ?>
+    </fieldset>
+
+    <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $this->__('Required Fields') ?></p>
+    <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn" data-action="save-customer-address"><?= $this->__('Save Address') ?></button>
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a>
+    </div>
+</form>

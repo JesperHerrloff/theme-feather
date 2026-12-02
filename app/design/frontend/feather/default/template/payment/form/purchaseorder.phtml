@@ -1,0 +1,11 @@
+<?php
+/**
+ * Purchase order number.
+ *
+ * @var Mage_Payment_Block_Form_Purchaseorder $this
+ */
+?>
+<div>
+    <label for="po_number" class="block font-medium"><?= $this->__('Purchase Order Number') ?> <span aria-hidden="true">*</span></label>
+    <input id="po_number" type="text" name="payment[po_number]" value="<?= $this->escapeHtml($this->getInfoData('po_number')) ?>" required class="field max-w-xs">
+</div>

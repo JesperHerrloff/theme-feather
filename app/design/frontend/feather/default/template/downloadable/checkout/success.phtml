@@ -1,0 +1,10 @@
+<?php
+/**
+ * On the success page: a link to the customer's downloadable products, when the order has any.
+ *
+ * @var Mage_Downloadable_Block_Checkout_Success $this
+ */
+?>
+<?php if ($this->getOrderHasDownloadable()): ?>
+    <p><?= Mage::helper('downloadable')->__('Go to <a href="%s">My Downloadable Products</a>', $this->escapeHtml($this->getDownloadableProductsUrl())) ?></p>
+<?php endif ?>

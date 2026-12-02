@@ -12,7 +12,7 @@ Measured against a clean OpenMage 20.18.4 install with sample data. Each row com
 |---|--:|--:|--:|--:|
 | Home | 42 → 12 | 159 → 20 | 36 → 4 | 9 % → 84 % |
 | Category | 47 → 15 | 162 → 20 | 36 → 4 | 11 % → 81 % |
-| Product (configurable) | 48 → 7 | 200 → 20 | 38 → 4 | 11 % → 86 % |
+| Product (configurable) | 48 → 7 | 200 → 21 | 38 → 4 | 11 % → 88 % |
 | Cart (empty) | 32 → 3 | 159 → 20 | 36 → 4 | 6 % → 85 % |
 | Login | 31 → 3 | 159 → 20 | 36 → 3 | 7 % → 85 % |
 
@@ -20,7 +20,7 @@ The figures are for mobile (Pixel 7). The remaining requests are images. About 2
 
 On mobile, the category and search pages load more image KB than rwd. That's because product cards there use 600w images for high-resolution screens. If 300w is sharp enough for the store, change `sizes` in `feather/product/card.phtml`.
 
-The full measurement is in the playground repo (`openmage-docker/reports/frontend-20261202-feather/`).
+Measured with Playwright: transferred bytes per resource type, and CSS/JS coverage after load, with third-party requests blocked and nginx gzip at level 5.
 
 ## Installation
 
@@ -31,7 +31,7 @@ Feather requires `magento-hackathon/magento-composer-installer`, which OpenMage 
    ```json
    {
        "repositories": [
-           { "type": "vcs", "url": "<git-adressen till feather>" }
+           { "type": "vcs", "url": "https://github.com/JesperHerrloff/theme-feather" }
        ],
        "require": {
            "ctrlguru/feather": "^0.1"
@@ -58,17 +58,24 @@ Feather requires `magento-hackathon/magento-composer-installer`, which OpenMage 
 
 The pages are listed in `config.xml` under `default/feather/supported`.
 
-- **Page types:** home, CMS page, 404, category, search, product page, cart, login, registration, contact.
-- **Product types:** simple, virtual, configurable.
+- **Catalog:** home, CMS page, 404, category, search, product page, product reviews, compare.
+- **Product types:** simple, virtual, configurable, grouped, bundle and downloadable, with all custom option types.
+- **Customer:** login, registration, password reset, dashboard, account information, address book, newsletter, orders (with invoices, shipments and credit memos), my reviews, wishlist (also shared).
+- **Checkout:** cart, onepage checkout (guest, register and logged in), success and failure.
+- **Contact.**
 
 All other pages fall back to the package set under System > Configuration > Design > Feather, which is rwd/default by default. Pages that fall back include:
 
-- Checkout, customer account (except login and registration) and password reset.
-- Wishlist, compare and reviews.
-- Product pages for bundle, grouped and downloadable products, and for products with custom options.
-- Registration when date of birth, gender or tax/VAT number is shown.
+- Print pages (orders, invoices, shipments, credit memos), multishipping and the PayPal Express review page.
+- Send to a friend, the site map, recurring profiles, billing agreements and downloadable products in the account.
+- Configuring a wishlist item (`wishlist/index/configure`).
+- Registration, account information and checkout when date of birth, gender or tax/VAT number is shown.
+- Onepage checkout when a payment method outside `feather/supported/payment_methods` is active. Feather has forms for check/money order, purchase order, bank transfer, cash on delivery, zero subtotal and PayPal Website Payments Standard. Any other method's form is written for Prototype, so the whole checkout uses the fallback theme instead of a broken step.
 
-The fallback is decided in `controller_action_layout_load_before`, before any layout file or template is looked up. A fallback page gets the extra handle `feather_fallback`, so its layout cache doesn't mix with Feather's.
+The fallback is decided in two places, before any layout file or template is looked up:
+
+1. `controller_action_predispatch` handles actions that answer a Feather page without a layout handle of their own, like the checkout's AJAX save actions. They're listed under `feather/supported/actions`, and every request in a checkout gets the same answer, since the decision only reads config.
+2. `controller_action_layout_load_before` checks the page's handles against `feather/supported/page_handles`, the product type and custom options. A fallback page gets the extra handle `feather_fallback`, so its layout cache doesn't mix with Feather's.
 
 ### Adding a page type
 
@@ -98,10 +105,12 @@ To find base/default templates rendered on Feather pages, which are usually writ
   - Shared component classes (`btn`, `field`, `tap-target`, ...) are `@utility` and only emitted in bundles that use them.
   - The layer order is set explicitly (`@layer theme, base, utilities`), so classes win over the reset.
 - **JS.**
-  - Alpine 3 is bundled per page type by esbuild: `default` (menu), `category` (plus filters) and `product` (plus gallery and configurable options).
+  - Alpine 3 is bundled per page type by esbuild: `default` (menu), `category` (plus filters), `product` (plus gallery, price and the product type components), `customer` (address forms) and `checkout` (steps and address forms). The checkout bundle is about 21 KB gzip, its CSS about 4 KB.
   - The components are in `src/js/components/`.
   - An inline script in the head swaps `no-js` for `js` on `<html>`, and the `js:`/`no-js:` variants hide things only when JS is running. Without JS, the menu and filters are visible and the forms still post as usual.
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
+- **Prices.** The `featherPrice` store (`src/js/components/price.js`) adds up the parts a product page sets: configurable options, custom options, downloadable links and bundle selections. Tier prices are shown but not used in the live total, as in core's bundle price.
+- **Checkout.** `featherCheckout` posts each step's form with `fetch` to core's `OnepageController` save actions and puts the HTML they answer with (shipping methods, payment methods, review) into the next step. Checkout needs JS, as in core. The checkout's blocks have their own names (`feather.checkout.*`), so extensions that add to core's checkout blocks add nothing to it. Gift messages are supported.
 
 ### CSP
 
@@ -119,8 +128,20 @@ Standard Alpine evaluates expressions with `new Function` and needs `unsafe-eval
 - Visual order follows DOM order: the sidebar comes before the content.
 - A CMS page without an `h1` gets a hidden one with the page title.
 - `prefers-reduced-motion` turns off transitions.
+- Groups of radio buttons and checkboxes (custom options, bundle options, downloadable links, payment and shipping methods, ratings) are `fieldset`s with a `legend`. A required checkbox group gets its validity message on the first box.
+- Checkout: each step is a `section` with an `h2`. The new step's heading gets focus, so screen reader users hear where they are. Errors are shown in the step's alert region and get focus. Finished steps show a summary and an Edit button that names the step.
+- Tables (compare, grouped products, order items, checkout review) have a caption or header cells with `scope`. Wide tables are in a focusable scroll region.
 
-`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, and the page without JS. axe finds only part of what WCAG covers. Test these by hand before production:
+`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, the page without JS, the customer account, reviews, wishlist, compare, custom options and the price, all product types to the cart, and three orders through the checkout (guest, registering, logged in) with axe on every step.
+
+The tests need two products the sample data doesn't have. Create them from the OpenMage root:
+
+```bash
+php path/to/feather/tests/fixtures/custom-options.php     # SKU feather-options, every custom option type
+php path/to/feather/tests/fixtures/checkout-product.php   # SKU feather-checkout, without stock management
+```
+
+`node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`). axe finds only part of what WCAG covers. Test these by hand before production:
 
 - Screen reader (VoiceOver, NVDA).
 - 400 % zoom (1.4.10).
@@ -133,20 +154,25 @@ Standard Alpine evaluates expressions with `new Function` and needs `unsafe-eval
 npm ci
 npm run build                 # CSS and JS for all bundles to skin/frontend/feather/default/
 npm run watch                 # rebuild on changes
-BASE_URL=http://openmage.orb.local npm run test:a11y -- --screenshots
+BASE_URL=http://your-store.test npm run test:a11y -- --screenshots
 ```
 
 The built files in `skin/` are checked in, so the store doesn't need Node. `node_modules`, `src`, `build` and `tests` are left out of the Composer archive.
 
 A new template has to be covered by an `@source` in the bundle that renders it. Otherwise its classes are missing from the CSS. The shared sources (page shell, header, menu, footer, blocks) are in `src/css/base.css`, and the page-type ones in `src/css/bundles/*.css`.
 
+Pitfalls:
+
+- Templates run inside `Mage_Core_Block_Template::fetchView()`, so their variables share its scope. A template variable named `$hints` makes core print an extra `</div>` after the block (it's core's template-hints flag), and `$directOutput` is also taken.
+- JSON in an Alpine attribute must not contain a URL with `___SID`: core's `sessionUrlVar` cuts it out together with the `&quot;` that follows it. Build such URLs with `'_nosid' => true`, or put the JSON in a `<script type="application/json">`.
+
 ## Not done yet
 
-- Checkout, customer account, wishlist, compare and reviews: these fall back to rwd.
-- Custom options, bundle, grouped and downloadable products: these fall back to rwd.
+- The pages listed under "Which pages use Feather" as falling back.
 - Colour swatches are shown as plain options.
+- Email templates use base/default. They're rendered in the frontend design but aren't pages, so `feather.log` doesn't list them.
 - The translation files (`app/locale/*/CtrlGuru_Feather.csv`) are empty. The texts mostly use core translations.
 
 ## Licence
 
-Proprietary, CtrlGuru. The JS bundles contain Alpine.js (MIT, Caleb Porzio and contributors), and the licence notice is kept at the top of each file.
+MIT, see [LICENSE](LICENSE). The JS bundles contain Alpine.js (MIT, Caleb Porzio and contributors), and its licence notice is kept at the top of each file.

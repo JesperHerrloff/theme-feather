@@ -1,0 +1,27 @@
+<?php
+/**
+ * Latest reviews on the account dashboard.
+ *
+ * @var Mage_Review_Block_Customer_Recent $this
+ */
+if (!$this->getCollection() || !$this->count()) {
+    return;
+}
+?>
+<section aria-labelledby="recent-reviews-title" class="space-y-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="recent-reviews-title" class="text-2xl font-bold"><?= $this->__('My Recent Reviews') ?></h2>
+        <a href="<?= $this->escapeHtml($this->getAllReviewsUrl()) ?>" class="tap-target"><?= $this->__('View All Reviews') ?></a>
+    </div>
+    <ol class="space-y-2">
+        <?php foreach ($this->getCollection() as $review): ?>
+            <li>
+                <a href="<?= $this->escapeHtml($this->getReviewUrl($review->getReviewId())) ?>" class="font-bold"><?= $this->escapeHtml($review->getName()) ?></a>
+                <?php if ($review->getSum()): ?>
+                    <?php $percent = $review->getSum() / $review->getCount() ?>
+                    <div><?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?></div>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ol>
+</section>

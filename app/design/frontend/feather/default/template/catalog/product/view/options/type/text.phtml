@@ -1,0 +1,28 @@
+<?php
+/**
+ * Text field or text area option.
+ *
+ * @var Mage_Catalog_Block_Product_View_Options_Type_Text $this
+ */
+$option = $this->getOption();
+$id = 'options_' . (int) $option->getId() . '_text';
+$value = $this->getDefaultValue();
+$max = (int) $option->getMaxCharacters();
+$hintId = $id . '-hint';
+?>
+<div>
+    <label for="<?= $id ?>" class="block font-medium">
+        <?= $this->escapeHtml($option->getTitle()) ?><?= $option->getIsRequire() ? ' <span aria-hidden="true">*</span>' : '' ?>
+        <?php if ($price = $this->getFormatedPrice()): ?><span class="font-normal text-gray-700"><?= strip_tags($price) ?></span><?php endif ?>
+    </label>
+    <?php if ($option->getType() === Mage_Catalog_Model_Product_Option::OPTION_TYPE_AREA): ?>
+        <textarea id="<?= $id ?>" name="options[<?= (int) $option->getId() ?>]" rows="4" class="field" data-option="<?= (int) $option->getId() ?>"
+                  <?= $max ? 'maxlength="' . $max . '" aria-describedby="' . $hintId . '"' : '' ?><?= $option->getIsRequire() ? ' required' : '' ?>><?= $this->escapeHtml($value) ?></textarea>
+    <?php else: ?>
+        <input id="<?= $id ?>" type="text" name="options[<?= (int) $option->getId() ?>]" value="<?= $this->escapeHtml($value) ?>" class="field" data-option="<?= (int) $option->getId() ?>"
+               <?= $max ? 'maxlength="' . $max . '" aria-describedby="' . $hintId . '"' : '' ?><?= $option->getIsRequire() ? ' required' : '' ?>>
+    <?php endif ?>
+    <?php if ($max): ?>
+        <p id="<?= $hintId ?>" class="mt-1 text-sm text-gray-700"><?= Mage::helper('catalog')->__('Maximum number of characters:') ?> <?= $max ?></p>
+    <?php endif ?>
+</div>

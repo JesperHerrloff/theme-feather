@@ -1,0 +1,20 @@
+<?php
+/**
+ * @var Mage_Customer_Block_Newsletter $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Newsletter Subscription') ?></h1>
+<?= $this->getChildHtml('form_before') ?>
+<form action="<?= $this->escapeHtml($this->getAction()) ?>" method="post" class="max-w-xl space-y-4">
+    <?= $this->getBlockHtml('formkey') ?>
+    <fieldset class="space-y-2">
+        <legend class="sr-only"><?= $this->__('Newsletter Subscription') ?></legend>
+        <div class="flex items-center gap-2">
+            <input id="subscription" type="checkbox" name="is_subscribed" value="1" class="checkbox"<?= $this->getIsSubscribed() ? ' checked' : '' ?>>
+            <label for="subscription"><?= $this->__('General Subscription') ?></label>
+        </div>
+        <?= $this->getChildHtml('customer.form.newsletter.extra') ?>
+    </fieldset>
+    <button type="submit" class="btn"><?= $this->__('Save') ?></button>
+</form>
+<?= $this->getChildHtml('customer.form.newsletter.extra2') ?>

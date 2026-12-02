@@ -1,0 +1,18 @@
+<?php
+/**
+ * One of the customer's reviews in the account.
+ *
+ * @var Mage_Review_Block_Customer_View $this
+ */
+$product = $this->getProductData();
+$review = $this->getReviewData();
+$votes = $this->getRating() ?: [];
+$headingLevel = 2;
+$reviewUrl = null;
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Review Details') ?></h1>
+<?php if ($this->isReviewOwner() && $product && $product->getId()): ?>
+    <p><?= $this->__('Product') ?>: <a href="<?= $this->escapeHtml($product->getProductUrl()) ?>"><?= $this->escapeHtml($product->getName()) ?></a></p>
+    <?php include Mage::getDesign()->getTemplateFilename('feather/review/item.phtml') ?>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to My Reviews') ?></a></p>

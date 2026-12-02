@@ -1,3 +1,14 @@
-/* Inloggning och registrering. */
+/* Login, registration, password reset and the account pages (orders, newsletter, address book). */
 @import "../base.css";
 @source "../../../app/design/frontend/feather/default/template/customer";
+@source "../../../app/design/frontend/feather/default/layout/customer.xml";
+@source "../../../app/design/frontend/feather/default/template/feather/address";
+@source "../../../app/design/frontend/feather/default/template/feather/sales";
+@source "../../../app/design/frontend/feather/default/template/feather/review";
+@source "../../../app/design/frontend/feather/default/template/sales";
+@source "../../../app/design/frontend/feather/default/template/tax";
+@source "../../../app/design/frontend/feather/default/template/payment";
+@source "../../../app/design/frontend/feather/default/template/review/customer";
+@source "../../../app/design/frontend/feather/default/template/newsletter";
+@source "../../../app/design/frontend/feather/default/template/wishlist";
+@source "../../../app/design/frontend/feather/default/template/feather/wishlist";

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Sökresultat. Avancerad sökning och populära söktermer renderas med reservtemat. -->
+<!-- Search results. Advanced search and popular search terms are rendered with the fallback theme. -->
 <layout version="0.1.0">
     <catalogsearch_result_index translate="label">
         <label>Quick Search Form</label>

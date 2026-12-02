@@ -1,0 +1,32 @@
+<?php
+/**
+ * Reviews of a product and the review form. On the product page the newest reviews are shown with
+ * a link to all of them; on the review list page they are paged (the 'toolbar' child).
+ *
+ * @var CtrlGuru_Feather_Block_Review_List $this
+ */
+$collection = $this->getReviewsCollection();
+$total = $collection->getSize();
+$toolbar = $this->getChildHtml('toolbar');
+$headingLevel = 3;
+?>
+<section id="reviews" aria-labelledby="reviews-heading" class="mt-12 space-y-6 border-t border-gray-200 pt-8">
+    <h2 id="reviews-heading" class="text-2xl font-bold"><?= $this->__('Customer Reviews') ?></h2>
+    <?php if ($total): ?>
+        <?= $toolbar ?>
+        <ul class="space-y-6">
+            <?php foreach ($collection as $review): ?>
+                <?php $votes = $review->getRatingVotes(); $reviewUrl = $this->getReviewUrl($review->getId()) ?>
+                <li class="border-b border-gray-200 pb-6"><?php include Mage::getDesign()->getTemplateFilename('feather/review/item.phtml') ?></li>
+            <?php endforeach ?>
+        </ul>
+        <?php if ($toolbar): ?>
+            <?= $toolbar ?>
+        <?php elseif ($total > count($collection)): ?>
+            <p><a href="<?= $this->escapeHtml($this->getAllReviewsUrl()) ?>"><?= $this->__('See all %d reviews', $total) ?></a></p>
+        <?php endif ?>
+    <?php else: ?>
+        <p><?= $this->__('There are no reviews yet.') ?></p>
+    <?php endif ?>
+    <?= $this->getChildHtml('review_form') ?>
+</section>

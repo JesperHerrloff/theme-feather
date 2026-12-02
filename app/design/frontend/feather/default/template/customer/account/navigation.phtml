@@ -1,0 +1,25 @@
+<?php
+/**
+ * Account navigation. Links come from the layout (addLink in customer.xml, sales.xml, newsletter.xml, ...).
+ *
+ * @var Mage_Customer_Block_Account_Navigation $this
+ */
+$links = $this->getLinks();
+if (!$links) {
+    return;
+}
+?>
+<nav aria-labelledby="account-nav-title" class="mb-8">
+    <h2 id="account-nav-title" class="mb-2 text-lg font-bold"><?= $this->__('My Account') ?></h2>
+    <ul>
+        <?php foreach ($links as $link): ?>
+            <li>
+                <?php if ($this->isActive($link)): ?>
+                    <a href="<?= $this->escapeHtml($link->getUrl()) ?>" aria-current="page" class="tap-target font-bold text-gray-900 no-underline"><?= $this->escapeHtml($link->getLabel()) ?></a>
+                <?php else: ?>
+                    <a href="<?= $this->escapeHtml($link->getUrl()) ?>" class="tap-target"><?= $this->escapeHtml($link->getLabel()) ?></a>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</nav>

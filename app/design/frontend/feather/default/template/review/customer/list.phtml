@@ -1,0 +1,29 @@
+<?php
+/**
+ * The customer's reviews in the account, paged.
+ *
+ * @var Mage_Review_Block_Customer_List $this
+ */
+$collection = $this->getCollection();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('My Product Reviews') ?></h1>
+<?php if (!$collection || !$collection->getSize()): ?>
+    <p><?= $this->__('You have submitted no reviews.') ?></p>
+<?php else: ?>
+    <?= $this->getToolbarHtml() ?>
+    <ul class="divide-y divide-gray-200">
+        <?php foreach ($collection as $review): ?>
+            <li class="space-y-1 py-4">
+                <h2 class="font-semibold"><a href="<?= $this->escapeHtml($this->getProductLink() . 'id/' . (int) $review->getEntityPkValue()) ?>"><?= $this->escapeHtml($review->getName()) ?></a></h2>
+                <p class="text-sm text-gray-700"><?= $this->dateFormat($review->getReviewCreatedAt()) ?></p>
+                <?php if ($review->getCount() && ($percent = $review->getSum() / $review->getCount())): ?>
+                    <?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?>
+                <?php endif ?>
+                <p><?= $this->escapeHtml(Mage::helper('core/string')->truncate((string) $review->getDetail(), 100)) ?></p>
+                <p><a href="<?= $this->escapeHtml($this->getReviewLink() . 'id/' . (int) $review->getReviewId()) ?>"><?= $this->__('View Details') ?><span class="sr-only">: <?= $this->escapeHtml($review->getName()) ?></span></a></p>
+            </li>
+        <?php endforeach ?>
+    </ul>
+    <?= $this->getToolbarHtml() ?>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getUrl('customer/account/')) ?>"><?= $this->__('Back') ?></a></p>

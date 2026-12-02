@@ -1,0 +1,43 @@
+<?php
+/**
+ * Name fields (prefix, first, middle, last, suffix) as configured under Customer Configuration >
+ * Name and Address Options. Used by registration, account edit, the address form and checkout.
+ *
+ * Field ids and names follow the widget's format (setFieldIdFormat / setFieldNameFormat), so
+ * checkout can render billing:firstname / billing[firstname]. setAutocompleteSection('billing')
+ * prefixes the autocomplete tokens.
+ *
+ * @var Mage_Customer_Block_Widget_Name $this
+ */
+$object = $this->getObject();
+$section = $this->getAutocompleteSection() ? $this->getAutocompleteSection() . ' ' : '';
+$fields = [];
+if ($this->showPrefix()) {
+    $fields[] = ['prefix', 'Prefix', 'honorific-prefix', $this->isPrefixRequired(), $this->getPrefixOptions()];
+}
+$fields[] = ['firstname', 'First Name', 'given-name', true, null];
+if ($this->showMiddlename()) {
+    $fields[] = ['middlename', 'Middle Name/Initial', 'additional-name', $this->isMiddlenameRequired(), null];
+}
+$fields[] = ['lastname', 'Last Name', 'family-name', true, null];
+if ($this->showSuffix()) {
+    $fields[] = ['suffix', 'Suffix', 'honorific-suffix', $this->isSuffixRequired(), $this->getSuffixOptions()];
+}
+?>
+<?php foreach ($fields as [$code, $label, $autocomplete, $isRequired, $options]): ?>
+    <?php $id = $this->getFieldId($code) ?>
+    <div>
+        <label for="<?= $this->escapeHtml($id) ?>" class="block font-medium"><?= $this->escapeHtml($this->getStoreLabel($code) ?: $this->__($label)) ?><?= $isRequired ? ' <span aria-hidden="true">*</span>' : '' ?></label>
+        <?php if ($options): ?>
+            <select id="<?= $this->escapeHtml($id) ?>" name="<?= $this->escapeHtml($this->getFieldName($code)) ?>" autocomplete="<?= $section . $autocomplete ?>" class="field"<?= $isRequired ? ' required' : '' ?>>
+                <?php foreach ($options as $value => $optionLabel): ?>
+                    <option value="<?= $this->escapeHtml($value) ?>"<?= $object && $object->getData($code) == $value ? ' selected' : '' ?>><?= $this->escapeHtml($this->__($optionLabel)) ?></option>
+                <?php endforeach ?>
+            </select>
+        <?php else: ?>
+            <input id="<?= $this->escapeHtml($id) ?>" type="text" name="<?= $this->escapeHtml($this->getFieldName($code)) ?>"
+                   value="<?= $this->escapeHtml($object ? $object->getData($code) : '') ?>"
+                   autocomplete="<?= $section . $autocomplete ?>" maxlength="255" class="field"<?= $isRequired ? ' required' : '' ?>>
+        <?php endif ?>
+    </div>
+<?php endforeach ?>

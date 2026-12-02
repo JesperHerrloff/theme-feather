@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!--
+    Replaces base wishlist.xml, which also adds a top link and a sidebar that Feather does not show.
+    The wishlist, its share form and a shared wishlist; editing an item's options
+    (wishlist_index_configure) still uses the fallback theme.
+-->
+<layout version="0.1.0">
+    <customer_account>
+        <reference name="customer_account_navigation">
+            <action method="addLink" translate="label" module="wishlist" ifconfig="wishlist/general/active"><name>wishlist</name><path>wishlist/</path><label>My Wishlist</label></action>
+        </reference>
+    </customer_account>
+
+    <wishlist_index_index translate="label">
+        <label>Customer My Account My Wishlist</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="wishlist/customer_wishlist" name="customer.wishlist" template="wishlist/view.phtml">
+                <action method="setTitle" translate="title"><title>My Wishlist</title></action>
+            </block>
+        </reference>
+    </wishlist_index_index>
+
+    <wishlist_index_share translate="label">
+        <label>Customer My Account Wishlist Sharing Form</label>
+        <update handle="customer_account"/>
+        <reference name="my.account.wrapper">
+            <block type="wishlist/customer_sharing" name="wishlist.sharing" template="wishlist/sharing.phtml"/>
+        </reference>
+    </wishlist_index_share>
+
+    <wishlist_shared_index translate="label">
+        <label>Customer Shared Wishlist View</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="wishlist/share_wishlist" name="customer.wishlist" template="wishlist/shared.phtml"/>
+        </reference>
+    </wishlist_shared_index>
+</layout>

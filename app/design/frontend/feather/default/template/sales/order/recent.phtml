@@ -1,0 +1,22 @@
+<?php
+/**
+ * Recent orders on the account dashboard.
+ *
+ * @var Mage_Sales_Block_Order_Recent $this
+ */
+$orders = $this->getOrders();
+?>
+<section aria-labelledby="recent-orders-title" class="space-y-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="recent-orders-title" class="text-2xl font-bold"><?= $this->__('Recent Orders') ?></h2>
+        <?php if (count($orders->getItems())): ?>
+            <a href="<?= $this->escapeHtml($this->getUrl('sales/order/history')) ?>" class="tap-target"><?= $this->__('View All') ?><span class="sr-only"> <?= $this->__('My Orders') ?></span></a>
+        <?php endif ?>
+    </div>
+    <?php if (count($orders->getItems())): ?>
+        <?php $tableId = 'recent-orders'; $caption = '<span class="sr-only">' . $this->__('Recent Orders') . '</span>' ?>
+        <?php include Mage::getDesign()->getTemplateFilename('feather/sales/orders.phtml') ?>
+    <?php else: ?>
+        <p><?= $this->__('You have placed no orders.') ?></p>
+    <?php endif ?>
+</section>

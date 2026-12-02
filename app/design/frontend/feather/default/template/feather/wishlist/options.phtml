@@ -1,0 +1,25 @@
+<?php
+/**
+ * Chosen options of a wishlist item (configurable attributes, custom options, bundle selections,
+ * downloadable links) as a description list. Set $item (Mage_Wishlist_Model_Item) before including.
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var Mage_Wishlist_Model_Item $item
+ */
+/** @var Mage_Catalog_Helper_Product_Configuration $configuration */
+$configuration = Mage::helper('catalog/product_configuration');
+$helper = match ($item->getProduct()->getTypeId()) {
+    Mage_Catalog_Model_Product_Type::TYPE_BUNDLE => Mage::helper('bundle/catalog_product_configuration'),
+    Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE => Mage::helper('downloadable/catalog_product_configuration'),
+    default => $configuration,
+};
+$itemOptions = $helper->getOptions($item);
+?>
+<?php if ($itemOptions): ?>
+    <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-sm text-gray-700">
+        <?php foreach ($itemOptions as $itemOption): ?>
+            <dt><?= $this->escapeHtml($itemOption['label']) ?>:</dt>
+            <dd><?= $configuration->getFormattedOptionValue($itemOption, ['max_length' => 100, 'cut_replacer' => '…'])['value'] ?></dd>
+        <?php endforeach ?>
+    </dl>
+<?php endif ?>

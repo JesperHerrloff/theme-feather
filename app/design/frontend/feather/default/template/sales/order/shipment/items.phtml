@@ -1,0 +1,53 @@
+<?php
+/**
+ * Shipments with tracking numbers. Tracking opens the core tracking popup page in a new window.
+ *
+ * @var Mage_Sales_Block_Order_Shipment_Items $this
+ */
+$order = $this->getOrder();
+$newWindow = '<span class="sr-only"> (' . $this->__('opens in a new window') . ')</span>';
+$tracking = fn($model) => $this->escapeHtml($this->helper('shipping')->getTrackingPopupUrlBySalesModel($model));
+?>
+<p class="flex flex-wrap gap-x-4">
+    <?php if ($order->getTracksCollection()->count()): ?>
+        <a href="<?= $tracking($order) ?>" target="_blank" class="tap-target"><?= $this->__('Track all shipments') ?><?= $newWindow ?></a>
+    <?php endif ?>
+    <a href="<?= $this->escapeHtml($this->getPrintAllShipmentsUrl($order)) ?>" target="_blank" class="tap-target"><?= $this->__('Print All Shipments') ?><?= $newWindow ?></a>
+</p>
+<?php foreach ($order->getShipmentsCollection() as $shipment): ?>
+    <section aria-labelledby="shipment-<?= (int) $shipment->getId() ?>" class="space-y-2">
+        <h2 id="shipment-<?= (int) $shipment->getId() ?>" class="text-2xl font-bold"><?= $this->__('Shipment #') ?><?= $this->escapeHtml($shipment->getIncrementId()) ?></h2>
+        <p><a href="<?= $this->escapeHtml($this->getPrintShipmentUrl($shipment)) ?>" target="_blank" class="tap-target"><?= $this->__('Print Shipment') ?><span class="sr-only"> #<?= $this->escapeHtml($shipment->getIncrementId()) ?></span><?= $newWindow ?></a></p>
+        <?php $tracks = $shipment->getTracksCollection() ?>
+        <?php if ($tracks->count()): ?>
+            <div>
+                <h3 class="font-bold"><?= $this->__('Tracking Number(s):') ?></h3>
+                <ul class="flex flex-wrap gap-x-4">
+                    <?php foreach ($tracks as $track): ?>
+                        <li>
+                            <?php if ($track->isCustom()): ?>
+                                <?= $this->escapeHtml($track->getNumber()) ?>
+                            <?php else: ?>
+                                <a href="<?= $tracking($track) ?>" target="_blank" class="tap-target"><?= $this->escapeHtml($track->getNumber()) ?><?= $newWindow ?></a>
+                            <?php endif ?>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+        <?php endif ?>
+        <?php
+        $tableId = 'shipment-items-' . (int) $shipment->getId();
+        $caption = $this->__('Items Shipped');
+        $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Qty Shipped' => 'right'];
+        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        ?>
+            <tbody>
+                <?php foreach ($shipment->getAllItems() as $item): ?>
+                    <?php if (!$item->getOrderItem()->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+        </div>
+        <?= $this->getCommentsHtml($shipment) ?>
+    </section>
+<?php endforeach ?>

@@ -1,0 +1,15 @@
+<?php
+/**
+ * Check / money order: who to pay and where to send it.
+ *
+ * @var Mage_Payment_Block_Form_Checkmo $this
+ */
+$method = $this->getMethod();
+?>
+<?php if ($method->getPayableTo()): ?>
+    <p><?= $this->__('Make Check payable to:') ?> <?= $this->escapeHtml($method->getPayableTo()) ?></p>
+<?php endif ?>
+<?php if ($method->getMailingAddress()): ?>
+    <p><?= Mage::helper('payment')->__('Send Check to:') ?></p>
+    <address class="not-italic"><?= nl2br($this->escapeHtml($method->getMailingAddress())) ?></address>
+<?php endif ?>

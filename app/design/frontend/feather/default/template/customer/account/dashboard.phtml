@@ -1,0 +1,19 @@
+<?php
+/**
+ * Account dashboard. Children: hello, top (recent orders from sales.xml), info, address, and
+ * info1/info2 that other modules (reviews, wishlist) fill.
+ *
+ * @var Mage_Customer_Block_Account_Dashboard $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('My Dashboard') ?></h1>
+<?= $this->getChildHtml('hello') ?>
+<?= $this->getChildHtml('top') ?>
+<section aria-labelledby="dashboard-account-info" class="space-y-6">
+    <h2 id="dashboard-account-info" class="text-2xl font-bold"><?= $this->__('Account Information') ?></h2>
+    <?= $this->getChildHtml('customer.account.dashboard.extra') ?>
+    <?= $this->getChildHtml('info') ?>
+    <?= $this->getChildHtml('address') ?>
+</section>
+<?= $this->getChildHtml('info1') ?>
+<?= $this->getChildHtml('info2') ?>

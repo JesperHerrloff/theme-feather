@@ -1,13 +1,13 @@
 <?php
 /**
- * Produktkort i listor och widgetar. Inkluderas från listmallen, så $this är listblocket.
+ * Product card in lists and widgets. Included from the list template, so $this is the list block.
  *
- * Bildlänken ligger utanför tabbordningen och döljs för skärmläsare; produktnamnet är den
- * enda länken till produkten, så att varje produkt bara läses upp och tabbas till en gång.
+ * The image link is outside the tab order and not exposed to screen readers; the product name is the
+ * only link to the product, so each product is read out and tabbed to only once.
  *
  * @var Mage_Catalog_Block_Product_Abstract $this
  * @var Mage_Catalog_Model_Product $product
- * @var int $position Kortets ordning i listan (de första bilderna laddas direkt)
+ * @var int $position Position of the card in the list (the first images load immediately)
  * @var string $headingTag
  */
 $output = $this->helper('catalog/output');

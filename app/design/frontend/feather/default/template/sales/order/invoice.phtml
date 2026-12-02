@@ -1,0 +1,7 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_Invoice $this
+ */
+?>
+<?= $this->getChildHtml('invoice_items') ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->escapeHtml($this->getBackTitle()) ?></a></p>

@@ -1,0 +1,26 @@
+<?php
+/**
+ * Order placed. The order number links to the order for customers who can view it.
+ *
+ * @var Mage_Checkout_Block_Onepage_Success $this
+ */
+?>
+<div class="max-w-2xl space-y-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('Your order has been received.') ?></h1>
+    <p class="text-xl"><?= $this->__('Thank you for your purchase!') ?></p>
+    <?php if ($this->getOrderId()): ?>
+        <p>
+            <?php if ($this->getCanViewOrder()): ?>
+                <?= $this->__('Your order # is: %s.', sprintf('<a href="%s">%s</a>', $this->escapeHtml($this->getViewOrderUrl()), $this->escapeHtml($this->getOrderId()))) ?>
+            <?php else: ?>
+                <?= $this->__('Your order # is: %s.', $this->escapeHtml($this->getOrderId())) ?>
+            <?php endif ?>
+        </p>
+        <p><?= $this->__('You will receive an order confirmation email with details of your order and a link to track its progress.') ?></p>
+        <?php if ($this->getCanViewOrder() && $this->getCanPrintOrder()): ?>
+            <p><a href="<?= $this->escapeHtml($this->getPrintUrl()) ?>" target="_blank"><?= $this->__('Click here to print a copy of your order confirmation.') ?><span class="sr-only"> <?= $this->__('(opens in a new window)') ?></span></a></p>
+        <?php endif ?>
+    <?php endif ?>
+    <?= $this->getChildHtml() ?>
+    <p><a href="<?= $this->escapeHtml($this->getUrl()) ?>" class="btn no-underline"><?= $this->__('Continue Shopping') ?></a></p>
+</div>

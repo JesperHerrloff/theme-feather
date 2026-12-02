@@ -1,6 +1,7 @@
 <?php
 /**
- * En vara i kundvagnen. Används för enkla, virtuella, konfigurerbara, grupperade och paketprodukter.
+ * One item in the cart. Used for all product types; downloadable items also list their links
+ * (downloadable/checkout/cart/item/default.phtml includes this template).
  *
  * @var Mage_Checkout_Block_Cart_Item_Renderer $this
  */
@@ -34,6 +35,14 @@ $url = $this->hasProductUrl() ? $this->getProductUrl() : null;
                         <dd><?= $value['value'] ?></dd>
                     <?php endforeach ?>
                 </dl>
+            <?php endif ?>
+            <?php if ($this instanceof Mage_Downloadable_Block_Checkout_Cart_Item_Renderer && ($links = $this->getLinks())): ?>
+                <p class="mt-1 text-sm font-medium"><?= $this->escapeHtml($this->getLinksTitle()) ?></p>
+                <ul class="text-sm text-gray-700">
+                    <?php foreach ($links as $link): ?>
+                        <li><?= $this->escapeHtml($link->getTitle()) ?></li>
+                    <?php endforeach ?>
+                </ul>
             <?php endif ?>
             <?php foreach ($this->getMessages() as $message): ?>
                 <p class="mt-1 text-sm <?= $message['type'] === 'error' ? 'text-red-800' : 'text-gray-800' ?>"><?= $this->escapeHtml($message['text']) ?></p>

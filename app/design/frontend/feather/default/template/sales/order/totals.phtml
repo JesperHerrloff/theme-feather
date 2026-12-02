@@ -1,0 +1,19 @@
+<?php
+/**
+ * Totals rows in an item table's tfoot. Tax rows come from the child block named by the total.
+ *
+ * @var Mage_Sales_Block_Order_Totals $this
+ */
+$colspan = Mage::helper('feather/sales')->colspan($this->getLabelProperties(), 4);
+?>
+<?php foreach ($this->getTotals() as $code => $total): ?>
+    <?php if ($total->getBlockName()): ?>
+        <?= $this->getChildHtml($total->getBlockName(), false) ?>
+    <?php else: ?>
+        <?php $weight = $total->getStrong() ? 'font-bold' : 'font-normal' ?>
+        <tr class="<?= $weight ?>">
+            <th scope="row" colspan="<?= $colspan ?>" class="px-3 py-1 text-right <?= $weight ?>"><?= $this->escapeHtml($total->getLabel()) ?></th>
+            <td class="px-3 py-1 text-right"><?= $this->formatValue($total) ?></td>
+        </tr>
+    <?php endif ?>
+<?php endforeach ?>

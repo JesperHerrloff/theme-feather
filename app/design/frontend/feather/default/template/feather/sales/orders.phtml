@@ -1,0 +1,34 @@
+<?php
+/**
+ * Order list for history and the dashboard's recent orders. Set $orders, $tableId and $caption.
+ * The order number is the row header; the links name the order for screen readers.
+ *
+ * @var Mage_Sales_Block_Order_History|Mage_Sales_Block_Order_Recent $this
+ * @var iterable<Mage_Sales_Model_Order> $orders
+ */
+$columns = ['Order #' => 'left', 'Date' => 'left', 'Ship To' => 'left', 'Order Total' => 'right', 'Order Status' => 'left', 'Actions' => 'left'];
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+/** @var Mage_Sales_Helper_Reorder $reorder */
+$reorder = $this->helper('sales/reorder');
+include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+?>
+    <tbody>
+        <?php foreach ($orders as $order): ?>
+            <?php $number = $this->escapeHtml($order->getRealOrderId()) ?>
+            <tr>
+                <th scope="row" class="<?= $cell ?> text-left"><?= $number ?></th>
+                <td class="<?= $cell ?> whitespace-nowrap"><?= $this->formatDate($order->getCreatedAtStoreDate()) ?></td>
+                <td class="<?= $cell ?>"><?= $order->getShippingAddress() ? $this->escapeHtml($order->getShippingAddress()->getName()) : '' ?></td>
+                <td class="<?= $cell ?> text-right"><?= $order->formatPrice($order->getGrandTotal()) ?></td>
+                <td class="<?= $cell ?>"><?= $this->escapeHtml($order->getStatusLabel()) ?></td>
+                <td class="<?= $cell ?>">
+                    <a href="<?= $this->escapeHtml($this->getViewUrl($order)) ?>" class="tap-target"><?= $this->__('View Order') ?><span class="sr-only"> <?= $number ?></span></a>
+                    <?php if ($reorder->canReorder($order)): ?>
+                        <a href="<?= $this->escapeHtml($this->getReorderUrl($order)) ?>" class="tap-target ml-3"><?= $this->__('Reorder') ?><span class="sr-only"> <?= $number ?></span></a>
+                    <?php endif ?>
+                </td>
+            </tr>
+        <?php endforeach ?>
+    </tbody>
+</table>
+</div>

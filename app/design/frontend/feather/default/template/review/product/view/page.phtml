@@ -1,0 +1,23 @@
+<?php
+/**
+ * Page with all reviews of a product: the product (image, name, price, rating) and the paged
+ * reviews with the form.
+ *
+ * @var Mage_Review_Block_Product_View $this
+ */
+$product = $this->getProduct();
+$url = $product->getProductUrl();
+?>
+<div class="flex flex-wrap items-start gap-6">
+    <a href="<?= $this->escapeHtml($url) ?>" tabindex="-1" aria-hidden="true" class="shrink-0">
+        <img src="<?= $this->escapeHtml((string) $this->helper('catalog/image')->init($product, 'small_image')->resize(160)) ?>" width="160" height="160" alt=""
+             class="size-40 bg-gray-100 object-contain">
+    </a>
+    <div class="space-y-2">
+        <h1 class="text-3xl font-bold"><?= $this->__('Reviews of %s', $this->escapeHtml($product->getName())) ?></h1>
+        <div class="text-xl"><?= $this->getPriceHtml($product) ?></div>
+        <?php $reviewsUrl = '#reviews'; $formUrl = '#review-form'; include Mage::getDesign()->getTemplateFilename('feather/review/summary.phtml') ?>
+        <p><a href="<?= $this->escapeHtml($url) ?>"><?= $this->__('Back to %s', $this->escapeHtml($product->getName())) ?></a></p>
+    </div>
+</div>
+<?= $this->getChildHtml('reviews') ?>

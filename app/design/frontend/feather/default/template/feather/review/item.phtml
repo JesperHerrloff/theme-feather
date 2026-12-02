@@ -1,0 +1,36 @@
+<?php
+/**
+ * One review: title (a link when $reviewUrl is set), ratings, text, author and date. Set $review
+ * (Mage_Review_Model_Review), $votes (rating votes, may be empty), $headingLevel and optionally
+ * $reviewUrl before including.
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var Mage_Review_Model_Review $review
+ * @var iterable $votes
+ * @var int $headingLevel
+ * @var string|null $reviewUrl
+ */
+$tag = 'h' . (int) $headingLevel;
+?>
+<article class="space-y-2">
+    <<?= $tag ?> class="font-semibold">
+        <?php if (!empty($reviewUrl)): ?>
+            <a href="<?= $this->escapeHtml($reviewUrl) ?>"><?= $this->escapeHtml($review->getTitle()) ?></a>
+        <?php else: ?>
+            <?= $this->escapeHtml($review->getTitle()) ?>
+        <?php endif ?>
+    </<?= $tag ?>>
+    <?php if ($votes && count($votes)): ?>
+        <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 text-sm">
+            <?php foreach ($votes as $vote): ?>
+                <dt><?= $this->escapeHtml($vote->getRatingCode()) ?></dt>
+                <dd><?php $percent = $vote->getPercent(); include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?></dd>
+            <?php endforeach ?>
+        </dl>
+    <?php endif ?>
+    <p><?= nl2br($this->escapeHtml($review->getDetail())) ?></p>
+    <p class="text-sm text-gray-700">
+        <?= $this->__('Review by %s', $this->escapeHtml($review->getNickname())) ?>,
+        <time datetime="<?= $this->escapeHtml(date('Y-m-d', strtotime((string) $review->getCreatedAt()))) ?>"><?= $this->formatDate($review->getCreatedAt(), 'long') ?></time>
+    </p>
+</article>

@@ -1,0 +1,17 @@
+<?php
+/**
+ * Payment method name and the method's details (for example the payee for check / money order).
+ *
+ * @var Mage_Payment_Block_Info $this
+ */
+?>
+<p class="font-bold"><?= $this->escapeHtml($this->getMethod()->getTitle()) ?></p>
+<?php if ($info = $this->getSpecificInformation()): ?>
+    <dl class="mt-1">
+        <?php foreach ($info as $label => $value): ?>
+            <dt class="text-sm text-gray-700"><?= $this->escapeHtml($label) ?></dt>
+            <dd><?= nl2br(implode("\n", $this->getValueAsArray($value, true))) ?></dd>
+        <?php endforeach ?>
+    </dl>
+<?php endif ?>
+<?= $this->getChildHtml() ?>

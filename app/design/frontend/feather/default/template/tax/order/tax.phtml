@@ -1,0 +1,36 @@
+<?php
+/**
+ * Tax rows in the totals. With "Display Full Tax Summary" the rates are listed above the tax
+ * total; core collapses them behind a click (expandDetails), Feather always shows them.
+ *
+ * @var Mage_Tax_Block_Sales_Order_Tax $this
+ */
+$order = $this->getOrder();
+$colspan = Mage::helper('feather/sales')->colspan($this->getLabelProperties(), 4);
+$rows = [];
+if ($this->displayFullSummary()) {
+    foreach ((array) $order->getFullTaxInfo() as $info) {
+        if (!empty($info['hidden'])) {
+            continue;
+        }
+        $titles = [];
+        foreach ($info['rates'] as $rate) {
+            $titles[] = $this->escapeHtml($rate['title']) . ($rate['percent'] !== null ? ' (' . (float) $rate['percent'] . '%)' : '');
+        }
+        $rows[] = [implode(', ', $titles), $order->formatPrice($info['amount'])];
+    }
+    foreach ($this->helper('tax')->getAllWeee($order) as $title => $amount) {
+        $rows[] = [$this->escapeHtml($title), $order->formatPrice($amount)];
+    }
+}
+?>
+<?php foreach ($rows as [$label, $amount]): ?>
+    <tr class="text-sm text-gray-700">
+        <th scope="row" colspan="<?= $colspan ?>" class="px-3 py-1 text-right font-normal"><?= $label ?></th>
+        <td class="px-3 py-1 text-right"><?= $amount ?></td>
+    </tr>
+<?php endforeach ?>
+<tr>
+    <th scope="row" colspan="<?= $colspan ?>" class="px-3 py-1 text-right font-normal"><?= $this->__('Tax') ?></th>
+    <td class="px-3 py-1 text-right"><?= $order->formatPrice($this->getSource()->getTaxAmount()) ?></td>
+</tr>

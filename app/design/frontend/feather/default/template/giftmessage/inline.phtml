@@ -1,0 +1,49 @@
+<?php
+/**
+ * Gift messages: one for the whole order and one per item, as the store allows. A checkbox shows the
+ * fields; while it is off they are disabled and not sent. An empty message removes a saved one.
+ *
+ * @var Mage_GiftMessage_Block_Message_Inline $this
+ */
+if (!$this->isMessagesAvailable() && !$this->isItemsAvailable()) {
+    return;
+}
+$entity = $this->getEntity();
+$entityId = (int) $entity->getId();
+$hasMessages = $this->getEntityHasMessage() || $this->getItemsHasMesssages();
+$fields = function (string $key, string $prefix, $message, string $type, string $legend, ?int $addressId = null): string {
+    $from = $this->getEscaped($message->getSender(), $this->getDefaultFrom());
+    $to = $this->getEscaped($message->getRecipient(), $this->getDefaultTo());
+    $text = $this->getEscaped($message->getMessage());
+    $html = '<fieldset class="space-y-3"><legend class="font-medium">' . $legend . '</legend>'
+        . '<input type="hidden" name="giftmessage[' . $key . '][type]" value="' . $type . '">'
+        . ($addressId ? '<input type="hidden" name="giftmessage[' . $key . '][address]" value="' . $addressId . '">' : '')
+        . '<div class="grid gap-3 sm:grid-cols-2">'
+        . '<div><label for="' . $prefix . '-from" class="block text-sm font-medium">' . $this->__('From') . '</label>'
+        . '<input id="' . $prefix . '-from" type="text" name="giftmessage[' . $key . '][from]" value="' . $from . '" class="field"></div>'
+        . '<div><label for="' . $prefix . '-to" class="block text-sm font-medium">' . $this->__('To') . '</label>'
+        . '<input id="' . $prefix . '-to" type="text" name="giftmessage[' . $key . '][to]" value="' . $to . '" class="field"></div></div>'
+        . '<div><label for="' . $prefix . '-message" class="block text-sm font-medium">' . $this->__('Message') . '</label>'
+        . '<textarea id="' . $prefix . '-message" name="giftmessage[' . $key . '][message]" rows="3" class="field">' . $text . '</textarea></div>'
+        . '</fieldset>';
+    return $html;
+};
+?>
+<div x-data="{ gift: <?= $hasMessages ? 'true' : 'false' ?> }" class="space-y-4">
+    <label for="allow-gift-messages-<?= $entityId ?>" class="flex min-h-6 items-center gap-2">
+        <input class="checkbox shrink-0" type="checkbox" id="allow-gift-messages-<?= $entityId ?>" x-model="gift"<?= $hasMessages ? ' checked' : '' ?>>
+        <?= $this->__('Add gift options') ?>
+    </label>
+    <fieldset x-show="gift" :disabled="!gift" class="space-y-6">
+        <legend class="sr-only"><?= $this->__('Gift Options') ?></legend>
+        <?php if ($this->isMessagesAvailable()): ?>
+            <?= $fields((string) $entityId, 'gift-order', $this->getMessage(), 'quote', $this->__('Gift Message for the Entire Order')) ?>
+        <?php endif ?>
+        <?php if ($this->isItemsAvailable()): ?>
+            <?php foreach ($this->getItems() as $item): ?>
+                <?php if (!$this->isItemMessagesAvailable($item)) continue ?>
+                <?= $fields((string) (int) $item->getId(), 'gift-item-' . (int) $item->getId(), $this->getMessage($item), 'quote_item', $this->__('Gift Message for %s', $this->escapeHtml($item->getName()))) ?>
+            <?php endforeach ?>
+        <?php endif ?>
+    </fieldset>
+</div>

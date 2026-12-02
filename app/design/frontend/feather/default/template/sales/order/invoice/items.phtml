@@ -1,0 +1,28 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_Invoice_Items $this
+ */
+$order = $this->getOrder();
+?>
+<p><a href="<?= $this->escapeHtml($this->getPrintAllInvoicesUrl($order)) ?>" target="_blank" class="tap-target"><?= $this->__('Print All Invoices') ?><span class="sr-only"> (<?= $this->__('opens in a new window') ?>)</span></a></p>
+<?php foreach ($order->getInvoiceCollection() as $invoice): ?>
+    <section aria-labelledby="invoice-<?= (int) $invoice->getId() ?>" class="space-y-2">
+        <h2 id="invoice-<?= (int) $invoice->getId() ?>" class="text-2xl font-bold"><?= $this->__('Invoice #') ?><?= $this->escapeHtml($invoice->getIncrementId()) ?></h2>
+        <p><a href="<?= $this->escapeHtml($this->getPrintInvoiceUrl($invoice)) ?>" target="_blank" class="tap-target"><?= $this->__('Print Invoice') ?><span class="sr-only"> #<?= $this->escapeHtml($invoice->getIncrementId()) ?> (<?= $this->__('opens in a new window') ?>)</span></a></p>
+        <?php
+        $tableId = 'invoice-items-' . (int) $invoice->getId();
+        $caption = $this->__('Items Invoiced');
+        $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty Invoiced' => 'right', 'Subtotal' => 'right'];
+        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        ?>
+            <tbody>
+                <?php foreach ($invoice->getAllItems() as $item): ?>
+                    <?php if (!$item->getOrderItem()->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+                <?php endforeach ?>
+            </tbody>
+            <tfoot><?= $this->getInvoiceTotalsHtml($invoice) ?></tfoot>
+        </table>
+        </div>
+        <?= $this->getInvoiceCommentsHtml($invoice) ?>
+    </section>
+<?php endforeach ?>

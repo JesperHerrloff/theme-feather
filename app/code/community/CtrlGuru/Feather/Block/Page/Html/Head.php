@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 /**
- * Head-block för Feather.
+ * Head block for Feather.
  *
- * Layoutfiler från core och tillägg lägger till JS och css med addJs/addItem/addCss. De filerna
- * förutsätter Prototype och skrivs inte ut här. Sidan får i stället ett css-paket och ett JS-paket
- * för sin sidtyp (setFeatherBundle i layouten). Övriga head-poster (rss, link rel=canonical) och
- * barnblock (Google Analytics, CSP-meta) skrivs ut som vanligt.
+ * Layout files from core and extensions add JS and css with addJs/addItem/addCss. Those files
+ * assume Prototype and are not printed here. Instead the page gets a css bundle and a JS bundle
+ * for its page type (setFeatherBundle in the layout). Other head items (rss, link rel=canonical) and
+ * child blocks (Google Analytics, CSP meta) are printed as usual.
  */
 class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
 {
@@ -30,7 +30,7 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * Som i core, men utan JS- och css-filer från layouten.
+     * As in core, but without the JS and css files from the layout.
      */
     public function getCssJsHtml()
     {
@@ -47,7 +47,7 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * Legacy-filer som layouten bad om men som inte skrivs ut. Används i utvecklarläge.
+     * Legacy files the layout asked for but that are not printed. Used in developer mode.
      *
      * @return string[]
      */
@@ -63,8 +63,8 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * Barnblock som får skrivas ut i head (feather/head/children). Layoutfiler lägger också in
-     * block med legacy-JS här, till exempel optional_zip_countries från directory.xml.
+     * Child blocks allowed in head (feather/head/children). Layout files also put blocks
+     * with legacy JS here, for example optional_zip_countries from directory.xml.
      */
     public function getAllowedChildrenHtml(): string
     {
@@ -90,8 +90,8 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * Skin-adress för sidtypens paket, med default som reserv. Filens ändringstid läggs till
-     * som version, så att paketen kan cachas länge av webbläsaren.
+     * Skin URL of the page type's bundle, falling back to default. The file's modification time is added
+     * as a version, so browsers can cache the bundles for a long time.
      */
     protected function _bundleUrl(string $dir, string $extension): ?string
     {

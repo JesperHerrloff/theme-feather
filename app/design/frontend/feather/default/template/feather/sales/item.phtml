@@ -1,0 +1,76 @@
+<?php
+/**
+ * One item row in the order, invoice, shipment and credit memo tables. Included by the item
+ * renderer templates, which set $mode ('order', 'invoice', 'shipment' or 'creditmemo').
+ * The product name is the row header.
+ *
+ * @var Mage_Sales_Block_Order_Item_Renderer_Default $this
+ * @var string $mode
+ */
+$item = $this->getItem();
+$orderItem = $mode === 'order' ? $item : $item->getOrderItem();
+$order = $orderItem->getOrder();
+/** @var CtrlGuru_Feather_Helper_Sales $sales */
+$sales = Mage::helper('feather/sales');
+$prices = static function (array $lines): string {
+    $html = '';
+    foreach ($lines as $line) {
+        $html .= '<div>' . ($line['label'] ? '<span class="block text-sm text-gray-700">' . $line['label'] . '</span>' : '')
+            . $line['price'];
+        foreach ($line['details'] as $detail) {
+            $html .= '<span class="block text-sm text-gray-700">' . $detail . '</span>';
+        }
+        $html .= $line['total'] ? '<span class="block text-sm">' . $line['total'] . '</span>' : '';
+        $html .= '</div>';
+    }
+    return $html;
+};
+$cell = 'border-t border-gray-200 px-3 py-3 align-top';
+?>
+<tr>
+    <th scope="row" class="<?= $cell ?> text-left font-normal">
+        <span class="font-bold"><?= $this->escapeHtml($item->getName()) ?></span>
+        <?php if ($options = $this->getItemOptions()): ?>
+            <dl class="mt-1 text-sm">
+                <?php foreach ($options as $option): ?>
+                    <dt class="font-medium"><?= $this->escapeHtml($option['label']) ?></dt>
+                    <?php $value = $this->getFormatedOptionValue($option) ?>
+                    <dd class="mb-1"><?= $value['full_view'] ?? $value['value'] ?></dd>
+                <?php endforeach ?>
+            </dl>
+        <?php endif ?>
+        <?php if ($info = $this->getProductAdditionalInformationBlock()): ?>
+            <?= $info->setItem($orderItem)->toHtml() ?>
+        <?php endif ?>
+        <?php if ($mode === 'order' && $this->canDisplayGiftmessage()): ?>
+            <?php $gift = $this->helper('giftmessage/message')->getGiftMessageForEntity($item) ?>
+            <dl class="mt-2 text-sm">
+                <dt class="font-medium"><?= $this->__('Gift Message') ?></dt>
+                <dd><?= $this->__('From:') ?> <?= $this->escapeHtml($gift->getSender()) ?>, <?= $this->__('To:') ?> <?= $this->escapeHtml($gift->getRecipient()) ?></dd>
+                <dd><?= $this->helper('giftmessage/message')->getEscapedGiftMessage($item) ?></dd>
+            </dl>
+        <?php endif ?>
+    </th>
+    <td class="<?= $cell ?>"><?= $this->escapeHtml(Mage::helper('core/string')->splitInjection($this->getSku())) ?></td>
+    <?php if ($mode !== 'shipment'): ?>
+        <td class="<?= $cell ?> text-right"><?= $prices($sales->priceLines($item, $order, false)) ?></td>
+    <?php endif ?>
+    <td class="<?= $cell ?> text-right">
+        <?php if ($mode === 'order'): ?>
+            <?php foreach (['Ordered' => $item->getQtyOrdered(), 'Shipped' => $item->getQtyShipped(), 'Canceled' => $item->getQtyCanceled(), 'Refunded' => $item->getQtyRefunded()] as $label => $qty): ?>
+                <?php if ($qty > 0): ?>
+                    <span class="block whitespace-nowrap"><?= $this->__($label) ?>: <strong><?= $qty * 1 ?></strong></span>
+                <?php endif ?>
+            <?php endforeach ?>
+        <?php else: ?>
+            <?= $item->getQty() * 1 ?>
+        <?php endif ?>
+    </td>
+    <?php if ($mode !== 'shipment'): ?>
+        <td class="<?= $cell ?> text-right"><?= $prices($sales->priceLines($item, $order, true)) ?></td>
+    <?php endif ?>
+    <?php if ($mode === 'creditmemo'): ?>
+        <td class="<?= $cell ?> text-right"><?= $order->formatPrice(-$item->getDiscountAmount()) ?></td>
+        <td class="<?= $cell ?> text-right"><?= $order->formatPrice($item->getRowTotal() - $item->getDiscountAmount() + $item->getTaxAmount() + $item->getWeeeTaxAppliedRowAmount()) ?></td>
+    <?php endif ?>
+</tr>

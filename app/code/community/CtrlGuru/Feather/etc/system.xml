@@ -9,7 +9,7 @@
                     <show_in_default>1</show_in_default>
                     <show_in_website>1</show_in_website>
                     <show_in_store>1</show_in_store>
-                    <comment>Sidor som Feather saknar mallar för renderas med reservtemat.</comment>
+                    <comment>Pages Feather has no templates for are rendered with the fallback theme.</comment>
                     <fields>
                         <fallback_package translate="label" module="feather">
                             <label>Fallback package</label>

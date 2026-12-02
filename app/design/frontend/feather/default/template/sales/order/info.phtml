@@ -1,0 +1,50 @@
+<?php
+/**
+ * Order header: title, sub-page links (order, invoices, shipments, refunds), buttons (reorder,
+ * print from the layout) and addresses, shipping and payment method.
+ *
+ * @var Mage_Sales_Block_Order_Info $this
+ */
+$order = $this->getOrder();
+?>
+<div class="flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('Order #%s - %s', $this->escapeHtml($order->getRealOrderId()), $this->escapeHtml($order->getStatusLabel())) ?></h1>
+    <div class="flex flex-wrap gap-x-4"><?= $this->getChildHtml('buttons') ?></div>
+</div>
+<p><?= $this->__('Order Date: %s', $this->formatDate($order->getCreatedAtStoreDate(), 'long')) ?></p>
+<?= $this->getStatusHistoryRssUrl($order) ?>
+
+<nav aria-label="<?= $this->escapeHtml($this->__('About This Order:')) ?>">
+    <ul class="flex flex-wrap gap-x-6 border-b border-gray-200">
+        <?php foreach ($this->getLinks() as $link): ?>
+            <li>
+                <?php if ($link->getUrl()): ?>
+                    <a href="<?= $this->escapeHtml($link->getUrl()) ?>" class="tap-target"><?= $this->escapeHtml($link->getLabel()) ?></a>
+                <?php else: ?>
+                    <a aria-current="page" class="tap-target border-b-2 border-gray-900 font-bold text-gray-900 no-underline"><?= $this->escapeHtml($link->getLabel()) ?></a>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</nav>
+
+<div class="grid gap-6 md:grid-cols-2">
+    <?php if (!$order->getIsVirtual()): ?>
+        <section aria-labelledby="order-shipping-address">
+            <h2 id="order-shipping-address" class="text-lg font-bold"><?= $this->__('Shipping Address') ?></h2>
+            <address class="mt-1 not-italic"><?= $order->getShippingAddress()->format('html') ?></address>
+        </section>
+        <section aria-labelledby="order-shipping-method">
+            <h2 id="order-shipping-method" class="text-lg font-bold"><?= $this->__('Shipping Method') ?></h2>
+            <p class="mt-1"><?= $order->getShippingDescription() ? $this->escapeHtml($order->getShippingDescription()) : $this->helper('sales')->__('No shipping information available') ?></p>
+        </section>
+    <?php endif ?>
+    <section aria-labelledby="order-billing-address">
+        <h2 id="order-billing-address" class="text-lg font-bold"><?= $this->__('Billing Address') ?></h2>
+        <address class="mt-1 not-italic"><?= $order->getBillingAddress()->format('html') ?></address>
+    </section>
+    <section aria-labelledby="order-payment-method">
+        <h2 id="order-payment-method" class="text-lg font-bold"><?= $this->__('Payment Method') ?></h2>
+        <div class="mt-1"><?= $this->getPaymentInfoHtml() ?></div>
+    </section>
+</div>

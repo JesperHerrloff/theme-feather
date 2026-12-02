@@ -1,8 +1,9 @@
 <?php
 /**
- * Val för konfigurerbara produkter. Alla alternativ renderas på servern, så att formuläret fungerar
- * utan JS (OpenMage avvisar kombinationer som inte finns). Med JS (featherConfigurable) inaktiveras
- * alternativ som inte finns i kombination med tidigare val, och priset uppdateras.
+ * Options for configurable products. All options are rendered on the server, so the form works
+ * without JS (OpenMage rejects combinations that do not exist). With JS (featherConfigurable),
+ * options that do not exist in combination with earlier choices are disabled, and the price is updated
+ * through the featherPrice store.
  *
  * @var Mage_Catalog_Block_Product_View_Type_Configurable $this
  */
@@ -11,11 +12,10 @@ if (!$product->isSaleable() || !$this->getAllowAttributes()) {
     return;
 }
 $config = Mage::helper('core')->jsonDecode($this->getJsonConfig());
-$config['currency'] = Mage::app()->getStore()->getCurrentCurrencyCode();
 $config['order'] = array_map('strval', array_keys($config['attributes']));
-$config['locale'] = str_replace('_', '-', Mage::app()->getLocale()->getLocaleCode());
 $position = 0;
 ?>
+<div x-data="featherConfigurable(<?= (int) $product->getId() ?>)" class="space-y-4">
 <script type="application/json" id="configurable-config-<?= (int) $product->getId() ?>"><?= str_replace('</', '<\/', Mage::helper('core')->jsonEncode($config)) ?></script>
 <?php foreach ($config['attributes'] as $attributeId => $attribute): ?>
     <?php $fieldId = 'attribute' . (int) $attributeId ?>
@@ -31,3 +31,4 @@ $position = 0;
     </div>
     <?php $position++ ?>
 <?php endforeach ?>
+</div>

@@ -1,10 +1,11 @@
 <?php
 /**
- * Pris för produktlista och produktsida. Enklare än core: ordinarie pris, specialpris med
- * överstruket ordinarie pris, "Från" för paket och grupperade produkter. Momsvisning följer
- * butikens inställning (inklusive eller exklusive moms). FPT/WEEE visas inte.
+ * Price for product list and product page. Simpler than core: regular price, special price with
+ * the regular price struck through, "From" for bundle and grouped products. Tax display follows
+ * the store setting (including or excluding tax). FPT/WEEE is not shown.
  *
- * Priset har id product-price-{id}{suffix} som i core, så att andra skript kan hitta det.
+ * The price has id product-price-{id}{suffix} and the struck-through price old-price-{id}{suffix}
+ * as in core, so the featherPrice store can update them on the product page.
  *
  * @var Mage_Catalog_Block_Product_Price $this
  */
@@ -17,9 +18,19 @@ $fmt = static fn($amount): string => $core->formatPrice($amount, false);
 
 $from = null;
 if ($product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_BUNDLE) {
-    [$from] = $product->getPriceModel()->getTotalPrices($product, 'min', $incl ? true : null);
+    $from = (float) $product->getPriceModel()->getTotalPrices($product, 'min', $incl ? true : null);
 } elseif ($product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_GROUPED) {
-    $from = $tax->getPrice($product, (float) $product->getMinimalPrice(), $incl);
+    // Lists load minimal_price from the price index; the product page does not, so it is
+    // worked out from the products in the group.
+    $minimal = $product->getMinimalPrice();
+    if ($minimal === null) {
+        $prices = array_map(
+            static fn(Mage_Catalog_Model_Product $item): float => (float) $item->getFinalPrice(),
+            array_filter($product->getTypeInstance(true)->getAssociatedProducts($product), static fn($item) => $item->isSaleable()),
+        );
+        $minimal = $prices ? min($prices) : null;
+    }
+    $from = $minimal === null ? null : $tax->getPrice($product, (float) $minimal, $incl);
 }
 
 $regular = $tax->getPrice($product, (float) $product->getPrice(), $incl);
@@ -33,7 +44,7 @@ $final = $tax->getPrice($product, (float) $product->getFinalPrice(), $incl);
             <span class="sr-only"><?= $this->__('Special Price') ?></span>
             <span class="price font-semibold text-red-800" id="product-price-<?= $id ?>"><?= $fmt($final) ?></span>
             <span class="sr-only"><?= $this->__('Regular Price') ?></span>
-            <del class="text-gray-700"><?= $fmt($regular) ?></del>
+            <del class="text-gray-700" id="old-price-<?= $id ?>"><?= $fmt($regular) ?></del>
         </p>
     <?php else: ?>
         <p><span class="price font-semibold" id="product-price-<?= $id ?>"><?= $fmt($final) ?></span></p>

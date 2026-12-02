@@ -1,25 +1,12 @@
 <?php
 /**
- * Registrering. Feather har inte födelsedatum, kön, personnummer/momsnummer eller adressfält ännu;
- * är något av dem påslaget faller sidan tillbaka till reservtemat (se Helper_Data).
+ * Registration. Feather does not support date of birth, gender, tax/VAT number or address fields yet;
+ * if any of them is enabled the page falls back to the fallback theme (see Helper_Data).
  *
  * @var Mage_Customer_Block_Form_Register $this
  */
 $data = $this->getFormData();
-$name = $this->getLayout()->createBlock('customer/widget_name')->setObject($data)->setForceUseCustomerAttributes(true);
 $minLength = (int) $this->getMinPasswordLength();
-$fields = [];
-if ($name->showPrefix()) {
-    $fields[] = ['prefix', 'Prefix', 'honorific-prefix', $name->isPrefixRequired(), $name->getPrefixOptions()];
-}
-$fields[] = ['firstname', 'First Name', 'given-name', true, null];
-if ($name->showMiddlename()) {
-    $fields[] = ['middlename', 'Middle Name/Initial', 'additional-name', $name->isMiddlenameRequired(), null];
-}
-$fields[] = ['lastname', 'Last Name', 'family-name', true, null];
-if ($name->showSuffix()) {
-    $fields[] = ['suffix', 'Suffix', 'honorific-suffix', $name->isSuffixRequired(), $name->getSuffixOptions()];
-}
 $required = ' <span aria-hidden="true">*</span>';
 ?>
 <h1 class="text-3xl font-bold"><?= $this->__('Create an Account') ?></h1>
@@ -32,21 +19,7 @@ $required = ' <span aria-hidden="true">*</span>';
 
     <fieldset class="space-y-4">
         <legend class="text-xl font-bold"><?= $this->__('Personal Information') ?></legend>
-        <?php foreach ($fields as [$code, $label, $autocomplete, $isRequired, $options]): ?>
-            <div>
-                <label for="<?= $code ?>" class="block font-medium"><?= $this->escapeHtml($name->getStoreLabel($code) ?: $this->__($label)) ?><?= $isRequired ? $required : '' ?></label>
-                <?php if ($options): ?>
-                    <select id="<?= $code ?>" name="<?= $code ?>" autocomplete="<?= $autocomplete ?>" class="field"<?= $isRequired ? ' required' : '' ?>>
-                        <?php foreach ($options as $value => $optionLabel): ?>
-                            <option value="<?= $this->escapeHtml($value) ?>"<?= $data->getData($code) == $value ? ' selected' : '' ?>><?= $this->escapeHtml($this->__($optionLabel)) ?></option>
-                        <?php endforeach ?>
-                    </select>
-                <?php else: ?>
-                    <input id="<?= $code ?>" type="text" name="<?= $code ?>" value="<?= $this->escapeHtml($data->getData($code)) ?>"
-                           autocomplete="<?= $autocomplete ?>" maxlength="255" class="field"<?= $isRequired ? ' required' : '' ?>>
-                <?php endif ?>
-            </div>
-        <?php endforeach ?>
+        <?= $this->getLayout()->createBlock('customer/widget_name')->setObject($data)->setForceUseCustomerAttributes(true)->toHtml() ?>
         <div>
             <label for="email_address" class="block font-medium"><?= $this->__('Email Address') ?><?= $required ?></label>
             <input id="email_address" type="email" name="email" value="<?= $this->escapeHtml($data->getEmail()) ?>" autocomplete="email" required class="field">

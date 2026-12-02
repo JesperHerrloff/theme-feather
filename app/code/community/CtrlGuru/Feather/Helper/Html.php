@@ -7,8 +7,8 @@ class CtrlGuru_Feather_Helper_Html extends Mage_Core_Helper_Abstract
     protected $_moduleName = 'CtrlGuru_Feather';
 
     /**
-     * Lägger till loading="lazy" och decoding="async" på bilder som saknar loading-attribut.
-     * De första $eager bilderna lämnas, eftersom de oftast syns direkt (LCP).
+     * Adds loading="lazy" and decoding="async" to images that have no loading attribute.
+     * The first $eager images are left alone, since they are usually visible immediately (LCP).
      */
     public function lazyImages(string $html, int $eager = 1): string
     {
@@ -22,7 +22,7 @@ class CtrlGuru_Feather_Helper_Html extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * Unikt id för formulärfält och aria-kopplingar.
+     * Unique id for form fields and aria associations.
      */
     public function uid(string $prefix): string
     {

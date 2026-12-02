@@ -1,0 +1,43 @@
+<?php
+/**
+ * Links of a downloadable product. When links are sold separately each one is a checkbox with its
+ * price, and the chosen links' prices go to the featherPrice store (featherDownloadable). Samples
+ * (the 'samples' child) are listed after the links.
+ *
+ * @var Mage_Downloadable_Block_Catalog_Product_Links $this
+ */
+$product = $this->getProduct();
+if (!$product->isSaleable() || !$this->hasLinks()) {
+    echo $this->getChildHtml('samples');
+    return;
+}
+$separately = $this->getLinksPurchasedSeparately();
+$required = $separately && $this->getLinkSelectionRequired();
+$newWindow = $this->getIsOpenInNewWindow();
+$sampleText = Mage::helper('downloadable')->__('sample');
+?>
+<?php if ($separately): ?>
+<script type="application/json" id="downloadable-config-<?= (int) $product->getId() ?>"><?= $this->getJsonConfig() ?></script>
+<?php endif ?>
+<fieldset<?= $separately ? ' x-data="featherDownloadable(' . (int) $product->getId() . ')"' : '' ?><?= $required ? ' data-message="' . $this->escapeHtml($this->__('Please select one of the options.')) . '"' : '' ?>>
+    <legend class="font-medium"><?= $this->escapeHtml($this->getLinksTitle()) ?><?= $required ? ' <span aria-hidden="true">*</span>' : '' ?></legend>
+    <ul class="mt-1 space-y-1">
+        <?php foreach ($this->getLinks() as $link): ?>
+            <?php $linkId = (int) $link->getId() ?>
+            <li class="flex min-h-6 flex-wrap items-center gap-x-2">
+                <?php if ($separately): ?>
+                    <input class="checkbox shrink-0" id="links_<?= $linkId ?>" type="checkbox" name="links[]" value="<?= $linkId ?>"<?= $this->getIsLinkChecked($link) ? ' checked' : '' ?>>
+                    <label for="links_<?= $linkId ?>"><?= $this->escapeHtml($link->getTitle()) ?> <?= strip_tags($this->getFormattedLinkPrice($link)) ?></label>
+                <?php else: ?>
+                    <span><?= $this->escapeHtml($link->getTitle()) ?></span>
+                <?php endif ?>
+                <?php if ($link->getSampleFile() || $link->getSampleUrl()): ?>
+                    <a href="<?= $this->escapeHtml($this->getLinkSamlpeUrl($link)) ?>" class="text-sm"<?= $newWindow ? ' target="_blank"' : '' ?>>
+                        <?= $sampleText ?><span class="sr-only">: <?= $this->escapeHtml($link->getTitle()) ?><?= $newWindow ? ' ' . $this->__('(opens in a new window)') : '' ?></span>
+                    </a>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</fieldset>
+<?= $this->getChildHtml('samples') ?>

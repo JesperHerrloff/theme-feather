@@ -1,0 +1,17 @@
+<?php
+/**
+ * Star rating as text plus a visual bar. Set $percent (0-100) before including.
+ * Screen readers get "Rating: 4 of 5"; the stars are decorative.
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var float|int $percent
+ */
+$stars = round(max(0, min(100, (float) $percent)) / 20, 1);
+$width = max(0, min(100, (float) $percent));
+?>
+<span class="inline-flex items-center gap-2">
+    <span class="relative inline-block text-lg leading-none tracking-wide text-gray-300" aria-hidden="true">
+        ★★★★★<span class="absolute inset-0 overflow-hidden text-amber-700" style="width: <?= $width ?>%">★★★★★</span>
+    </span>
+    <span class="text-sm"><span class="sr-only"><?= $this->__('Rating:') ?> </span><?= $this->__('%s of %s', $stars * 1, 5) ?></span>
+</span>

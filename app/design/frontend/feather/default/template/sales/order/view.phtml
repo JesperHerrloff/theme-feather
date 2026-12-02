@@ -1,0 +1,33 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_View $this
+ */
+$order = $this->getOrder();
+$history = $order->getVisibleStatusHistory();
+?>
+<?php if ($order->getTracksCollection()->count()): ?>
+    <p><a href="<?= $this->escapeHtml($this->helper('shipping')->getTrackingPopupUrlBySalesModel($order)) ?>" target="_blank" class="tap-target"><?= $this->__('Track your order') ?><span class="sr-only"> (<?= $this->__('opens in a new window') ?>)</span></a></p>
+<?php endif ?>
+<?= $this->getChildHtml('order_items') ?>
+
+<?php if ($this->canDisplayGiftmessageOrder()): ?>
+    <?php $gift = $this->helper('giftmessage/message')->getGiftMessageForEntity($order) ?>
+    <section aria-labelledby="order-gift-message">
+        <h2 id="order-gift-message" class="text-lg font-bold"><?= $this->__('Gift Message for This Order') ?></h2>
+        <p><?= $this->__('From:') ?> <?= $this->escapeHtml($gift->getSender()) ?>, <?= $this->__('To:') ?> <?= $this->escapeHtml($gift->getRecipient()) ?></p>
+        <p><?= $this->helper('giftmessage/message')->getEscapedGiftMessage($order) ?></p>
+    </section>
+<?php endif ?>
+
+<?php if (count($history)): ?>
+    <section aria-labelledby="order-comments">
+        <h2 id="order-comments" class="text-lg font-bold"><?= $this->__('About Your Order') ?></h2>
+        <dl class="mt-2 space-y-2">
+            <?php foreach ($history as $comment): ?>
+                <dt class="text-sm text-gray-700"><?= $this->formatDate($comment->getCreatedAtStoreDate(), 'medium', true) ?></dt>
+                <dd><?= $this->escapeHtml($comment->getComment()) ?></dd>
+            <?php endforeach ?>
+        </dl>
+    </section>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->escapeHtml($this->getBackTitle()) ?></a></p>

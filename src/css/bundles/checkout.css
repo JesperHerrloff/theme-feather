@@ -1,0 +1,11 @@
+/* Onepage checkout. The step contents loaded with AJAX are sourced here too. */
+@import "../base.css";
+@source "../../../app/design/frontend/feather/default/template/checkout";
+@source "../../../app/design/frontend/feather/default/template/downloadable/checkout/onepage";
+@source "../../../app/design/frontend/feather/default/template/feather/checkout";
+@source "../../../app/design/frontend/feather/default/template/feather/address";
+@source "../../../app/design/frontend/feather/default/template/customer/widget";
+@source "../../../app/design/frontend/feather/default/template/giftmessage";
+@source "../../../app/design/frontend/feather/default/template/payment/form";
+@source "../../../app/design/frontend/feather/default/template/paypal/payment";
+@source "../../js/components/checkout.js";

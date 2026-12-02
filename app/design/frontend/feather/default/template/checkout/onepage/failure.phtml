@@ -1,0 +1,14 @@
+<?php
+/**
+ * The order could not be placed (for example a payment that failed at the provider).
+ *
+ * @var Mage_Checkout_Block_Onepage_Failure $this
+ */
+?>
+<div class="max-w-2xl space-y-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('An error occurred in the process of payment') ?></h1>
+    <?php if ($error = $this->getErrorMessage()): ?>
+        <p role="alert" class="text-red-800"><?= $this->escapeHtml($error) ?></p>
+    <?php endif ?>
+    <p><?= $this->__('Click <a href="%s">here</a> to continue shopping.', $this->escapeHtml($this->getContinueShoppingUrl())) ?></p>
+</div>

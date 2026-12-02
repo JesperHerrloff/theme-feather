@@ -1,4 +1,4 @@
-/* Produktsida. */
+/* Product page. */
 @import "../base.css";
 @import "../cms.css";
 @source "../../../app/design/frontend/feather/default/template/catalog/product/view.phtml";
@@ -6,3 +6,12 @@
 @source "../../../app/design/frontend/feather/default/template/catalog/product/price.phtml";
 @source "../../js/components/gallery.js";
 @source "../../js/components/configurable.js";
+@source "../../js/components/options.js";
+@source "../../../app/design/frontend/feather/default/template/downloadable/catalog/product";
+@source "../../../app/design/frontend/feather/default/template/bundle/catalog/product/view";
+@source "../../../app/design/frontend/feather/default/template/feather/bundle";
+@source "../../../app/design/frontend/feather/default/template/review/product";
+@source "../../../app/design/frontend/feather/default/template/review/form.phtml";
+@source "../../../app/design/frontend/feather/default/template/review/view.phtml";
+@source "../../../app/design/frontend/feather/default/template/feather/review";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/compare";

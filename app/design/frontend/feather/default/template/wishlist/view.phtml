@@ -1,0 +1,75 @@
+<?php
+/**
+ * The customer's wishlist. One form holds every item's quantity and comment: "Update Wishlist"
+ * saves them, "Share Wishlist" saves and goes to the share form, and "Add All to Cart" posts them to
+ * allcart. Adding one item to the cart and removing an item are links (with the form key), as in
+ * core; with JS the add link carries the quantity typed in the row.
+ *
+ * @var Mage_Wishlist_Block_Customer_Wishlist $this
+ */
+$wishlist = $this->getWishlistInstance();
+$items = $this->getWishlistItems();
+$count = count($items);
+?>
+<h1 class="text-3xl font-bold"><?= $this->escapeHtml($this->getTitle() ?: $this->__('My Wishlist')) ?></h1>
+<?php if (!$count): ?>
+    <p><?= $this->__('You have no items in your wishlist.') ?></p>
+<?php else: ?>
+    <form action="<?= $this->escapeHtml($this->getUrl('*/*/update', ['wishlist_id' => $wishlist->getId()])) ?>" method="post" class="space-y-6">
+        <?= $this->getBlockHtml('formkey') ?>
+        <ul class="divide-y divide-gray-200 border-y border-gray-200">
+            <?php foreach ($items as $item): ?>
+                <?php
+                $product = $item->getProduct();
+                $itemId = (int) $item->getId();
+                $name = $product->getName();
+                $url = $this->getProductUrl($item);
+                ?>
+                <li class="flex flex-wrap gap-4 py-4" x-data="{ qty: <?= (float) ($this->getQty($item) ?: 1) ?> }">
+                    <a href="<?= $this->escapeHtml($url) ?>" tabindex="-1" aria-hidden="true" class="shrink-0">
+                        <img src="<?= $this->escapeHtml((string) $this->helper('catalog/image')->init($product, 'small_image')->resize(96)) ?>" width="96" height="96" alt=""
+                             loading="lazy" decoding="async" class="size-24 bg-gray-100 object-contain">
+                    </a>
+                    <div class="min-w-48 flex-1 space-y-2">
+                        <h2 class="font-semibold"><a href="<?= $this->escapeHtml($url) ?>"><?= $this->escapeHtml($name) ?></a></h2>
+                        <?= $this->getPriceHtml($product, false, '-wishlist-' . $itemId) ?>
+                        <?php include Mage::getDesign()->getTemplateFilename('feather/wishlist/options.phtml') ?>
+                        <div>
+                            <label for="wishlist-comment-<?= $itemId ?>" class="block text-sm font-medium"><?= $this->__('Comment') ?><span class="sr-only">, <?= $this->escapeHtml($name) ?></span></label>
+                            <textarea id="wishlist-comment-<?= $itemId ?>" name="description[<?= $itemId ?>]" rows="2" class="field max-w-md"><?= $this->hasDescription($item) ? $this->getEscapedDescription($item) : '' ?></textarea>
+                        </div>
+                        <p class="text-sm text-gray-700"><?= $this->__('Added On') ?> <?= $this->getFormatedDate($item->getAddedAt()) ?></p>
+                    </div>
+                    <div class="space-y-2">
+                        <div>
+                            <label for="wishlist-qty-<?= $itemId ?>" class="block text-sm font-medium"><?= $this->__('Qty') ?><span class="sr-only">, <?= $this->escapeHtml($name) ?></span></label>
+                            <input id="wishlist-qty-<?= $itemId ?>" type="number" name="qty[<?= $itemId ?>]" x-model="qty" min="0" step="any" inputmode="decimal"
+                                   value="<?= (float) ($this->getQty($item) ?: 1) ?>" class="field w-24">
+                        </div>
+                        <?php if ($product->isSaleable()): ?>
+                            <?php $cartUrl = $this->getItemAddToCartUrl($item) ?>
+                            <a href="<?= $this->escapeHtml($cartUrl) ?>" :href="<?= $this->escapeHtml(json_encode(rtrim($cartUrl, '/') . '/qty/')) ?> + encodeURIComponent(qty) + '/'"
+                               class="btn"><?= $this->__('Add to Cart') ?><span class="sr-only">: <?= $this->escapeHtml($name) ?></span></a>
+                        <?php else: ?>
+                            <p class="text-red-800"><?= $this->__('Out of stock') ?></p>
+                        <?php endif ?>
+                        <p class="flex flex-wrap gap-x-4 text-sm">
+                            <?php if ($product->isVisibleInSiteVisibility()): ?>
+                                <a href="<?= $this->escapeHtml($this->getItemConfigureUrl($item)) ?>"><?= $this->__('Edit') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+                            <?php endif ?>
+                            <a href="<?= $this->escapeHtml($this->getItemRemoveUrl($item)) ?>"><?= $this->__('Remove') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+                        </p>
+                    </div>
+                </li>
+            <?php endforeach ?>
+        </ul>
+        <div class="flex flex-wrap gap-3">
+            <button type="submit" class="btn"><?= $this->__('Update Wishlist') ?></button>
+            <button type="submit" name="save_and_share" value="1" class="btn-secondary"><?= $this->__('Share Wishlist') ?></button>
+            <?php if ($wishlist->isSalable()): ?>
+                <button type="submit" formaction="<?= $this->escapeHtml($this->getUrl('*/*/allcart', ['wishlist_id' => $wishlist->getId()])) ?>" class="btn-secondary"><?= $this->__('Add All to Cart') ?></button>
+            <?php endif ?>
+        </div>
+    </form>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

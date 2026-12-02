@@ -1,0 +1,28 @@
+<?php
+/**
+ * @var Mage_Sales_Block_Order_Creditmemo_Items $this
+ */
+$order = $this->getOrder();
+?>
+<p><a href="<?= $this->escapeHtml($this->getPrintAllCreditmemosUrl($order)) ?>" target="_blank" class="tap-target"><?= $this->__('Print All Refunds') ?><span class="sr-only"> (<?= $this->__('opens in a new window') ?>)</span></a></p>
+<?php foreach ($order->getCreditmemosCollection() as $creditmemo): ?>
+    <section aria-labelledby="creditmemo-<?= (int) $creditmemo->getId() ?>" class="space-y-2">
+        <h2 id="creditmemo-<?= (int) $creditmemo->getId() ?>" class="text-2xl font-bold"><?= $this->__('Refund #') ?><?= $this->escapeHtml($creditmemo->getIncrementId()) ?></h2>
+        <p><a href="<?= $this->escapeHtml($this->getPrintCreditmemoUrl($creditmemo)) ?>" target="_blank" class="tap-target"><?= $this->__('Print Refund') ?><span class="sr-only"> #<?= $this->escapeHtml($creditmemo->getIncrementId()) ?> (<?= $this->__('opens in a new window') ?>)</span></a></p>
+        <?php
+        $tableId = 'creditmemo-items-' . (int) $creditmemo->getId();
+        $caption = $this->__('Items Refunded');
+        $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right', 'Discount Amount' => 'right', 'Row Total' => 'right'];
+        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        ?>
+            <tbody>
+                <?php foreach ($creditmemo->getAllItems() as $item): ?>
+                    <?php if (!$item->getOrderItem()->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+                <?php endforeach ?>
+            </tbody>
+            <tfoot><?= $this->getTotalsHtml($creditmemo) ?></tfoot>
+        </table>
+        </div>
+        <?= $this->getCommentsHtml($creditmemo) ?>
+    </section>
+<?php endforeach ?>

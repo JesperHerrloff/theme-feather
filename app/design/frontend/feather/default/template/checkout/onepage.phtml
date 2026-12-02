@@ -1,0 +1,78 @@
+<?php
+/**
+ * Onepage checkout: the steps as an ordered list of sections. featherCheckout (src/js/components/
+ * checkout.js) shows one step at a time, posts each step's form to core's save action and loads the
+ * next step's content (shipping methods, payment methods, review) into it. Finished steps show
+ * what was chosen and an Edit button. Checkout needs JS, as in core.
+ *
+ * @var Mage_Checkout_Block_Onepage $this
+ */
+$quote = $this->getQuote();
+$virtual = $quote->isVirtual();
+$loggedIn = $this->isCustomerLoggedIn();
+$steps = array_values(array_filter([
+    $loggedIn ? null : 'login',
+    'billing',
+    $virtual ? null : 'shipping',
+    $virtual ? null : 'shipping_method',
+    'payment',
+    'review',
+]));
+$titles = [
+    'login' => $this->__('Checkout Method'),
+    'billing' => $this->__('Billing Information'),
+    'shipping' => $this->__('Shipping Information'),
+    'shipping_method' => $this->__('Shipping Method'),
+    'payment' => $this->__('Payment Information'),
+    'review' => $this->__('Order Review'),
+];
+// _nosid: a ___SID parameter would be cut out of the JSON by core's sessionUrlVar along with the
+// &quot; that follows it, which breaks the x-data expression.
+$url = fn(string $action): string => $this->getUrl('checkout/onepage/' . $action, ['_secure' => true, '_nosid' => true]);
+$config = [
+    'steps' => $steps,
+    'urls' => [
+        'login' => $url('saveMethod'),
+        'billing' => $url('saveBilling'),
+        'shipping' => $url('saveShipping'),
+        'shipping_method' => $url('saveShippingMethod'),
+        'payment' => $url('savePayment'),
+        'review' => $url('saveOrder'),
+        'success' => $url('success'),
+        'cart' => $this->getUrl('checkout/cart', ['_nosid' => true]),
+    ],
+    'formKey' => Mage::getSingleton('core/session')->getFormKey(),
+    'method' => $quote->getCheckoutMethod() ?: 'guest',
+    'messages' => [
+        'failed' => $this->__('There was an error processing your order. Please contact us or try again later.'),
+        'sameAsBilling' => $this->__('Same as billing address'),
+    ],
+];
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Checkout') ?></h1>
+<noscript><p class="mt-4 font-medium"><?= $this->__('Checkout needs JavaScript. Please turn it on in your browser.') ?></p></noscript>
+<div x-data="featherCheckout(<?= $this->escapeHtml(json_encode($config)) ?>)" class="mt-6 max-w-3xl" x-cloak>
+    <p role="status" class="sr-only" x-text="busy ? <?= $this->escapeHtml(json_encode($this->__('Loading...'))) ?> : ''"></p>
+    <ol class="space-y-4">
+        <?php foreach ($steps as $step): ?>
+            <li class="rounded border border-gray-300" :class="isActive('<?= $step ?>') ? 'border-gray-900' : ''">
+                <section id="checkout-step-<?= $step ?>" aria-labelledby="checkout-step-<?= $step ?>-title" class="p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 id="checkout-step-<?= $step ?>-title" tabindex="-1" class="text-xl font-bold" :class="isActive('<?= $step ?>') || isDone('<?= $step ?>') ? '' : 'text-gray-700'">
+                            <span x-text="stepNumber('<?= $step ?>') + '.'"></span> <?= $titles[$step] ?>
+                            <span class="sr-only" x-text="isActive('<?= $step ?>') ? <?= $this->escapeHtml(json_encode(', ' . $this->__('current step'))) ?> : (isDone('<?= $step ?>') ? <?= $this->escapeHtml(json_encode(', ' . $this->__('completed'))) ?> : '')"></span>
+                        </h2>
+                        <button type="button" x-show="canEdit('<?= $step ?>')" @click="go('<?= $step ?>')" class="btn-secondary">
+                            <?= $this->__('Edit') ?><span class="sr-only"> <?= $titles[$step] ?></span>
+                        </button>
+                    </div>
+                    <p x-show="isDone('<?= $step ?>') && !isActive('<?= $step ?>') && summaries['<?= $step ?>']" x-text="summaries['<?= $step ?>']" class="mt-2 text-gray-800"></p>
+                    <div id="checkout-step-<?= $step ?>-error" role="alert" tabindex="-1" class="text-red-800 empty:hidden" :class="errors['<?= $step ?>'] ? 'mt-3 font-medium' : ''" x-text="errors['<?= $step ?>'] || ''"></div>
+                    <div x-show="isActive('<?= $step ?>')" class="mt-4">
+                        <?= $this->getChildHtml($step) ?>
+                    </div>
+                </section>
+            </li>
+        <?php endforeach ?>
+    </ol>
+</div>

@@ -2,7 +2,7 @@
     "name": "ctrlguru/feather",
     "description": "Feather: OpenMage frontend theme without Prototype. Alpine.js and Tailwind CSS, one CSS and one JS bundle per page type, accessible markup. Pages without a Feather template fall back to rwd.",
     "type": "magento-module",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": ["openmage", "magento1", "theme", "alpinejs", "tailwindcss", "accessibility"],
     "require": {
         "php": ">=8.1",

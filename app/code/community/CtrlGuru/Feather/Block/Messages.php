@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Meddelanden med roller för skärmläsare: fel och varningar som role="alert", övriga som
- * role="status". Klassnamnen är Tailwind-klasser, så den här filen ingår i css-källorna.
+ * Messages with screen reader roles: errors and warnings as role="alert", the rest as
+ * role="status". The class names are Tailwind classes, so this file is part of the css sources.
  */
 class CtrlGuru_Feather_Block_Messages extends Mage_Core_Block_Messages
 {

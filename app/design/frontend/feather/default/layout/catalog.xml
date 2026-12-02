@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!--
-    Kategori och produktsida. Jämförelse, produktbilder i popup, recensioner, uppförsäljning,
-    taggar och prisaviseringar är inte med i Feather ännu; de bygger på Prototype i base.
+    Category and product page. Compare, product image popup, reviews, up-sells,
+    tags and price alerts are not in Feather yet; they depend on Prototype in base.
 -->
 <layout version="0.1.0">
     <catalog_category_default translate="label">
@@ -60,6 +60,12 @@
                 <block type="catalog/product_view_media" name="feather.product.media" as="media" template="catalog/product/view/media.phtml"/>
                 <block type="catalog/product_view_description" name="feather.product.description" as="description" template="catalog/product/view/description.phtml"/>
                 <block type="catalog/product_view_attributes" name="feather.product.attributes" as="attributes" template="catalog/product/view/attributes.phtml"/>
+                <block type="catalog/product_view_options" name="feather.product.options" as="options" template="catalog/product/view/options.phtml">
+                    <action method="addOptionRenderer"><type>text</type><block>catalog/product_view_options_type_text</block><template>catalog/product/view/options/type/text.phtml</template></action>
+                    <action method="addOptionRenderer"><type>file</type><block>catalog/product_view_options_type_file</block><template>catalog/product/view/options/type/file.phtml</template></action>
+                    <action method="addOptionRenderer"><type>select</type><block>feather/product_view_options_type_select</block><template>catalog/product/view/options/type/select.phtml</template></action>
+                    <action method="addOptionRenderer"><type>date</type><block>catalog/product_view_options_type_date</block><template>catalog/product/view/options/type/date.phtml</template></action>
+                </block>
             </block>
         </reference>
     </catalog_product_view>
@@ -70,4 +76,48 @@
             <block type="catalog/product_view_type_configurable" name="feather.product.configurable" as="configurable" template="catalog/product/view/type/options/configurable.phtml"/>
         </reference>
     </PRODUCT_TYPE_configurable>
+
+    <!-- A normal page instead of core's popup window. -->
+    <catalog_product_compare_index translate="label">
+        <label>Catalog Product Compare List</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>product</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="catalog/product_compare_list" name="catalog.compare.list" template="catalog/product/compare/list.phtml"/>
+        </reference>
+    </catalog_product_compare_index>
+
+    <PRODUCT_TYPE_grouped translate="label" module="catalog">
+        <label>Catalog Product View (Grouped)</label>
+        <reference name="product.info">
+            <block type="catalog/product_view_type_grouped" name="feather.product.grouped" as="grouped" template="catalog/product/view/type/grouped.phtml"/>
+        </reference>
+    </PRODUCT_TYPE_grouped>
+
+    <!-- Base bundle.xml and downloadable.xml still add their own blocks under product.info; Feather's
+         product page renders only the children below, so those are never output. -->
+    <PRODUCT_TYPE_downloadable translate="label" module="downloadable">
+        <label>Catalog Product View (Downloadable)</label>
+        <reference name="product.info">
+            <block type="downloadable/catalog_product_links" name="feather.product.downloadable" as="downloadable" template="downloadable/catalog/product/links.phtml">
+                <block type="downloadable/catalog_product_samples" name="feather.product.downloadable.samples" as="samples" template="downloadable/catalog/product/samples.phtml"/>
+            </block>
+        </reference>
+    </PRODUCT_TYPE_downloadable>
+
+    <PRODUCT_TYPE_bundle translate="label" module="bundle">
+        <label>Catalog Product View (Bundle)</label>
+        <reference name="product.info">
+            <block type="bundle/catalog_product_view_type_bundle" name="feather.product.bundle" as="bundle" template="bundle/catalog/product/view/type/bundle/options.phtml">
+                <action method="addRenderer"><type>select</type><block>bundle/catalog_product_view_type_bundle_option_select</block></action>
+                <action method="addRenderer"><type>multi</type><block>bundle/catalog_product_view_type_bundle_option_multi</block></action>
+                <action method="addRenderer"><type>radio</type><block>bundle/catalog_product_view_type_bundle_option_radio</block></action>
+                <action method="addRenderer"><type>checkbox</type><block>bundle/catalog_product_view_type_bundle_option_checkbox</block></action>
+            </block>
+        </reference>
+    </PRODUCT_TYPE_bundle>
 </layout>

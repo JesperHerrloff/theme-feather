@@ -1,0 +1,29 @@
+<?php
+/**
+ * Rating and number of reviews for $product, linking to $reviewsUrl (the reviews section or page).
+ * With no reviews: a link to the review form. Set $product and $reviewsUrl before including.
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var Mage_Catalog_Model_Product $product
+ * @var string $reviewsUrl
+ * @var string $formUrl
+ */
+if (!$this->isModuleOutputEnabled('Mage_Review')) {
+    return;
+}
+if (!$product->getRatingSummary()) {
+    Mage::getModel('review/review')->getEntitySummary($product, Mage::app()->getStore()->getId());
+}
+$summary = $product->getRatingSummary();
+$count = (int) $summary->getReviewsCount();
+?>
+<p class="flex flex-wrap items-center gap-x-3 text-sm">
+    <?php if ($count): ?>
+        <?php if ($percent = (float) $summary->getRatingSummary()): ?>
+            <?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?>
+        <?php endif ?>
+        <a href="<?= $this->escapeHtml($reviewsUrl) ?>"><?= $count === 1 ? $this->__('1 Review') : $this->__('%d Review(s)', $count) ?></a>
+    <?php else: ?>
+        <a href="<?= $this->escapeHtml($formUrl) ?>"><?= $this->__('Be the first to review this product') ?></a>
+    <?php endif ?>
+</p>

@@ -1,17 +1,18 @@
 /**
- * Tillgänglighet och funktion för Feathers sidtyper, mot en körande butik med exempeldata.
+ * Accessibility and function of Feather's page types, against a running store with sample data.
  *
- *   BASE_URL=http://openmage.orb.local npm run test:a11y          axe + tangentbord + funktion
- *   ... -- --screenshots                                            sparar skärmbilder i tests/results/
+ *   BASE_URL=http://openmage.orb.local npm run test:a11y          axe + keyboard + function
+ *   ... -- --screenshots                                            saves screenshots in tests/results/
  *
- * axe-core körs med reglerna för WCAG 2.0, 2.1 och 2.2 på nivå A och AA, på mobil och dator.
- * axe hittar ungefär en tredjedel av alla WCAG-problem; tangentbordstesterna nedan täcker en del av
- * resten (skiplänk, meny, Escape, fokus). Kontrast i hover/fokus, skärmläsarupplevelse och
- * förstoring 400 % behöver fortfarande testas för hand.
+ * axe-core runs with the rules for WCAG 2.0, 2.1 and 2.2 at level A and AA, on mobile and desktop.
+ * axe finds roughly a third of all WCAG problems; the keyboard tests below cover part of
+ * the rest (skip link, menu, Escape, focus). Contrast on hover/focus, screen reader experience and
+ * 400 % zoom still need manual testing.
  *
- * Avslutas med kod 1 om axe hittar något, ett test misslyckas eller sidan får JS-fel.
+ * Exits with code 1 if axe finds anything, a test fails or the page has JS errors.
  */
 import { mkdirSync, readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,24 +27,32 @@ const resultsDir = join(here, 'results');
 if (screenshots) mkdirSync(resultsDir, { recursive: true });
 
 const PAGES = [
-  ['Startsida', '/'],
-  ['Kategori', '/catalog/category/view/id/24'],
-  ['Kategori med filter', '/catalog/category/view/id/24?price=100-200'],
-  ['Produktsida', '/catalog/product/view/id/337'],
-  ['Produktsida (konfigurerbar)', '/catalog/product/view/id/402'],
-  ['Sök', '/catalogsearch/result/?q=shirt'],
-  ['Sök utan träff', '/catalogsearch/result/?q=zzzzqqq'],
-  ['Kundvagn (tom)', '/checkout/cart/'],
-  ['Inloggning', '/customer/account/login/'],
-  ['Registrering', '/customer/account/create/'],
-  ['Kontakt', '/contacts/'],
-  ['404', '/finns-inte'],
+  ['Home', '/'],
+  ['Category', '/catalog/category/view/id/24'],
+  ['Category with filter', '/catalog/category/view/id/24?price=100-200'],
+  ['Product page', '/catalog/product/view/id/337'],
+  ['Product page (configurable)', '/catalog/product/view/id/402'],
+  ['Product page (text area option)', '/catalog/product/view/id/370'],
+  ['Product page (configurable, options)', '/catalog/product/view/id/410'],
+  ['Product page (date option)', '/catalog/product/view/id/564'],
+  ['Product page (grouped)', '/catalog/product/view/id/439'],
+  ['Product page (bundle)', '/catalog/product/view/id/445'],
+  ['Product page (downloadable)', '/catalog/product/view/id/448'],
+  ['Product reviews', '/review/product/list/id/373'],
+  ['Search', '/catalogsearch/result/?q=shirt'],
+  ['Search with no results', '/catalogsearch/result/?q=zzzzqqq'],
+  ['Cart (empty)', '/checkout/cart/'],
+  ['Login', '/customer/account/login/'],
+  ['Registration', '/customer/account/create/'],
+  ['Forgot password', '/customer/account/forgotpassword/'],
+  ['Contact', '/contacts/'],
+  ['404', '/does-not-exist'],
 ];
-const VIEWS = { mobil: devices['Pixel 7'], desktop: { viewport: { width: 1366, height: 900 } } };
+const VIEWS = { mobile: devices['Pixel 7'], desktop: { viewport: { width: 1366, height: 900 } } };
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 let failures = 0;
-const fail = (msg) => { failures++; console.log(`  FEL  ${msg}`); };
+const fail = (msg) => { failures++; console.log(`  FAIL ${msg}`); };
 const ok = (msg) => console.log(`  ok   ${msg}`);
 
 async function audit(page, label) {
@@ -53,70 +62,73 @@ async function audit(page, label) {
     const r = await axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] });
     return r.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
   }, TAGS);
-  if (!result.length) return ok(`${label}: axe utan anmärkningar`);
+  if (!result.length) return ok(`${label}: axe found no violations`);
   for (const v of result) fail(`${label}: ${v.id} (${v.impact}) ${v.help} → ${v.nodes.join(' | ')}`);
 }
+
+// Rendered with Feather, not the fallback theme: the page loads a Feather bundle.
+const isFeather = async (page) => (await page.locator('link[rel=stylesheet][href*="/skin/frontend/feather/"]').count()) > 0;
 
 async function open(browser, view, path, errors) {
   const context = await browser.newContext({ ...VIEWS[view], locale: 'en-US' });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
-  // Resurser som inte laddas räknas via response, så att själva 404-sidan inte blir ett fel.
+  // Resources that fail to load are counted via response, so the 404 page itself is not an error.
   page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') errors.push(`${r.status()} ${r.url()}`); });
   const response = await page.goto(BASE + path, { waitUntil: 'load' });
   await page.waitForTimeout(150);
-  return { context, page, status: response.status() };
+  return { context, page, status: response.status(), feather: await isFeather(page) };
 }
 
 async function keyboardTests(browser) {
-  console.log('\nTangentbord och funktion');
+  console.log('\nKeyboard and function');
 
-  // Skiplänken är första tabbstopp och flyttar fokus till huvudinnehållet.
+  // The skip link is the first tab stop and moves focus to the main content.
   {
     const errors = [];
     const { context, page } = await open(browser, 'desktop', '/', errors);
     await page.keyboard.press('Tab');
     const first = await page.evaluate(() => [document.activeElement.textContent.trim(), getComputedStyle(document.activeElement).top]);
-    first[0].startsWith('Skip') ? ok('skiplänken är första tabbstopp och syns vid fokus') : fail(`första tabbstopp är "${first[0]}"`);
+    first[0].startsWith('Skip') ? ok('skip link is the first tab stop and visible on focus') : fail(`first tab stop is "${first[0]}"`);
     await page.keyboard.press('Enter');
     const id = await page.evaluate(() => document.activeElement.id);
-    id === 'main' ? ok('skiplänken flyttar fokus till main') : fail(`fokus efter skiplänk: ${id || 'body'}`);
+    id === 'main' ? ok('skip link moves focus to main') : fail(`focus after skip link: ${id || 'body'}`);
     await context.close();
   }
 
-  // Mobilmenyn: knappen, aria-expanded, Escape stänger och fokus går tillbaka till knappen.
+  // Mobile menu: the button, aria-expanded, Escape closes and focus returns to the button.
   {
     const errors = [];
-    const { context, page } = await open(browser, 'mobil', '/', errors);
+    const { context, page } = await open(browser, 'mobile', '/', errors);
     const button = page.locator('button[aria-controls="nav-list"]');
     const list = page.locator('#nav-list');
-    (await list.isVisible()) ? fail('menyn syns innan den öppnats') : ok('menyn är stängd från början på mobil');
+    (await list.isVisible()) ? fail('menu is visible before it is opened') : ok('menu is closed initially on mobile');
     await button.click();
     (await button.getAttribute('aria-expanded')) === 'true' && (await list.isVisible())
-      ? ok('Meny-knappen öppnar menyn och sätter aria-expanded') : fail('Meny-knappen öppnar inte menyn');
+      ? ok('Menu button opens the menu and sets aria-expanded') : fail('Menu button does not open the menu');
     const sub = page.locator('#nav-list button[aria-controls]').first();
     await sub.click();
     const subId = await sub.getAttribute('aria-controls');
-    (await page.locator(`#${subId}`).isVisible()) ? ok('undermenyn fälls ut') : fail('undermenyn fälls inte ut');
+    (await page.locator(`#${subId}`).isVisible()) ? ok('submenu expands') : fail('submenu does not expand');
     await page.keyboard.press('Escape');
     const afterSub = await page.evaluate(() => document.activeElement.getAttribute('aria-controls'));
     afterSub === subId && !(await page.locator(`#${subId}`).isVisible())
-      ? ok('Escape stänger undermenyn och fokus går till dess knapp') : fail('Escape i undermenyn fungerar inte');
+      ? ok('Escape closes the submenu and focus goes to its button') : fail('Escape in the submenu does not work');
     await page.keyboard.press('Escape');
     (await page.evaluate(() => document.activeElement.getAttribute('aria-controls'))) === 'nav-list' && !(await list.isVisible())
-      ? ok('Escape stänger menyn och fokus går till Meny-knappen') : fail('Escape i menyn fungerar inte');
-    if (errors.length) fail(`JS-fel: ${errors.join('; ')}`);
+      ? ok('Escape closes the menu and focus goes to the Menu button') : fail('Escape in the menu does not work');
+    if (errors.length) fail(`JS errors: ${errors.join('; ')}`);
     await context.close();
   }
 
-  // Konfigurerbar produkt: alternativ som inte finns inaktiveras, priset ändras, varan läggs i kundvagnen.
+  // Configurable product: options that do not exist are disabled, the price changes, the item is added to the cart.
   {
     const errors = [];
     const { context, page } = await open(browser, 'desktop', '/catalog/product/view/id/402', errors);
     const selects = page.locator('#product_addtocart_form select');
     const count = await selects.count();
-    count >= 1 ? ok(`konfigurerbar produkt har ${count} val`) : fail('konfigurerbar produkt saknar val');
+    count >= 1 ? ok(`configurable product has ${count} options`) : fail('configurable product has no options');
     const price = page.locator('[id^="product-price-"]').first();
     const before = await price.textContent();
     for (let i = 0; i < count; i++) {
@@ -124,54 +136,445 @@ async function keyboardTests(browser) {
       await selects.nth(i).selectOption(value);
     }
     const disabled = await page.locator('#product_addtocart_form option[disabled]').count();
-    ok(`efter valen är ${disabled} alternativ inaktiverade; pris ${before.trim()} → ${(await price.textContent()).trim()}`);
+    ok(`after selecting, ${disabled} options are disabled; price ${before.trim()} → ${(await price.textContent()).trim()}`);
     await page.getByRole('button', { name: 'Add to Cart' }).click();
     await page.waitForLoadState('load');
     const inCart = await page.locator('main li').filter({ hasText: 'Qty' }).count();
-    page.url().includes('checkout/cart') && inCart > 0 ? ok('varan hamnade i kundvagnen') : fail(`efter köp: ${page.url()}, ${inCart} varor`);
-    await audit(page, 'Kundvagn med vara, desktop');
-    if (screenshots) await page.screenshot({ path: join(resultsDir, 'kundvagn-med-vara-desktop.png'), fullPage: true });
-    if (errors.length) fail(`JS-fel: ${errors.join('; ')}`);
+    page.url().includes('checkout/cart') && inCart > 0 ? ok('item ended up in the cart') : fail(`after purchase: ${page.url()}, ${inCart} items`);
+    await audit(page, 'Cart with item, desktop');
+    if (screenshots) await page.screenshot({ path: join(resultsDir, 'cart-with-item-desktop.png'), fullPage: true });
+    if (errors.length) fail(`JS errors: ${errors.join('; ')}`);
     await context.close();
   }
 
-  // Filtren på mobil är hopfällda bakom en knapp.
+  // The filters on mobile are collapsed behind a button.
   {
     const errors = [];
-    const { context, page } = await open(browser, 'mobil', '/catalog/category/view/id/24', errors);
+    const { context, page } = await open(browser, 'mobile', '/catalog/category/view/id/24', errors);
     const panel = page.locator('#filters-panel');
-    (await panel.isVisible()) ? fail('filtren syns innan knappen tryckts') : ok('filtren är hopfällda på mobil');
+    (await panel.isVisible()) ? fail('filters are visible before the button is pressed') : ok('filters are collapsed on mobile');
     await page.locator('button[aria-controls="filters-panel"]').click();
-    (await panel.isVisible()) ? ok('filterknappen visar filtren') : fail('filterknappen visar inte filtren');
+    (await panel.isVisible()) ? ok('filter button shows the filters') : fail('filter button does not show the filters');
     await context.close();
   }
 
-  // Utan JS: menyn, filtren och köpformuläret fungerar ändå.
+  // Without JS: the menu, filters and add-to-cart form still work.
   {
-    const context = await browser.newContext({ ...VIEWS.mobil, javaScriptEnabled: false });
+    const context = await browser.newContext({ ...VIEWS.mobile, javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(`${BASE}/catalog/category/view/id/24`);
     (await page.locator('#nav-list').isVisible()) && (await page.locator('#filters-panel').isVisible())
-      ? ok('utan JS syns menyn och filtren') : fail('utan JS döljs menyn eller filtren');
+      ? ok('without JS the menu and filters are visible') : fail('without JS the menu or filters are hidden');
     await context.close();
   }
 }
 
+// Account pages, with a customer registered for this run.
+async function accountTests(browser) {
+  console.log('\nCustomer account');
+  const context = await browser.newContext({ ...VIEWS.desktop, locale: 'en-US' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const go = async (path) => { await page.goto(BASE + path); await page.waitForTimeout(150); };
+  const check = async (name) => {
+    if (!(await isFeather(page))) fail(`${name}: rendered with the fallback theme`);
+    await audit(page, name);
+    if (screenshots) await page.screenshot({ path: join(resultsDir, `account-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`), fullPage: true });
+  };
+
+  const email = `feather-test-${Date.now()}@example.com`;
+  const password = `Feather-${randomUUID()}`;
+  await go('/customer/account/create/');
+  await page.fill('#firstname', 'Test');
+  await page.fill('#lastname', 'Customer');
+  await page.fill('#email_address', email);
+  await page.fill('#password', password);
+  await page.fill('#confirmation', password);
+  await page.getByRole('button', { name: 'Register' }).click();
+  await page.waitForLoadState('load');
+  page.url().includes('/customer/account') ? ok('registration logs the new customer in') : fail(`after registration: ${page.url()}`);
+
+  for (const [name, path] of [['Dashboard', '/customer/account/'], ['Account information', '/customer/account/edit/'],
+    ['Address book', '/customer/address/'], ['New address', '/customer/address/new/'], ['Newsletter', '/newsletter/manage/'],
+    ['My orders (none)', '/sales/order/history/']]) {
+    await go(path);
+    await check(name);
+  }
+
+  // Country decides whether the region is a list or a text field.
+  await go('/customer/address/new/');
+  const noRegions = await page.evaluate(() => {
+    const data = JSON.parse(document.getElementById('feather-address-data').textContent).regions;
+    return [...document.querySelectorAll('#country_id option')].map((o) => o.value).find((c) => c && !data[c]);
+  });
+  await page.selectOption('#country_id', 'US');
+  (await page.locator('#region_id').isVisible()) && !(await page.locator('#region').isVisible()) && (await page.locator('#region_id option').count()) > 50
+    ? ok('United States: the region is a required list') : fail('United States: no region list');
+  await page.selectOption('#country_id', noRegions);
+  (await page.locator('#region').isVisible()) !== (await page.locator('#region_id').isVisible()) && !(await page.locator('#region_id').isVisible())
+    ? ok(`${noRegions}: the region list is replaced`) : fail(`${noRegions}: the region list is still shown`);
+  await page.selectOption('#country_id', 'US');
+  await page.fill('#street1', 'Main Street 1');
+  await page.fill('#city', 'Austin');
+  await page.selectOption('#region_id', { label: 'Texas' });
+  await page.fill('#postcode', '73301');
+  await page.fill('#telephone', '5550100');
+  await page.getByRole('button', { name: 'Save Address' }).click();
+  await page.waitForLoadState('load');
+  (await page.locator('[role=status]').filter({ hasText: 'saved' }).count()) && (await page.getByText('Texas').count())
+    ? ok('the address is saved and announced') : fail(`saving the address: ${page.url()}`);
+
+  // The new password fields only apply when "Change Password" is ticked.
+  await go('/customer/account/edit/');
+  !(await page.locator('#password').isVisible()) ? ok('the new password fields start hidden') : fail('the new password fields are shown');
+  await page.check('#change_password');
+  await page.locator('#password').waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  (await page.locator('#password').isVisible()) && (await page.locator('#password').evaluate((e) => e.required))
+    ? ok('ticking "Change Password" shows required password fields') : fail('"Change Password" does not show the fields');
+
+  // Writing a review, then finding it under My Product Reviews.
+  await go('/catalog/product/view/id/373');
+  for (const group of await page.locator('#review-form fieldset').all()) await group.getByRole('radio').last().check();
+  await page.fill('#summary_field', 'Feather test review');
+  await page.fill('#review_field', 'Written by the Feather test suite.');
+  await page.getByRole('button', { name: 'Submit Review' }).click();
+  await page.waitForLoadState('load');
+  (await page.locator('[role=status]').filter({ hasText: /review/i }).count())
+    ? ok('a review is submitted and announced') : fail(`submitting a review: ${page.url()}`);
+  await go('/review/customer/');
+  await check('My product reviews');
+  await page.getByRole('link', { name: /View Details/ }).first().click();
+  await page.waitForLoadState('load');
+  (await page.getByText('Written by the Feather test suite.').count()) ? ok('the review details show the review') : fail(`review details: ${page.url()}`);
+  await check('Review details');
+
+  // Wishlist: add from the product page, update, share form, to the cart, remove.
+  await go('/catalog/product/view/id/337');
+  await page.getByRole('button', { name: 'Add to Wishlist' }).click();
+  await page.waitForLoadState('load');
+  page.url().includes('/wishlist') && (await page.locator('textarea[name^="description"]').count())
+    ? ok('a product is added to the wishlist') : fail(`adding to the wishlist: ${page.url()}`);
+  await check('My wishlist');
+  await page.locator('textarea[name^="description"]').first().fill('For the test suite');
+  await page.locator('input[name^="qty"]').first().fill('2');
+  await page.getByRole('button', { name: 'Update Wishlist' }).click();
+  await page.waitForLoadState('load');
+  (await page.locator('textarea[name^="description"]').first().inputValue()) === 'For the test suite'
+    && (await page.locator('input[name^="qty"]').first().inputValue()) === '2'
+    ? ok('the wishlist saves comment and quantity') : fail('updating the wishlist');
+  await page.getByRole('button', { name: 'Share Wishlist' }).click();
+  await page.waitForLoadState('load');
+  page.url().includes('/wishlist/index/share') ? ok('"Share Wishlist" opens the share form') : fail(`share: ${page.url()}`);
+  await check('Share wishlist');
+  await go('/wishlist/');
+  await page.getByRole('link', { name: /^Add to Cart/ }).first().click();
+  await page.waitForLoadState('load');
+  const cartQty = await page.locator('input[name$="[qty]"]').first().inputValue().catch(() => '');
+  page.url().includes('/checkout/cart') && cartQty === '2' ? ok('a wishlist item goes to the cart with its quantity') : fail(`wishlist to cart: ${page.url()} qty ${cartQty}`);
+  await go('/wishlist/');
+  if (await page.getByRole('link', { name: /^Remove/ }).count()) {
+    await page.getByRole('link', { name: /^Remove/ }).first().click();
+    await page.waitForLoadState('load');
+  }
+  (await page.getByText('You have no items in your wishlist.').count()) ? ok('the wishlist is empty after removing') : fail('removing from the wishlist');
+
+  await go('/customer/account/logout/');
+  await page.waitForURL(/logoutSuccess/i).catch(() => {});
+  await check('Logged out');
+  if (errors.length) fail(`account pages: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
+// Custom options of every type: price updates, the required checkbox group and adding to the cart.
+// Needs the product from tests/fixtures/custom-options.php; skipped when it is missing.
+async function optionsTests(browser) {
+  console.log('\nCustom options');
+  const errors = [];
+  const { context, page, status, feather } = await open(browser, 'desktop', '/feather-options-test.html', errors);
+  if (status === 404) {
+    console.log('  skip the product from tests/fixtures/custom-options.php is missing');
+    return context.close();
+  }
+  if (!feather) fail('custom options: rendered with the fallback theme');
+  await audit(page, 'Custom options');
+
+  const price = () => page.locator('[id^="product-price-"]').first().textContent().then((t) => t.trim());
+  const expectPrice = async (expected, what) => {
+    await page.waitForTimeout(350);
+    const shown = await price();
+    shown === expected ? ok(`${what}: price ${shown}`) : fail(`${what}: price ${shown}, expected ${expected}`);
+  };
+  await expectPrice('$50.00', 'no options');
+  await page.selectOption('#select_10', { label: 'Gold +$5.00' });
+  await expectPrice('$55.00', 'percent value (Gold, 10%)');
+  await page.getByLabel('Box +$3.00').check();
+  await expectPrice('$58.00', 'checkbox');
+  await page.fill('#options_7_text', 'Hello');
+  await expectPrice('$63.00', 'text field');
+  await page.selectOption('#select_13', [{ label: 'Strap +$6.00' }, { label: 'Charm +$2.00' }]);
+  await expectPrice('$71.00', 'multiple select');
+  await page.getByLabel('Box +$3.00').uncheck();
+  await expectPrice('$68.00', 'checkbox unticked');
+
+  const form = page.locator('#product_addtocart_form');
+  const boxInvalid = await page.getByLabel('Box +$3.00').evaluate((e) => !e.checkValidity());
+  boxInvalid ? ok('a required checkbox group is invalid with no box ticked') : fail('the required checkbox group is valid with no box ticked');
+  await page.getByLabel('Ribbon +$1.00').check();
+  await page.getByLabel('Small').check();
+  await page.selectOption('#options_15_month', '6');
+  await page.selectOption('#options_15_day', '15');
+  await page.selectOption('#options_15_year', { index: 1 });
+  (await form.evaluate((f) => f.checkValidity())) ? ok('the form is valid with the required options filled in') : fail('the form is still invalid');
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  const cart = await page.locator('main').innerText();
+  page.url().includes('/checkout/cart') && /Gold/.test(cart) && /Ribbon/.test(cart) && /Hello/.test(cart)
+    ? ok('the product is added to the cart with its options') : fail(`adding to the cart: ${page.url()}`);
+  if (errors.length) fail(`custom options: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
+// Grouped, bundle and downloadable products: price updates and adding to the cart.
+async function productTypeTests(browser) {
+  console.log('\nProduct types');
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', '/catalog/product/view/id/445', errors);
+  const configured = () => page.locator('#configured-price-445').textContent().then((t) => t.trim());
+  const expect = async (expected, what) => {
+    await page.waitForTimeout(350);
+    const shown = await configured();
+    shown === expected ? ok(`bundle, ${what}: ${shown}`) : fail(`bundle, ${what}: ${shown}, expected ${expected}`);
+  };
+  /From \$\d/.test(await page.locator('#product-price-445').locator('..').innerText()) && !(await page.locator('#product-price-445').innerText()).includes('$0.00')
+    ? ok('bundle: shows its lowest price') : fail('bundle: the lowest price is missing');
+  await expect('$0.00', 'nothing chosen');
+  (await page.locator('#bundle-option-20-qty').isDisabled()) ? ok('bundle: the quantity is disabled until a selection is chosen') : fail('bundle: the quantity field is enabled with nothing chosen');
+  await page.selectOption('#bundle-option-20', { index: 1 });
+  await page.selectOption('#bundle-option-19', { index: 1 });
+  await expect('$455.00', 'camera and memory');
+  await page.fill('#bundle-option-20-qty', '2');
+  await expect('$880.00', 'two cameras');
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  page.url().includes('/checkout/cart') && /Camera/.test(await page.locator('main').innerText())
+    ? ok('bundle: added to the cart') : fail(`bundle: adding to the cart: ${page.url()}`);
+
+  // A single review, reached from the product's review list.
+  await page.goto(`${BASE}/review/product/list/id/373`);
+  await page.locator('#reviews article a').first().click();
+  await page.waitForLoadState('load');
+  (await isFeather(page)) && (await page.getByRole('heading', { name: 'Review Details' }).count())
+    ? ok('a single review opens with Feather') : fail(`single review: ${page.url()}`);
+  await audit(page, 'Single review');
+
+  // Compare: add two products, open the list, remove one, clear.
+  for (const id of [337, 373]) {
+    await page.goto(`${BASE}/catalog/product/view/id/${id}`);
+    await page.getByRole('link', { name: 'Add to Compare' }).click();
+    await page.waitForLoadState('load');
+  }
+  const compareLink = page.getByRole('link', { name: /Compare Products \(2\)/ });
+  (await compareLink.count()) ? ok('two products are in the comparison') : fail('adding to compare');
+  await compareLink.first().click();
+  await page.waitForLoadState('load');
+  (await isFeather(page)) && (await page.locator('thead th').count()) === 2 ? ok('the compare page shows both products') : fail(`compare page: ${page.url()}`);
+  await audit(page, 'Compare products');
+  await page.getByRole('link', { name: /^Remove/ }).first().click();
+  await page.waitForLoadState('load');
+  await page.goto(`${BASE}/catalog/product_compare/index/`);
+  (await page.locator('thead th').count()) === 1 ? ok('a product is removed from the comparison') : fail('removing from compare');
+  await page.getByRole('link', { name: 'Clear All' }).click();
+  await page.waitForLoadState('load');
+  await page.goto(`${BASE}/catalog/product_compare/index/`);
+  (await page.getByText('You have no items to compare.').count()) ? ok('the comparison is cleared') : fail('clearing the comparison');
+
+  await page.goto(`${BASE}/catalog/product/view/id/439`);
+  (await page.locator('#qty').count()) === 0 ? ok('grouped: no quantity for the group itself') : fail('grouped: shows a quantity for the group');
+  !(await page.locator('[id^="product-price-439"]').innerText()).includes('$0.00') ? ok('grouped: shows its lowest price') : fail('grouped: the lowest price is $0.00');
+  await page.locator('input[name^="super_group"]').first().fill('1');
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  /Suitcase/.test(await page.locator('main').innerText()) ? ok('grouped: added to the cart') : fail(`grouped: adding to the cart: ${page.url()}`);
+
+  await page.goto(`${BASE}/catalog/product/view/id/448`);
+  const form = page.locator('#product_addtocart_form');
+  !(await form.evaluate((f) => f.checkValidity())) ? ok('downloadable: a required link must be chosen') : fail('downloadable: the form is valid with no link');
+  await page.locator('input[name="links[]"]').first().check();
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  page.url().includes('/checkout/cart') && /Tale of Two Cities/.test(await page.locator('main').innerText())
+    ? ok('downloadable: added to the cart') : fail(`downloadable: adding to the cart: ${page.url()}`);
+  if (errors.length) fail(`product types: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
+// Without stock management, so test orders never sell it out (tests/fixtures/checkout-product.php).
+const CHECKOUT_PRODUCT = '/feather-checkout-test.html';
+
+// Onepage checkout as a guest: each step is saved with fetch, the next step gets focus,
+// axe checks every step, and the order is placed with cash on delivery.
+async function checkoutTests(browser) {
+  console.log('\nCheckout');
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', CHECKOUT_PRODUCT, errors);
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  await page.goto(`${BASE}/checkout/onepage/`);
+  await page.waitForTimeout(200);
+  (await isFeather(page)) ? ok('checkout renders with Feather') : fail('checkout: rendered with the fallback theme');
+  await audit(page, 'Checkout, method step');
+
+  const field = (id) => page.locator(`[id="${id}"]`);
+  const focused = () => page.evaluate(() => document.activeElement?.id);
+  const step = async (name, form) => {
+    await page.locator(`#checkout-step-${name} button[type=submit]`).first().click();
+    await page.waitForFunction((n) => document.activeElement?.id === `checkout-step-${n}-title`, form, { timeout: 15000 })
+      .then(() => ok(`${name} saved, focus on the ${form} heading`))
+      .catch(async () => fail(`${name}: focus is on ${await focused()}; error: ${await page.locator(`#checkout-step-${name}-error`).innerText().catch(() => '')}`));
+  };
+
+  await field('login:guest').check();
+  await step('login', 'billing');
+  await audit(page, 'Checkout, billing step');
+  // Submitting an empty form is stopped by the browser: the first invalid field gets focus.
+  await page.locator('#checkout-step-billing button[type=submit]').first().click();
+  (await focused()) === 'billing:firstname' ? ok('an empty billing form is not sent; focus on the first field') : fail(`empty billing form: focus on ${await focused()}`);
+  await field('billing:firstname').fill('Test');
+  await field('billing:lastname').fill('Guest');
+  await field('billing:email').fill('feather-guest@example.com');
+  await field('billing:street1').fill('1 Main Street');
+  await field('billing:city').fill('Springfield');
+  await field('billing:country_id').selectOption('US');
+  await field('billing:region_id').selectOption({ label: 'Texas' });
+  await field('billing:postcode').fill('75001');
+  await field('billing:telephone').fill('5551234567');
+  await field('billing:use_for_shipping_yes').check();
+  await step('billing', 'shipping_method');
+  /Same as billing/.test(await page.locator('#checkout-step-shipping').innerText())
+    ? ok('shipping is marked as the billing address') : fail('shipping step has no "same as billing" summary');
+
+  await page.locator('input[name=shipping_method][value^="flatrate"]').check();
+  await audit(page, 'Checkout, shipping method step');
+  await step('shipping_method', 'payment');
+  // With only one available method it is a hidden field and there is nothing to choose.
+  const cod = page.locator('input[type=radio][name="payment[method]"][value=cashondelivery]');
+  if (await cod.count()) await cod.check();
+  await audit(page, 'Checkout, payment step');
+  await step('payment', 'review');
+  await page.locator('#checkout-load-review table').waitFor();
+  /Cash On Delivery/i.test(await page.locator('#checkout-step-payment').innerText()) ? ok('payment step shows the chosen method') : fail('payment step has no summary');
+  await audit(page, 'Checkout, review step');
+  /Flat Rate|Shipping/.test(await page.locator('#checkout-load-review').innerText()) ? ok('review lists the totals') : fail('review has no totals');
+
+  // A finished step can be edited; it is summarized while closed.
+  const billingSummary = await page.locator('#checkout-step-billing').innerText();
+  /1 Main Street/.test(billingSummary) ? ok('billing step shows a summary') : fail(`billing summary: ${billingSummary}`);
+
+  await page.getByRole('button', { name: 'Place Order' }).click();
+  await page.waitForURL(/checkout\/onepage\/success/, { timeout: 20000 }).catch(() => {});
+  const main = await page.locator('main').innerText().catch(() => '');
+  page.url().includes('/success') && /Your order # is/.test(main) ? ok('order placed, success page shows the number') : fail(`place order: ${page.url()}`);
+  (await isFeather(page)) ? ok('success page renders with Feather') : fail('success page: fallback theme');
+  await audit(page, 'Checkout success');
+  if (errors.length) fail(`checkout: JS errors: ${errors.join('; ')}`);
+  await context.close();
+
+  await registeredCheckout(browser);
+}
+
+// Registering during checkout, then a second order as the logged-in customer with the saved address.
+async function registeredCheckout(browser) {
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', CHECKOUT_PRODUCT, errors);
+  // The last answer of each save action, shown when a step does not advance.
+  const answers = {};
+  page.on('response', async (r) => { if (r.url().includes('/checkout/onepage/save')) answers[r.url().split('/').at(-2)] = await r.text().catch(() => ''); });
+  const field = (id) => page.locator(`[id="${id}"]`);
+  const toStep = (name) => page.waitForFunction((n) => document.activeElement?.id === `checkout-step-${n}-title`, name, { timeout: 15000 })
+    .then(() => true).catch(() => false);
+  const submit = (name) => page.locator(`#checkout-step-${name} button[type=submit]`).first().click();
+  const finish = async (label) => {
+    await page.locator('input[name=shipping_method][value^="flatrate"]').check();
+    await submit('shipping_method');
+    await toStep('payment');
+    await submit('payment');
+    await toStep('review');
+    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.waitForURL(/checkout\/onepage\/success/, { timeout: 20000 }).catch(() => {});
+    const link = page.locator('main a[href*="/sales/order/view/"]');
+    page.url().includes('/success') && (await link.count())
+      ? ok(`${label}: order placed, the order number links to the order`) : fail(`${label}: ${page.url()}`);
+  };
+  const addToCart = async () => {
+    await page.goto(BASE + CHECKOUT_PRODUCT);
+    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.waitForLoadState('load');
+    await page.goto(`${BASE}/checkout/onepage/`);
+    await page.waitForTimeout(200);
+  };
+
+  await addToCart();
+  await field('login:register').check();
+  await submit('login');
+  await toStep('billing');
+  (await field('billing:customer_password').isVisible()) ? ok('register: password fields are shown') : fail('register: no password fields');
+  const password = `Feather-${randomUUID()}`;
+  await field('billing:firstname').fill('Test');
+  await field('billing:lastname').fill('Register');
+  await field('billing:email').fill(`feather-checkout-${Date.now()}@example.com`);
+  await field('billing:street1').fill('3 Elm Street');
+  await field('billing:city').fill('Dallas');
+  await field('billing:country_id').selectOption('US');
+  await field('billing:region_id').selectOption({ label: 'Texas' });
+  await field('billing:postcode').fill('75201');
+  await field('billing:telephone').fill('5559876543');
+  await field('billing:customer_password').fill(password);
+  await field('billing:confirm_password').fill(password);
+  await audit(page, 'Checkout, register billing step');
+  await submit('billing');
+  (await toStep('shipping_method')) ? ok('register: billing saved') : fail(`register: billing: ${await page.locator('#checkout-step-billing-error').innerText()}`);
+  await finish('register');
+
+  // Logged in now: no method step, and the saved address is chosen.
+  await addToCart();
+  (await page.locator('#checkout-step-login').count()) ? fail('logged in: method step is shown') : ok('logged in: no method step');
+  const select = field('billing-address-select');
+  (await select.count()) && (await select.inputValue()) !== '' && !(await field('billing:firstname').isVisible())
+    ? ok('logged in: the saved address is chosen and the new address form is hidden') : fail('logged in: saved address not chosen');
+  await audit(page, 'Checkout, logged-in billing step');
+  // Preselected only when the quote's shipping address is marked same_as_billing (as in core), so choose it.
+  await field('billing:use_for_shipping_yes').check();
+  await submit('billing');
+  (await toStep('shipping_method')) ? ok('logged in: billing saved') : fail(`logged in: billing: ${await page.locator('#checkout-step-billing-error').innerText()} ${answers.saveBilling?.slice(0, 300)}`);
+  await finish('logged in');
+  if (errors.length) fail(`registered checkout: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
 const browser = await chromium.launch();
-for (const view of Object.keys(VIEWS)) {
+// --only=checkout,account runs just those groups (axe on PAGES is the group "pages").
+const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const run = (group) => !only.length || only.includes(group);
+if (run('pages')) for (const view of Object.keys(VIEWS)) {
   console.log(`\naxe, ${view}`);
   for (const [name, path] of PAGES) {
     const errors = [];
-    const { context, page, status } = await open(browser, view, path, errors);
+    const { context, page, status, feather } = await open(browser, view, path, errors);
     const label = `${name}, ${view} (${status})`;
+    if (!feather) fail(`${label}: rendered with the fallback theme`);
     await audit(page, label);
-    if (errors.length) fail(`${label}: JS-fel: ${errors.join('; ')}`);
+    if (errors.length) fail(`${label}: JS errors: ${errors.join('; ')}`);
     if (screenshots) await page.screenshot({ path: join(resultsDir, `${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${view}.png`), fullPage: true });
     await context.close();
   }
 }
-await keyboardTests(browser);
+if (run('keyboard')) await keyboardTests(browser);
+if (run('account')) await accountTests(browser);
+if (run('options')) await optionsTests(browser);
+if (run('types')) await productTypeTests(browser);
+if (run('checkout')) await checkoutTests(browser);
 await browser.close();
 
-console.log(failures ? `\n${failures} fel.` : '\nInga fel.');
+console.log(failures ? `\n${failures} failures.` : '\nNo failures.');
 process.exit(failures ? 1 : 0);

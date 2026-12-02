@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <!--
-    Feather: ett tema utan Prototype, med Alpine.js och Tailwind per sidtyp.
+    Feather: a theme without Prototype, with Alpine.js and Tailwind per page type.
 
-    Sidor som inte har en Feather-mall renderas med reservtemat (rwd/default som standard).
-    Vilka sidor och produkttyper Feather klarar styrs av default/feather/supported nedan.
-    En annan modul kan lägga till fler i sin egen config.xml när den har mallar för dem.
+    Pages without a Feather template are rendered with the fallback theme (rwd/default by default).
+    Which pages and product types Feather handles is set by default/feather/supported below.
+    Another module can add more in its own config.xml when it has templates for them.
 -->
 <config>
     <modules>
@@ -31,6 +31,14 @@
     </global>
     <frontend>
         <events>
+            <controller_action_predispatch>
+                <observers>
+                    <feather_action_fallback>
+                        <class>feather/observer</class>
+                        <method>applyActionFallback</method>
+                    </feather_action_fallback>
+                </observers>
+            </controller_action_predispatch>
             <controller_action_layout_load_before>
                 <observers>
                     <feather_fallback>
@@ -72,15 +80,15 @@
     <default>
         <feather>
             <general>
-                <!-- Designpaketet som räknas som Feather (System > Konfiguration > Design > Paket). -->
+                <!-- The design package treated as Feather (System > Configuration > Design > Package). -->
                 <package>feather</package>
                 <fallback_package>rwd</fallback_package>
                 <fallback_theme>default</fallback_theme>
-                <!-- Loggar mallar från base/default som renderas på Feather-sidor (var/log/feather.log). -->
+                <!-- Logs templates from base/default rendered on Feather pages (var/log/feather.log). -->
                 <log_legacy_templates>0</log_legacy_templates>
             </general>
             <head>
-                <!-- Barnblock i head som skrivs ut. Övriga (t.ex. optional_zip_countries) hoppas över. -->
+                <!-- Child blocks in head that are printed. The rest (e.g. optional_zip_countries) are skipped. -->
                 <children>
                     <google_analytics/>
                     <google_tag_manager/>
@@ -88,7 +96,7 @@
                 </children>
             </head>
             <supported>
-                <!-- Layouthandtag (fullständigt actionnamn) som Feather har mallar för. -->
+                <!-- Layout handles (full action name) that Feather has templates for. -->
                 <page_handles>
                     <cms_index_index/>
                     <cms_page_view/>
@@ -101,15 +109,67 @@
                     <customer_account_login/>
                     <customer_account_create/>
                     <contacts_index_index/>
+                    <customer_account_forgotpassword/>
+                    <customer_account_changeforgotten/>
+                    <customer_account_logoutsuccess/>
+                    <customer_account_index/>
+                    <customer_account_edit/>
+                    <customer_address_index/>
+                    <customer_address_form/>
+                    <newsletter_manage_index/>
+                    <sales_order_history/>
+                    <sales_order_view/>
+                    <sales_order_invoice/>
+                    <sales_order_shipment/>
+                    <sales_order_creditmemo/>
+                    <review_product_list/>
+                    <review_product_view/>
+                    <review_customer_index/>
+                    <review_customer_view/>
+                    <wishlist_index_index/>
+                    <wishlist_index_share/>
+                    <wishlist_shared_index/>
+                    <catalog_product_compare_index/>
+                    <checkout_onepage_index/>
+                    <checkout_onepage_review/>
+                    <checkout_onepage_success/>
+                    <checkout_onepage_failure/>
                 </page_handles>
-                <!-- Produkttyper som produktsidan klarar. Övriga faller tillbaka. -->
+                <!-- Actions that render no page of their own but answer Feather pages (AJAX). Every other action falls back. -->
+                <actions>
+                    <checkout_onepage_progress/>
+                    <checkout_onepage_shippingmethod/>
+                    <checkout_onepage_review/>
+                    <checkout_onepage_getadditional/>
+                    <checkout_onepage_getaddress/>
+                    <checkout_onepage_savemethod/>
+                    <checkout_onepage_savebilling/>
+                    <checkout_onepage_saveshipping/>
+                    <checkout_onepage_saveshippingmethod/>
+                    <checkout_onepage_savepayment/>
+                    <checkout_onepage_saveorder/>
+                </actions>
+                <!-- Payment methods whose forms Feather's checkout renders. When another method is
+                     active, the whole onepage checkout uses the fallback theme. -->
+                <payment_methods>
+                    <checkmo/>
+                    <purchaseorder/>
+                    <banktransfer/>
+                    <cashondelivery/>
+                    <free/>
+                    <paypal_standard/>
+                </payment_methods>
+                <!-- Product types the product page handles. The rest fall back. -->
                 <product_types>
                     <simple/>
                     <virtual/>
                     <configurable/>
+                    <grouped/>
+                    <bundle/>
+                    <downloadable/>
                 </product_types>
-                <!-- Produkter med anpassade alternativ (custom options) faller tillbaka tills Feather har mallar för dem. -->
-                <product_custom_options>0</product_custom_options>
+                <!-- Set to 0 to send products with custom options to the fallback theme. -->
+                <product_custom_options>1</product_custom_options>
             </supported>
         </feather>
     </default>

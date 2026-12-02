@@ -1,9 +1,9 @@
 /**
- * Val för konfigurerbara produkter.
+ * Options for configurable products.
  *
- * Konfigurationen är core-blockets getJsonConfig() (som Product.Config i core använder), utskriven
- * som JSON i mallen. Ett alternativ inaktiveras om ingen produkt har det tillsammans med de tidigare
- * valen. Priset blir grundpriset plus valens pristillägg. Moms per alternativ räknas inte om.
+ * The configuration is the core block's getJsonConfig() (which Product.Config in core uses), printed
+ * as JSON in the template. An option is disabled if no product has it together with the earlier
+ * choices. The choices' price increments go to the featherPrice store.
  */
 export default (productId) => ({
   config: null,
@@ -14,15 +14,13 @@ export default (productId) => ({
     if (!el) return;
     this.config = JSON.parse(el.textContent);
     for (const id of this.config.order) this.selected[id] = '';
-    this.priceEl = document.getElementById(`product-price-${productId}`);
-    this.money = new Intl.NumberFormat(this.config.locale, { style: 'currency', currency: this.config.currency });
   },
 
   option(attributeId, optionId) {
     return this.config.attributes[attributeId].options.find((o) => String(o.id) === String(optionId));
   },
 
-  /** Produkter som stämmer med valen före position, eller null om inget är valt. */
+  /** Products matching the choices before position, or null if nothing is selected. */
   allowedBefore(position) {
     let allowed = null;
     for (const attributeId of this.config.order.slice(0, position)) {
@@ -51,12 +49,11 @@ export default (productId) => ({
   },
 
   updatePrice() {
-    if (!this.priceEl) return;
-    let price = parseFloat(this.config.basePrice);
+    let raw = 0;
     for (const attributeId of this.config.order) {
       const value = this.selected[attributeId];
-      if (value) price += parseFloat(this.option(attributeId, value)?.price ?? 0);
+      if (value) raw += parseFloat(this.option(attributeId, value)?.price ?? 0);
     }
-    this.priceEl.textContent = this.money.format(price);
+    this.$store.featherPrice.set('configurable', { raw });
   },
 });

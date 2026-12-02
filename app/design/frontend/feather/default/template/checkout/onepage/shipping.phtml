@@ -1,0 +1,13 @@
+<?php
+/**
+ * Shipping address, as the billing address step but without email and password.
+ *
+ * @var Mage_Checkout_Block_Onepage_Shipping $this
+ */
+$address = $this->getAddress();
+$loggedIn = $this->isCustomerLoggedIn();
+$customer = $this->getCustomer();
+$addresses = $loggedIn ? $customer->getAddresses() : [];
+$selected = $address->getCustomerAddressId() ?: ($loggedIn && $customer->getDefaultShipping() ? $customer->getDefaultShipping() : '');
+$type = 'shipping';
+include Mage::getDesign()->getTemplateFilename('feather/checkout/address.phtml');

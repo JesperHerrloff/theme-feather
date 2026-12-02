@@ -1,4 +1,4 @@
-/* Startsida, CMS-sidor och 404. */
+/* Home page, CMS pages and 404. */
 @import "../base.css";
 @import "../cms.css";
 @source "../../../app/design/frontend/feather/default/template/cms";
@@ -6,3 +6,6 @@
 @source "../../../app/design/frontend/feather/default/template/catalog/product/price.phtml";
 @source "../../../app/design/frontend/feather/default/template/feather/product";
 @source "../../../app/design/frontend/feather/default/template/bundle";
+@source "../../../app/design/frontend/feather/default/template/checkout/success.phtml";
+@source "../../../app/design/frontend/feather/default/template/checkout/onepage/failure.phtml";
+@source "../../../app/design/frontend/feather/default/template/downloadable/checkout/success.phtml";

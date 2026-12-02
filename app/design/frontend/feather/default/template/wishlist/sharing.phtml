@@ -1,0 +1,27 @@
+<?php
+/**
+ * Form for sharing the wishlist by email.
+ *
+ * @var Mage_Wishlist_Block_Customer_Sharing $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Share Your Wishlist') ?></h1>
+<form action="<?= $this->escapeHtml($this->getSendUrl()) ?>" method="post" class="max-w-xl space-y-4">
+    <?= $this->getBlockHtml('formkey') ?>
+    <div>
+        <label for="email_address" class="block font-medium"><?= $this->__('Email addresses, separated by commas') ?> <span aria-hidden="true">*</span></label>
+        <textarea id="email_address" name="emails" rows="3" required class="field"><?= $this->getEnteredData('emails') ?></textarea>
+    </div>
+    <div>
+        <label for="message" class="block font-medium"><?= $this->__('Message') ?></label>
+        <textarea id="message" name="message" rows="4" class="field"><?= $this->getEnteredData('message') ?></textarea>
+    </div>
+    <?php if ($this->helper('wishlist')->isRssAllow()): ?>
+        <label class="flex min-h-6 items-center gap-2">
+            <input class="checkbox shrink-0" type="checkbox" name="rss_url" value="1">
+            <?= $this->__('Check this checkbox if you want to add a link to an rss feed to your wishlist.') ?>
+        </label>
+    <?php endif ?>
+    <button type="submit" class="btn"><?= $this->__('Share Wishlist') ?></button>
+</form>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

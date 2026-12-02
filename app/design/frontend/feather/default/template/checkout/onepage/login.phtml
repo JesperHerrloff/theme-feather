@@ -1,0 +1,49 @@
+<?php
+/**
+ * Checkout method for visitors: as a guest or registering (the billing step then asks for a
+ * password), or logging in (an ordinary form that returns to the checkout).
+ *
+ * @var Mage_Checkout_Block_Onepage_Login $this
+ */
+$quote = $this->getQuote();
+$guestAllowed = Mage::helper('checkout')->isAllowedGuestCheckout($quote);
+$current = $this->getMethod() ?: ($guestAllowed ? 'guest' : 'register');
+?>
+<div class="grid gap-8 md:grid-cols-2">
+    <form @submit.prevent="submit('login', $el)" class="space-y-4">
+        <fieldset>
+            <legend class="font-medium"><?= $guestAllowed ? $this->__('Checkout as a Guest or Register') : $this->__('Register to Create an Account') ?></legend>
+            <div class="mt-2 space-y-1">
+                <?php if ($guestAllowed): ?>
+                    <label for="login:guest" class="flex min-h-6 items-center gap-2">
+                        <input class="checkbox shrink-0" type="radio" id="login:guest" name="method" value="guest" x-model="method"<?= $current === 'guest' ? ' checked' : '' ?>>
+                        <?= $this->__('Checkout as Guest') ?>
+                    </label>
+                <?php endif ?>
+                <label for="login:register" class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="radio" id="login:register" name="method" value="register" x-model="method"<?= $current === 'register' ? ' checked' : '' ?>>
+                    <?= $this->__('Register') ?>
+                </label>
+            </div>
+        </fieldset>
+        <p class="text-sm text-gray-700"><?= $this->__('Register with us for future convenience: fast and easy check out, easy access to your order history and status.') ?></p>
+        <button type="submit" class="btn" :disabled="busy"><?= $this->__('Continue') ?></button>
+    </form>
+
+    <form action="<?= $this->escapeHtml($this->getPostAction()) ?>" method="post" class="space-y-4">
+        <?= $this->getBlockHtml('formkey') ?>
+        <h3 class="font-medium"><?= $this->__('Already registered?') ?></h3>
+        <div>
+            <label for="login-email" class="block font-medium"><?= $this->__('Email Address') ?> <span aria-hidden="true">*</span></label>
+            <input id="login-email" type="email" name="login[username]" value="<?= $this->escapeHtml($this->getUsername()) ?>" autocomplete="username" required class="field">
+        </div>
+        <div>
+            <label for="login-password" class="block font-medium"><?= $this->__('Password') ?> <span aria-hidden="true">*</span></label>
+            <input id="login-password" type="password" name="login[password]" autocomplete="current-password" required class="field">
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+            <button type="submit" class="btn-secondary"><?= $this->__('Login') ?></button>
+            <a href="<?= $this->escapeHtml($this->getUrl('customer/account/forgotpassword')) ?>"><?= $this->__('Forgot your password?') ?></a>
+        </div>
+    </form>
+</div>

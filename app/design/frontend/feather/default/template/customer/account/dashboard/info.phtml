@@ -1,0 +1,34 @@
+<?php
+/**
+ * Contact information and newsletter status. "Edit" links name what they edit for screen readers.
+ *
+ * @var Mage_Customer_Block_Account_Dashboard_Info $this
+ */
+?>
+<div class="grid gap-6 md:grid-cols-2">
+    <div>
+        <h3 class="text-lg font-bold"><?= $this->__('Contact Information') ?></h3>
+        <p class="mt-2">
+            <?= $this->escapeHtml($this->getCustomer()->getName()) ?><br>
+            <?= $this->escapeHtml($this->getCustomer()->getEmail()) ?>
+        </p>
+        <p class="mt-2 flex flex-wrap gap-x-4">
+            <a href="<?= $this->escapeHtml($this->getUrl('customer/account/edit')) ?>" class="tap-target"><?= $this->__('Edit') ?><span class="sr-only"> <?= $this->__('Contact Information') ?></span></a>
+            <a href="<?= $this->escapeHtml($this->getChangePasswordUrl()) ?>" class="tap-target"><?= $this->__('Change Password') ?></a>
+        </p>
+    </div>
+    <?php if ($this->isNewsletterEnabled()): ?>
+        <div>
+            <h3 class="text-lg font-bold"><?= $this->__('Newsletters') ?></h3>
+            <p class="mt-2">
+                <?php if ($this->getIsSubscribed()): ?>
+                    <?= $this->__("You are currently subscribed to 'General Subscription'.") ?>
+                <?php else: ?>
+                    <?= $this->__('You are currently not subscribed to any newsletter.') ?>
+                <?php endif ?>
+            </p>
+            <p class="mt-2"><a href="<?= $this->escapeHtml($this->getUrl('newsletter/manage')) ?>" class="tap-target"><?= $this->__('Edit') ?><span class="sr-only"> <?= $this->__('Newsletters') ?></span></a></p>
+            <?= $this->getChildHtml('customer.account.dashboard.info.extra') ?>
+        </div>
+    <?php endif ?>
+</div>

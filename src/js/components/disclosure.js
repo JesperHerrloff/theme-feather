@@ -1,4 +1,4 @@
-/** En knapp som visar och döljer en panel (filtren på mobil). */
+/** A button that shows and hides a panel (the filters on mobile). */
 export default () => ({
   open: false,
 });

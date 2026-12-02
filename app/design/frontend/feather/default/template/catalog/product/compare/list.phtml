@@ -1,0 +1,81 @@
+<?php
+/**
+ * Compare products: a table with one column per product (name, image, price, add to cart,
+ * wishlist, remove) and one row per comparable attribute. A normal page rather than core's popup.
+ *
+ * @var Mage_Catalog_Block_Product_Compare_List $this
+ */
+$items = $this->getItems();
+$count = count($items);
+/** @var Mage_Catalog_Helper_Product_Compare $compare */
+$compare = $this->helper('catalog/product_compare');
+$wishlistAllowed = $this->helper('wishlist')->isAllow();
+$output = $this->helper('catalog/output');
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Compare Products') ?></h1>
+<?php if (!$count): ?>
+    <p><?= $this->__('You have no items to compare.') ?></p>
+<?php else: ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="compare-caption" tabindex="0">
+        <table class="w-full border-collapse text-left">
+            <caption id="compare-caption" class="sr-only"><?= $this->__('Compare Products') ?></caption>
+            <thead>
+                <tr>
+                    <td class="w-40"></td>
+                    <?php foreach ($items as $item): ?>
+                        <th scope="col" class="min-w-48 px-3 pb-2 align-top font-semibold">
+                            <a href="<?= $this->escapeHtml($this->getProductUrl($item)) ?>"><?= $this->escapeHtml($item->getName()) ?></a>
+                        </th>
+                    <?php endforeach ?>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-b border-gray-200">
+                    <td></td>
+                    <?php foreach ($items as $item): ?>
+                        <?php $name = $item->getName() ?>
+                        <td class="space-y-3 px-3 py-3 align-top">
+                            <img src="<?= $this->escapeHtml((string) $this->helper('catalog/image')->init($item, 'small_image')->resize(160)) ?>" width="160" height="160" alt=""
+                                 loading="lazy" decoding="async" class="size-40 bg-gray-100 object-contain">
+                            <?= $this->getPriceHtml($item, true, '-compare-list-top') ?>
+                            <?php if ($item->isSaleable()): ?>
+                                <?php if ($item->getTypeInstance(true)->hasRequiredOptions($item)): ?>
+                                    <a href="<?= $this->escapeHtml($this->getProductUrl($item)) ?>" class="btn"><?= $this->__('Choose Options') ?><span class="sr-only">: <?= $this->escapeHtml($name) ?></span></a>
+                                <?php else: ?>
+                                    <form action="<?= $this->escapeHtml($this->getAddToCartUrl($item)) ?>" method="post">
+                                        <?= $this->getBlockHtml('formkey') ?>
+                                        <button type="submit" class="btn"><?= $this->__('Add to Cart') ?><span class="sr-only">: <?= $this->escapeHtml($name) ?></span></button>
+                                    </form>
+                                <?php endif ?>
+                            <?php else: ?>
+                                <p class="text-red-800"><?= $this->__('Out of stock') ?></p>
+                            <?php endif ?>
+                            <p class="flex flex-col text-sm">
+                                <?php if ($wishlistAllowed): ?>
+                                    <a href="<?= $this->escapeHtml($this->getAddToWishlistUrl($item)) ?>" class="tap-target"><?= $this->__('Add to Wishlist') ?><span class="sr-only">: <?= $this->escapeHtml($name) ?></span></a>
+                                <?php endif ?>
+                                <a href="<?= $this->escapeHtml($compare->getRemoveUrl($item)) ?>" class="tap-target"><?= $this->__('Remove') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+                            </p>
+                        </td>
+                    <?php endforeach ?>
+                </tr>
+                <?php foreach ($this->getAttributes() as $attribute): ?>
+                    <tr class="border-b border-gray-200">
+                        <th scope="row" class="py-3 pr-3 align-top font-semibold"><?= $this->escapeHtml($attribute->getStoreLabel()) ?></th>
+                        <?php foreach ($items as $item): ?>
+                            <td class="px-3 py-3 align-top">
+                                <?php $code = $attribute->getAttributeCode() ?>
+                                <?php if (in_array($code, ['price', 'small_image'], true)): ?>
+                                    <?= $code === 'price' ? $this->getPriceHtml($item, true, '-compare-list-' . $code) : '' ?>
+                                <?php else: ?>
+                                    <?= $output->productAttribute($item, $this->getProductAttributeValue($item, $attribute), $code) ?>
+                                <?php endif ?>
+                            </td>
+                        <?php endforeach ?>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <p><a href="<?= $this->escapeHtml($compare->getClearListUrl()) ?>"><?= $this->__('Clear All') ?></a></p>
+<?php endif ?>

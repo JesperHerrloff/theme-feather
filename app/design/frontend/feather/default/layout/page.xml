@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <!--
-    Feathers sidskelett. Ersätter base/default/layout/page.xml helt.
+    Feather's page skeleton. Fully replaces base/default/layout/page.xml.
 
-    Blocknamn som core-kod slår upp (root, head, content, messages, global_messages, breadcrumbs)
-    är kvar. Övriga behållare heter feather.* så att andra moduler inte kan lägga in block med
-    legacy-JS via left, right, top.links, footer_links, before_body_end och liknande.
+    Block names that core code looks up (root, head, content, messages, global_messages, breadcrumbs)
+    are kept. The other containers are named feather.* so that other modules cannot add blocks with
+    legacy-JS via left, right, top.links, footer_links, before_body_end and similar.
 -->
 <layout version="0.1.0">
     <default>
@@ -53,7 +53,7 @@
         </block>
     </print>
 
-    <!-- Sidmallar som admin kan välja för CMS-sidor och kategorier. -->
+    <!-- Root templates admin can choose for CMS pages and categories. -->
     <page_empty translate="label">
         <label>All Empty Layout Pages</label>
         <reference name="root">

@@ -1,0 +1,22 @@
+<?php
+/**
+ * Opening markup for an item table: a scroll region (focusable, so keyboard users can scroll it),
+ * the table, its caption and column headers. Set $tableId, $caption and $columns
+ * (label => alignment) before including; close with </table></div>.
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var string $tableId
+ * @var string $caption
+ * @var array<string, string> $columns
+ */
+?>
+<div class="overflow-x-auto" role="region" aria-labelledby="<?= $tableId ?>-caption" tabindex="0">
+<table id="<?= $tableId ?>" class="w-full min-w-xl border-collapse">
+    <caption id="<?= $tableId ?>-caption" class="mb-2 text-left text-lg font-bold"><?= $caption ?></caption>
+    <thead>
+        <tr>
+            <?php foreach ($columns as $label => $align): ?>
+                <th scope="col" class="px-3 py-2 text-<?= $align ?> text-sm font-bold"><?= $this->__($label) ?></th>
+            <?php endforeach ?>
+        </tr>
+    </thead>

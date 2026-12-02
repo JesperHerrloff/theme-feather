@@ -1,0 +1,16 @@
+<?php
+/**
+ * Billing address. Customers with saved addresses choose one or "New Address"; the new-address
+ * fields are disabled while a saved address is chosen, so their required fields do not block.
+ * Guests give their email, and registering customers a password. For orders that ship, the
+ * customer chooses whether to ship to this address.
+ *
+ * @var Mage_Checkout_Block_Onepage_Billing $this
+ */
+$address = $this->getAddress();
+$loggedIn = $this->isCustomerLoggedIn();
+$customer = $this->getCustomer();
+$addresses = $loggedIn ? $customer->getAddresses() : [];
+$selected = $address->getCustomerAddressId() ?: ($loggedIn && $customer->getDefaultBilling() ? $customer->getDefaultBilling() : '');
+$type = 'billing';
+include Mage::getDesign()->getTemplateFilename('feather/checkout/address.phtml');

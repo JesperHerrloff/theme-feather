@@ -1,0 +1,74 @@
+<?php
+/**
+ * One bundle option. $type is select, radio, checkbox or multi.
+ *
+ * select and radio choose one selection and may have a quantity field, enabled when the chosen
+ * selection allows another quantity (featherBundle switches it; without JS it follows the default
+ * selection). checkbox and multi choose several, each with its fixed quantity. A required option
+ * with a single selection is shown as text with a hidden field, as in core.
+ *
+ * @var Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option $this
+ * @var string $type
+ */
+$option = $this->getOption();
+$optionId = (int) $option->getId();
+$selections = $option->getSelections();
+$required = (bool) $option->getRequired();
+$single = $this->_showSingle();
+$multiple = $type === 'checkbox' || $type === 'multi';
+[$defaultQty, $canChangeQty] = $this->_getDefaultValues();
+$star = $required ? ' <span aria-hidden="true">*</span>' : '';
+$label = fn(Mage_Catalog_Model_Product $selection): string => html_entity_decode(strip_tags(
+    $multiple ? $this->getSelectionQtyTitlePrice($selection, false) : $this->getSelectionTitlePrice($selection, false),
+), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+$name = 'bundle_option[' . $optionId . ']' . ($multiple ? '[]' : '');
+$fieldId = 'bundle-option-' . $optionId;
+?>
+<div class="flex flex-wrap items-end gap-3">
+<?php if ($single): ?>
+    <div class="min-w-0 flex-1 basis-64">
+        <p class="font-medium"><?= $this->escapeHtml($option->getTitle()) ?></p>
+        <p><?= $this->escapeHtml($label($selections[0])) ?></p>
+        <input type="hidden" name="<?= $name ?>" value="<?= (int) $selections[0]->getSelectionId() ?>" data-bundle-option="<?= $optionId ?>">
+    </div>
+<?php elseif ($type === 'select' || $type === 'multi'): ?>
+    <div class="min-w-0 flex-1 basis-64">
+        <label for="<?= $fieldId ?>" class="block font-medium"><?= $this->escapeHtml($option->getTitle()) ?><?= $star ?></label>
+        <select id="<?= $fieldId ?>" name="<?= $name ?>" class="field max-w-md" data-bundle-option="<?= $optionId ?>"
+                <?= $multiple ? 'multiple size="' . min(6, count($selections)) . '"' : '' ?><?= $required ? ' required' : '' ?>>
+            <?php if (!$multiple): ?>
+                <option value=""><?= $this->__('Choose a selection...') ?></option>
+            <?php endif ?>
+            <?php foreach ($selections as $selection): ?>
+                <option value="<?= (int) $selection->getSelectionId() ?>"<?= $this->_isSelected($selection) ? ' selected' : '' ?><?= $selection->isSaleable() ? '' : ' disabled' ?>><?= $this->escapeHtml($label($selection)) ?></option>
+            <?php endforeach ?>
+        </select>
+    </div>
+<?php else: ?>
+    <fieldset class="basis-full"<?= $type === 'checkbox' && $required ? ' x-data="featherRequiredGroup" data-message="' . $this->escapeHtml($this->__('Please select one of the options.')) . '"' : '' ?>>
+        <legend class="font-medium"><?= $this->escapeHtml($option->getTitle()) ?><?= $star ?></legend>
+        <div class="mt-1 space-y-1">
+            <?php if ($type === 'radio' && !$required): ?>
+                <label class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="radio" name="<?= $name ?>" value="" data-bundle-option="<?= $optionId ?>"<?= $option->getDefaultSelection() && $option->getDefaultSelection()->isSalable() ? '' : ' checked' ?>>
+                    <?= $this->__('None') ?>
+                </label>
+            <?php endif ?>
+            <?php foreach ($selections as $selection): ?>
+                <label class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="<?= $type === 'checkbox' ? 'checkbox' : 'radio' ?>" name="<?= $name ?>" value="<?= (int) $selection->getSelectionId() ?>"
+                           data-bundle-option="<?= $optionId ?>"<?= $this->_isSelected($selection) ? ' checked' : '' ?><?= $selection->isSaleable() ? '' : ' disabled' ?><?= $type === 'radio' && $required ? ' required' : '' ?>>
+                    <?= $this->escapeHtml($label($selection)) ?>
+                </label>
+            <?php endforeach ?>
+        </div>
+    </fieldset>
+<?php endif ?>
+<?php if (!$multiple): ?>
+    <div>
+        <label for="<?= $fieldId ?>-qty" class="block font-medium"><?= $this->__('Qty') ?><span class="sr-only">, <?= $this->escapeHtml($option->getTitle()) ?></span></label>
+        <input id="<?= $fieldId ?>-qty" type="number" name="bundle_option_qty[<?= $optionId ?>]" min="1" step="1" inputmode="numeric" class="field w-24"
+               value="<?= max(1, (float) $defaultQty) ?>" data-bundle-qty="<?= $optionId ?>"<?= $canChangeQty ? '' : ' disabled' ?>>
+    </div>
+<?php endif ?>
+</div>

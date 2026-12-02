@@ -1,23 +1,23 @@
 /*
- * Gemensam grund för alla css-paket.
+ * Common base for all css bundles.
  *
- * Tailwinds preflight används inte: den har regler för element som butiken sällan har
- * (kbd, sub, abbr, ...) och de räknas som oanvänd css. Återställningen nedan är det minsta
- * som temat behöver. Egna utilities (@utility) skrivs bara ut i paket där klassen används.
+ * Tailwind's preflight is not used: it has rules for elements the store rarely has
+ * (kbd, sub, abbr, ...) and they count as unused css. The reset below is the minimum
+ * the theme needs. Custom utilities (@utility) are only emitted in bundles where the class is used.
  */
-/* Ordningen måste anges: annars kommer base efter utilities och återställningen vinner över klasserna. */
+/* The order must be declared: otherwise base comes after utilities and the reset wins over the classes. */
 @layer theme, base, utilities;
 @import "tailwindcss/theme" layer(theme) source(none);
 @import "tailwindcss/utilities" layer(utilities) source(none);
 
-/* Gemensamma källor: sidskelett, sidhuvud, meny, sidfot och meddelanden. */
+/* Common sources: page skeleton, header, menu, footer and messages. */
 @source "../../app/design/frontend/feather/default/template/page";
 @source "../../app/design/frontend/feather/default/template/catalogsearch/form.mini.phtml";
 @source "../../app/design/frontend/feather/default/template/newsletter";
 @source "../../app/code/community/CtrlGuru/Feather/Block";
 @source "../js/components/nav.js";
 
-/* html får klassen js av ett inline-skript i head; utan JS står no-js kvar. */
+/* An inline script in head gives html the class js; without JS no-js remains. */
 @custom-variant js (.js &);
 @custom-variant no-js (.no-js &);
 
@@ -36,7 +36,8 @@
   a { color: var(--color-blue-800); text-decoration-line: underline; text-underline-offset: 0.2em; }
   a:hover { color: var(--color-blue-950); }
   :focus-visible { outline: 3px solid var(--color-blue-700); outline-offset: 2px; }
-  [x-cloak] { display: none !important; }
+  /* Only while JS runs: without it, cloaked content stays visible and usable. */
+  .js [x-cloak] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
@@ -50,7 +51,7 @@
   @media (width >= 40rem) { padding-inline: 1.5rem; }
 }
 
-/* Minst 44 px klickyta (WCAG 2.5.8 kräver 24 px; 44 px är 2.5.5). */
+/* At least 44 px click target (WCAG 2.5.8 requires 24 px; 44 px is 2.5.5). */
 @utility tap-target {
   display: inline-flex;
   align-items: center;
@@ -78,6 +79,7 @@
   border-radius: 0.25rem;
   background: var(--color-white);
   &:user-invalid { border-color: var(--color-red-700); }
+  &:disabled { border-color: var(--color-gray-300); background: var(--color-gray-100); color: var(--color-gray-700); cursor: not-allowed; }
 }
 
 @utility checkbox {
@@ -133,7 +135,7 @@
   min-width: 2.75rem;
 }
 
-/* Länklistor från CMS-block i sidfoten (footer_links_company i exempeldatan). */
+/* Link lists from CMS blocks in the footer (footer_links_company in the sample data). */
 @utility cms-links {
   & .block-title { font-weight: 600; margin-bottom: 0.5rem; }
   & li { min-height: 2.75rem; display: flex; align-items: center; }

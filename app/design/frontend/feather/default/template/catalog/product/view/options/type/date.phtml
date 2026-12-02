@@ -1,0 +1,68 @@
+<?php
+/**
+ * Date, date and time, or time option. Drop-downs in a fieldset (day, month, year, hour, minute and
+ * AM/PM as configured), each with its own label. With "Use JavaScript Calendar" on, the server
+ * expects one date in the locale's short format instead, so a text field with that format is shown.
+ *
+ * @var Mage_Catalog_Block_Product_View_Options_Type_Date $this
+ */
+$option = $this->getOption();
+$optionId = (int) $option->getId();
+$type = $option->getType();
+$required = (bool) $option->getIsRequire();
+/** @var Mage_Catalog_Model_Product_Option_Type_Date $model */
+$model = Mage::getSingleton('catalog/product_option_type_date');
+$hasDate = $type !== Mage_Catalog_Model_Product_Option::OPTION_TYPE_TIME;
+$hasTime = $type !== Mage_Catalog_Model_Product_Option::OPTION_TYPE_DATE;
+$preset = $this->getProduct()->getPreconfiguredValues()->getData('options/' . $optionId) ?: [];
+$catalog = Mage::helper('catalog');
+
+$select = function (string $part, string $label, array $values) use ($optionId, $required, $preset): string {
+    $id = 'options_' . $optionId . '_' . $part;
+    $html = '<div><label for="' . $id . '" class="block text-sm">' . $this->escapeHtml($label) . '</label>'
+        . '<select id="' . $id . '" name="options[' . $optionId . '][' . $part . ']" class="field w-auto" data-option="' . $optionId . '"'
+        . ($required ? ' required' : '') . '><option value="">-</option>';
+    foreach ($values as $value => $text) {
+        $selected = isset($preset[$part]) && (string) $preset[$part] === (string) $value ? ' selected' : '';
+        $html .= '<option value="' . $this->escapeHtml((string) $value) . '"' . $selected . '>' . $this->escapeHtml((string) $text) . '</option>';
+    }
+    return $html . '</select></div>';
+};
+$range = static fn(int $from, int $to): array => array_combine(range($from, $to), array_map(static fn($i) => sprintf('%02d', $i), range($from, $to)));
+?>
+<fieldset>
+    <legend class="font-medium">
+        <?= $this->escapeHtml($option->getTitle()) ?><?= $required ? ' <span aria-hidden="true">*</span>' : '' ?>
+        <?php if ($price = $this->getFormatedPrice()): ?><span class="font-normal text-gray-700"><?= strip_tags($price) ?></span><?php endif ?>
+    </legend>
+    <div class="mt-1 flex flex-wrap items-end gap-3">
+        <?php if ($hasDate && $this->useCalendar()): ?>
+            <?php $format = Mage::app()->getLocale()->getDateFormat(Mage_Core_Model_Locale::FORMAT_TYPE_SHORT) ?>
+            <div>
+                <label for="options_<?= $optionId ?>_date" class="block text-sm"><?= $catalog->__('Date') ?></label>
+                <input id="options_<?= $optionId ?>_date" type="text" name="options[<?= $optionId ?>][date]" class="field w-40" data-option="<?= $optionId ?>"
+                       value="<?= $this->escapeHtml($preset['date'] ?? '') ?>" aria-describedby="options_<?= $optionId ?>_date-hint"<?= $required ? ' required' : '' ?>>
+                <p id="options_<?= $optionId ?>_date-hint" class="text-sm text-gray-700"><?= $this->__('Format: %s', $this->escapeHtml($format)) ?></p>
+            </div>
+        <?php elseif ($hasDate): ?>
+            <?php
+            $parts = [
+                'd' => $select('day', $catalog->__('Day'), $range(1, 31)),
+                'm' => $select('month', $catalog->__('Month'), $range(1, 12)),
+                'y' => $select('year', $catalog->__('Year'), $range((int) $model->getYearStart(), (int) $model->getYearEnd())),
+            ];
+            foreach (explode(',', (string) $model->getConfigData('date_fields_order')) as $part) {
+                echo $parts[trim($part)] ?? '';
+            }
+            ?>
+        <?php endif ?>
+        <?php if ($hasTime): ?>
+            <?php $is24h = $model->is24hTimeFormat() ?>
+            <?= $select('hour', $catalog->__('Hour'), $is24h ? $range(0, 23) : $range(1, 12)) ?>
+            <?= $select('minute', $catalog->__('Minute'), $range(0, 59)) ?>
+            <?php if (!$is24h): ?>
+                <?= $select('day_part', $catalog->__('AM/PM'), ['am' => $catalog->__('AM'), 'pm' => $catalog->__('PM')]) ?>
+            <?php endif ?>
+        <?php endif ?>
+    </div>
+</fieldset>

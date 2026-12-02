@@ -1,0 +1,50 @@
+<?php
+/**
+ * Shipping methods for the shipping address, grouped by carrier (a fieldset per carrier). A
+ * carrier that cannot quote shows its message instead. Prices follow the tax display setting.
+ *
+ * @var Mage_Checkout_Block_Onepage_Shipping_Method_Available $this
+ */
+$groups = $this->getShippingRates();
+$tax = $this->helper('tax');
+$address = $this->getAddress();
+$current = $this->getAddressShippingMethod();
+$rateCount = 0;
+foreach ($groups as $rates) {
+    $rateCount += count($rates);
+}
+$price = function (Mage_Sales_Model_Quote_Address_Rate $rate) use ($tax, $address): string {
+    $excl = $this->getShippingPrice($rate->getPrice(), $tax->displayShippingPriceIncludingTax());
+    $incl = $this->getShippingPrice($rate->getPrice(), true);
+    $text = strip_tags($excl);
+    if ($tax->displayShippingBothPrices() && $incl !== $excl) {
+        $text .= ' (' . $this->__('Incl. Tax') . ' ' . strip_tags($incl) . ')';
+    }
+    return $text;
+};
+?>
+<?php if (!$groups): ?>
+    <p><?= $this->__('Sorry, no quotes are available for this order at this time.') ?></p>
+<?php else: ?>
+    <div class="space-y-4">
+        <?php foreach ($groups as $code => $rates): ?>
+            <fieldset>
+                <legend class="font-medium"><?= $this->escapeHtml($this->getCarrierName($code)) ?></legend>
+                <div class="mt-1 space-y-1">
+                    <?php foreach ($rates as $rate): ?>
+                        <?php if ($rate->getErrorMessage()): ?>
+                            <p class="text-red-800"><?= $this->escapeHtml($rate->getErrorMessage()) ?></p>
+                        <?php else: ?>
+                            <?php $id = 's_method_' . $rate->getCode() ?>
+                            <label for="<?= $this->escapeHtml($id) ?>" class="flex min-h-6 items-center gap-2">
+                                <input class="checkbox shrink-0" type="radio" id="<?= $this->escapeHtml($id) ?>" name="shipping_method" value="<?= $this->escapeHtml($rate->getCode()) ?>" required
+                                       <?= $rate->getCode() === $current || $rateCount === 1 ? 'checked' : '' ?>>
+                                <span><?= $this->escapeHtml($rate->getMethodTitle()) ?>: <?= $price($rate) ?></span>
+                            </label>
+                        <?php endif ?>
+                    <?php endforeach ?>
+                </div>
+            </fieldset>
+        <?php endforeach ?>
+    </div>
+<?php endif ?>

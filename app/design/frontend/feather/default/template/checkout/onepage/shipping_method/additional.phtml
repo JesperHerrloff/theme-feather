@@ -1,0 +1,9 @@
+<?php
+/**
+ * Gift messages in the shipping method step, when the store allows them.
+ *
+ * @var Mage_Checkout_Block_Onepage_Shipping_Method_Additional $this
+ */
+if (!$this->getQuote()->isVirtual()) {
+    echo $this->helper('giftmessage/message')->getInline('onepage_checkout', $this->getQuote(), $this->getDontDisplayContainer());
+}

@@ -1,4 +1,4 @@
-/** Produktbilder: miniatyrknapparna byter huvudbild. */
+/** Product images: the thumbnail buttons switch the main image. */
 export default (images) => ({
   images,
   index: 0,

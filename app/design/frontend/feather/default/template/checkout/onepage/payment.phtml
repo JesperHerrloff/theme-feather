@@ -1,0 +1,13 @@
+<?php
+/**
+ * Payment step. The methods are loaded into #checkout-load-payment-method when the shipping method
+ * (or, for virtual orders, the billing address) is saved. The same form is posted again with the
+ * order, since some methods need their data then.
+ *
+ * @var Mage_Checkout_Block_Onepage_Payment $this
+ */
+?>
+<form id="checkout-payment-form" @submit.prevent="submit('payment', $el)" class="space-y-6">
+    <div id="checkout-load-payment-method"></div>
+    <button type="submit" class="btn" :disabled="busy"><?= $this->__('Continue') ?></button>
+</form>

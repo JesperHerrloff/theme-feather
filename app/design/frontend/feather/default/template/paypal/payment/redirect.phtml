@@ -1,0 +1,14 @@
+<?php
+/**
+ * PayPal methods that redirect to PayPal after the order is placed.
+ *
+ * @var Mage_Paypal_Block_Standard_Form $this
+ */
+?>
+<p><?= $this->getRedirectMessage() ?></p>
+<?php if ($code = $this->getCreateBACode()): ?>
+    <label for="<?= $this->escapeHtml($code) ?>" class="flex min-h-6 items-center gap-2">
+        <input class="checkbox shrink-0" type="checkbox" id="<?= $this->escapeHtml($code) ?>" name="payment[<?= $this->escapeHtml($code) ?>]" value="1">
+        <?= $this->__('Sign a billing agreement to streamline further purchases with PayPal.') ?>
+    </label>
+<?php endif ?>

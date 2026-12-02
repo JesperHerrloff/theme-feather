@@ -1,0 +1,43 @@
+<?php
+/**
+ * File upload option. A file chosen earlier (editing a cart item) can be kept or replaced.
+ *
+ * @var Mage_Catalog_Block_Product_View_Options_Type_File $this
+ */
+$option = $this->getOption();
+$optionId = (int) $option->getId();
+$id = 'options_' . $optionId . '_file';
+$info = $this->getFileInfo();
+$hasFile = !$info->isEmpty();
+$notes = [];
+if ($option->getFileExtension()) {
+    $notes[] = Mage::helper('catalog')->__('Allowed file extensions to upload') . ': ' . $this->escapeHtml($option->getFileExtension());
+}
+if ($option->getImageSizeX() > 0) {
+    $notes[] = Mage::helper('catalog')->__('Maximum image width') . ': ' . (int) $option->getImageSizeX() . ' px';
+}
+if ($option->getImageSizeY() > 0) {
+    $notes[] = Mage::helper('catalog')->__('Maximum image height') . ': ' . (int) $option->getImageSizeY() . ' px';
+}
+$accept = $option->getFileExtension()
+    ? implode(',', array_map(static fn($e) => '.' . trim($e, " .\t"), explode(',', (string) $option->getFileExtension())))
+    : '';
+?>
+<div>
+    <label for="<?= $id ?>" class="block font-medium">
+        <?= $this->escapeHtml($option->getTitle()) ?><?= $option->getIsRequire() ? ' <span aria-hidden="true">*</span>' : '' ?>
+        <?php if ($price = $this->getFormatedPrice()): ?><span class="font-normal text-gray-700"><?= strip_tags($price) ?></span><?php endif ?>
+    </label>
+    <?php if ($hasFile): ?>
+        <p class="text-sm"><?= $this->__('Current file:') ?> <?= $this->escapeHtml($info->getTitle()) ?></p>
+    <?php endif ?>
+    <input type="hidden" name="options_<?= $optionId ?>_file_action" value="<?= $hasFile ? 'save_old' : 'save_new' ?>">
+    <input id="<?= $id ?>" type="file" name="<?= $id ?>" class="block py-2" data-option="<?= $optionId ?>"
+           <?= $accept ? 'accept="' . $this->escapeHtml($accept) . '"' : '' ?>
+           <?= $notes ? 'aria-describedby="' . $id . '-hint"' : '' ?>
+           <?= $option->getIsRequire() && !$hasFile ? 'required' : '' ?>
+           <?= $hasFile ? "x-on:change=\"\$el.previousElementSibling.value = \$el.files.length ? 'save_new' : 'save_old'\"" : '' ?>>
+    <?php if ($notes): ?>
+        <p id="<?= $id ?>-hint" class="mt-1 text-sm text-gray-700"><?= implode('<br>', $notes) ?></p>
+    <?php endif ?>
+</div>

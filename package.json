@@ -1,7 +1,7 @@
 {
   "name": "ctrlguru-feather-build",
   "private": true,
-  "description": "Byggsteg för Feather-temat: Tailwind per sidtyp och Alpine-paket per sidtyp. Körs bara vid utveckling; byggda filer checkas in i skin/.",
+  "description": "Build step for the Feather theme: Tailwind per page type and an Alpine bundle per page type. Development only; built files are checked in under skin/.",
   "type": "module",
   "scripts": {
     "build": "node build/build.mjs",

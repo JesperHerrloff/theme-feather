@@ -1,0 +1,19 @@
+<?php
+/**
+ * Comments on an invoice, shipment or credit memo.
+ *
+ * @var Mage_Sales_Block_Order_Comments $this
+ */
+if (!$this->hasComments()) {
+    return;
+}
+?>
+<div class="mt-4">
+    <h4 class="font-bold"><?= $this->escapeHtml($this->getTitle()) ?></h4>
+    <dl class="mt-1 space-y-1">
+        <?php foreach ($this->getComments() as $comment): ?>
+            <dt class="text-sm text-gray-700"><?= $this->formatDate($comment->getCreatedAtStoreDate(), 'medium', true) ?></dt>
+            <dd><?= $this->escapeHtml($comment->getComment()) ?></dd>
+        <?php endforeach ?>
+    </dl>
+</div>

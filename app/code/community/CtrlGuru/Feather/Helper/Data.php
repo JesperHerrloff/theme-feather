@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Avgör om en sida kan renderas med Feather eller ska falla tillbaka till reservtemat.
+ * Decides whether a page can be rendered with Feather or must fall back to the fallback theme.
  */
 class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
 {
@@ -16,7 +16,38 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * @param string[] $handles Layouthandtagen för sidan som ska renderas
+     * Whether a controller action (full action name, lower case) keeps Feather: the pages in
+     * feather/supported/page_handles plus the actions in feather/supported/actions, which
+     * return partial HTML or JSON to Feather pages.
+     */
+    public function isActionSupported(string $fullActionName): bool
+    {
+        $listed = in_array($fullActionName, $this->_configKeys('feather/supported/page_handles'), true)
+            || in_array($fullActionName, $this->_configKeys('feather/supported/actions'), true);
+        if ($listed && str_starts_with($fullActionName, 'checkout_onepage_')) {
+            return $this->isCheckoutSupported();
+        }
+        return $listed;
+    }
+
+    /**
+     * Onepage checkout keeps Feather when every active payment method is in
+     * feather/supported/payment_methods (their forms are plain HTML; other methods may depend on
+     * Prototype), and when the customer widgets Feather lacks are off. The result depends only on
+     * configuration, so every request of one checkout gets the same answer.
+     */
+    public function isCheckoutSupported(): bool
+    {
+        if (!$this->isRegistrationSupported()) {
+            return false;
+        }
+        $supported = $this->_configKeys('feather/supported/payment_methods');
+        $active = array_keys(Mage::getSingleton('payment/config')->getActiveMethods(Mage::app()->getStore()));
+        return !array_diff(array_map('strval', $active), $supported);
+    }
+
+    /**
+     * @param string[] $handles Layout handles of the page to render
      */
     public function isSupported(array $handles): bool
     {
@@ -30,15 +61,18 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
             return $this->isProductSupported(Mage::registry('current_product'));
         }
 
-        if (in_array('customer_account_create', $handles, true)) {
+        if (in_array('customer_account_create', $handles, true) || in_array('customer_account_edit', $handles, true)) {
             return $this->isRegistrationSupported();
+        }
+        if (array_filter($matched, static fn(string $handle): bool => str_starts_with($handle, 'checkout_onepage_'))) {
+            return $this->isCheckoutSupported();
         }
 
         return true;
     }
 
     /**
-     * Registreringsmallen saknar födelsedatum, kön och skattenummer (core-widgetarna bygger på Prototype).
+     * Registration and account edit lack date of birth, gender and tax number (the core widgets depend on Prototype).
      */
     public function isRegistrationSupported(): bool
     {

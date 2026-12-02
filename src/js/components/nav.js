@@ -1,6 +1,6 @@
 /**
- * Huvudmenyn: Meny-knappen på mobil och undermenyer (disclosure-mönstret).
- * Escape stänger den öppna undermenyn eller menyn och flyttar fokus tillbaka till knappen.
+ * The main menu: the Menu button on mobile and submenus (the disclosure pattern).
+ * Escape closes the open submenu or menu and moves focus back to its button.
  */
 export default () => ({
   open: false,

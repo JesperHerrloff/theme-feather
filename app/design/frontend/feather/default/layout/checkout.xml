@@ -1,7 +1,11 @@
 <?xml version="1.0"?>
 <!--
-    Feather har kundvagnen. Kassan (onepage, multishipping) renderas med reservtemat.
-    Fraktberäkning, korsförsäljning och PayPal-knappar i kundvagnen bygger på Prototype och är inte med.
+    Cart and onepage checkout. Multishipping uses the fallback theme, and so does onepage checkout when
+    a payment method outside feather/supported/payment_methods is active (see the helper).
+    Shipping estimate, cross-sells and PayPal buttons in the cart depend on Prototype and are not included.
+
+    The checkout's blocks have Feather names, so extensions that reference core's names
+    (checkout.onepage.billing and so on) add nothing to it.
 -->
 <layout version="0.1.0">
     <checkout_cart_index translate="label">
@@ -27,4 +31,80 @@
             </block>
         </reference>
     </checkout_cart_index>
+
+    <checkout_onepage_index translate="label">
+        <label>One Page Checkout</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>checkout</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="checkout/onepage" name="feather.checkout" template="checkout/onepage.phtml">
+                <block type="checkout/onepage_login" name="feather.checkout.login" as="login" template="checkout/onepage/login.phtml"/>
+                <block type="checkout/onepage_billing" name="feather.checkout.billing" as="billing" template="checkout/onepage/billing.phtml"/>
+                <block type="checkout/onepage_shipping" name="feather.checkout.shipping" as="shipping" template="checkout/onepage/shipping.phtml"/>
+                <block type="checkout/onepage_shipping_method" name="feather.checkout.shipping_method" as="shipping_method" template="checkout/onepage/shipping_method.phtml">
+                    <block type="checkout/onepage_shipping_method_additional" name="feather.checkout.shipping_method.additional" as="additional" template="checkout/onepage/shipping_method/additional.phtml"/>
+                </block>
+                <block type="checkout/onepage_payment" name="feather.checkout.payment" as="payment" template="checkout/onepage/payment.phtml"/>
+                <block type="checkout/onepage_review" name="feather.checkout.review" as="review" template="checkout/onepage/review.phtml"/>
+            </block>
+        </reference>
+    </checkout_onepage_index>
+
+    <!-- Step contents the checkout loads with AJAX (the controller renders these handles alone). -->
+    <checkout_onepage_shippingmethod>
+        <block type="checkout/onepage_shipping_method_available" name="root" output="toHtml" template="checkout/onepage/shipping_method/available.phtml"/>
+    </checkout_onepage_shippingmethod>
+
+    <checkout_onepage_additional>
+        <block type="checkout/onepage_shipping_method_additional" name="root" output="toHtml" template="checkout/onepage/shipping_method/additional.phtml">
+            <action method="setDontDisplayContainer"><param>1</param></action>
+        </block>
+    </checkout_onepage_additional>
+
+    <checkout_onepage_paymentmethod>
+        <block type="checkout/onepage_payment_methods" name="root" output="toHtml" template="checkout/onepage/payment/methods.phtml">
+        </block>
+    </checkout_onepage_paymentmethod>
+
+    <checkout_onepage_review translate="label">
+        <label>One Page Checkout Overview</label>
+        <block type="checkout/onepage_review_info" name="root" output="toHtml" template="checkout/onepage/review/info.phtml">
+            <action method="addItemRender"><type>default</type><block>checkout/cart_item_renderer</block><template>checkout/onepage/review/item.phtml</template></action>
+            <action method="addItemRender"><type>grouped</type><block>checkout/cart_item_renderer_grouped</block><template>checkout/onepage/review/item.phtml</template></action>
+            <action method="addItemRender"><type>configurable</type><block>checkout/cart_item_renderer_configurable</block><template>checkout/onepage/review/item.phtml</template></action>
+            <action method="addItemRender"><type>bundle</type><block>bundle/checkout_cart_item_renderer</block><template>checkout/onepage/review/item.phtml</template></action>
+            <block type="checkout/cart_totals" name="feather.checkout.review.totals" as="totals" template="checkout/cart/totals.phtml"/>
+            <block type="checkout/agreements" name="feather.checkout.agreements" as="agreements" template="checkout/onepage/agreements.phtml"/>
+        </block>
+    </checkout_onepage_review>
+
+    <checkout_onepage_success translate="label">
+        <label>One Page Checkout Success</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>default</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="checkout/onepage_success" name="checkout.success" template="checkout/success.phtml"/>
+        </reference>
+    </checkout_onepage_success>
+
+    <checkout_onepage_failure translate="label">
+        <label>One Page Checkout Failure</label>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>default</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="checkout/onepage_failure" name="checkout.failure" template="checkout/onepage/failure.phtml"/>
+        </reference>
+    </checkout_onepage_failure>
 </layout>

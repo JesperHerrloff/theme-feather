@@ -1,0 +1,13 @@
+<?php
+/**
+ * Shipping method step. The methods are loaded into #checkout-load-shipping-method when the
+ * address is saved; gift messages (the 'additional' child) are posted with the chosen method.
+ *
+ * @var Mage_Checkout_Block_Onepage_Shipping_Method $this
+ */
+?>
+<form id="checkout-shipping-method-form" @submit.prevent="submit('shipping_method', $el)" class="space-y-6">
+    <div id="checkout-load-shipping-method"></div>
+    <?= $this->getChildHtml('additional') ?>
+    <button type="submit" class="btn" :disabled="busy"><?= $this->__('Continue') ?></button>
+</form>

@@ -1,0 +1,93 @@
+<?php
+/**
+ * Address step of the checkout, for $type 'billing' or 'shipping'. Field ids are "billing:city",
+ * names "billing[city]", as core's save actions expect.
+ *
+ * @var Mage_Checkout_Block_Onepage_Abstract $this
+ * @var string $type
+ * @var Mage_Sales_Model_Quote_Address $address
+ * @var bool $loggedIn
+ * @var Mage_Customer_Model_Customer $customer
+ * @var Mage_Customer_Model_Address[] $addresses
+ * @var int|string $selected
+ */
+$star = '<span aria-hidden="true">*</span>';
+$name = $this->getLayout()->createBlock('customer/widget_name')
+    ->setObject($address->getFirstname() ? $address : ($loggedIn ? $customer : $address))
+    ->setFieldIdFormat($type . ':%s')
+    ->setFieldNameFormat($type . '[%s]')
+    ->setAutocompleteSection($type);
+$fields = $this->getLayout()->createBlock('core/template')
+    ->setTemplate('feather/address/fields.phtml')
+    ->setAddress($address)
+    ->setIdFormat($type . ':%s')
+    ->setNameFormat($type . '[%s]')
+    ->setSection($type);
+$isBilling = $type === 'billing';
+?>
+<form @submit.prevent="submit('<?= $type ?>', $el)" class="space-y-4" x-data="{ addressId: <?= $this->escapeHtml(json_encode((string) $selected)) ?> }">
+    <?php if ($addresses): ?>
+        <div>
+            <label for="<?= $type ?>-address-select" class="block font-medium"><?= $isBilling ? $this->__('Select a billing address from your address book or enter a new address.') : $this->__('Select a shipping address from your address book or enter a new address.') ?></label>
+            <select id="<?= $type ?>-address-select" name="<?= $type ?>_address_id" x-model="addressId" class="field">
+                <?php foreach ($addresses as $saved): ?>
+                    <option value="<?= (int) $saved->getId() ?>"<?= (string) $saved->getId() === (string) $selected ? ' selected' : '' ?>><?= $this->escapeHtml($saved->format('oneline')) ?></option>
+                <?php endforeach ?>
+                <option value=""<?= $selected ? '' : ' selected' ?>><?= $this->__('New Address') ?></option>
+            </select>
+        </div>
+    <?php endif ?>
+
+    <fieldset class="space-y-4" <?= $addresses && $selected ? 'disabled hidden' : '' ?> :disabled="addressId !== ''" :hidden="addressId !== ''">
+        <legend class="sr-only"><?= $this->__('New Address') ?></legend>
+        <?= $name->toHtml() ?>
+        <?php if ($isBilling && !$loggedIn): ?>
+            <div>
+                <label for="billing:email" class="block font-medium"><?= $this->__('Email Address') ?> <?= $star ?></label>
+                <input id="billing:email" type="email" name="billing[email]" value="<?= $this->escapeHtml($address->getEmail()) ?>" autocomplete="email" required class="field">
+            </div>
+        <?php endif ?>
+        <?= $fields->toHtml() ?>
+        <?php if ($loggedIn): ?>
+            <label for="<?= $type ?>:save_in_address_book" class="flex min-h-6 items-center gap-2">
+                <input type="hidden" name="<?= $type ?>[save_in_address_book]" value="0">
+                <input class="checkbox shrink-0" type="checkbox" id="<?= $type ?>:save_in_address_book" name="<?= $type ?>[save_in_address_book]" value="1"<?= $address->getSaveInAddressBook() || !$addresses ? ' checked' : '' ?>>
+                <?= $this->__('Save in address book') ?>
+            </label>
+        <?php endif ?>
+    </fieldset>
+
+    <?php if ($isBilling && !$loggedIn): ?>
+        <fieldset class="space-y-4" x-show="method === 'register'" :disabled="method !== 'register'">
+            <legend class="font-medium"><?= $this->__('Create an Account') ?></legend>
+            <div>
+                <label for="billing:customer_password" class="block font-medium"><?= $this->__('Password') ?> <?= $star ?></label>
+                <input id="billing:customer_password" type="password" name="billing[customer_password]" autocomplete="new-password" required class="field">
+            </div>
+            <div>
+                <label for="billing:confirm_password" class="block font-medium"><?= $this->__('Confirm Password') ?> <?= $star ?></label>
+                <input id="billing:confirm_password" type="password" name="billing[confirm_password]" autocomplete="new-password" required class="field">
+            </div>
+        </fieldset>
+    <?php endif ?>
+
+    <?php if ($isBilling && $this->canShip()): ?>
+        <fieldset>
+            <legend class="font-medium"><?= $this->__('Ship to') ?></legend>
+            <div class="mt-1 space-y-1">
+                <label for="billing:use_for_shipping_yes" class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="radio" id="billing:use_for_shipping_yes" name="billing[use_for_shipping]" value="1"<?= $this->isUseBillingAddressForShipping() ? ' checked' : '' ?>>
+                    <?= $this->__('Ship to this address') ?>
+                </label>
+                <label for="billing:use_for_shipping_no" class="flex min-h-6 items-center gap-2">
+                    <input class="checkbox shrink-0" type="radio" id="billing:use_for_shipping_no" name="billing[use_for_shipping]" value="0"<?= $this->isUseBillingAddressForShipping() ? '' : ' checked' ?>>
+                    <?= $this->__('Ship to different address') ?>
+                </label>
+            </div>
+        </fieldset>
+    <?php elseif ($isBilling): ?>
+        <input type="hidden" name="billing[use_for_shipping]" value="1">
+    <?php endif ?>
+
+    <button type="submit" class="btn" :disabled="busy"><?= $this->__('Continue') ?></button>
+</form>

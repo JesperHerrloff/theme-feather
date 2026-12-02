@@ -1,0 +1,19 @@
+<?php
+/**
+ * Custom options. The price per option and value is printed as JSON (core's getJsonConfig) for
+ * featherOptions, which reports the chosen options' price to the featherPrice store and marks
+ * required checkbox groups as invalid until a box is ticked.
+ *
+ * @var Mage_Catalog_Block_Product_View_Options $this
+ */
+$options = $this->getOptions();
+if (!count($options)) {
+    return;
+}
+?>
+<script type="application/json" id="product-options-config"><?= str_replace('</', '<\/', $this->getJsonConfig()) ?></script>
+<div x-data="featherOptions" @change="recalc()" @input.debounce.250ms="recalc()" class="space-y-4">
+    <?php foreach ($options as $option): ?>
+        <?= $this->getOptionHtml($option) ?>
+    <?php endforeach ?>
+</div>

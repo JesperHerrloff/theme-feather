@@ -1,0 +1,44 @@
+<?php
+/**
+ * A wishlist someone shared (wishlist/shared/index/code/...). Visitors can add items to their cart.
+ *
+ * @var Mage_Wishlist_Block_Share_Wishlist $this
+ */
+$items = $this->getWishlistItems();
+?>
+<div class="space-y-6">
+<h1 class="text-3xl font-bold"><?= $this->getHeader() ?></h1>
+<?php if (!count($items)): ?>
+    <p><?= $this->__('Wishlist is empty now.') ?></p>
+<?php else: ?>
+    <ul class="divide-y divide-gray-200 border-y border-gray-200">
+        <?php foreach ($items as $item): ?>
+            <?php $product = $item->getProduct(); $name = $product->getName(); $url = $this->getProductUrl($item) ?>
+            <li class="flex flex-wrap gap-4 py-4">
+                <a href="<?= $this->escapeHtml($url) ?>" tabindex="-1" aria-hidden="true" class="shrink-0">
+                    <img src="<?= $this->escapeHtml((string) $this->helper('catalog/image')->init($product, 'small_image')->resize(96)) ?>" width="96" height="96" alt=""
+                         loading="lazy" decoding="async" class="size-24 bg-gray-100 object-contain">
+                </a>
+                <div class="min-w-48 flex-1 space-y-2">
+                    <h2 class="font-semibold"><a href="<?= $this->escapeHtml($url) ?>"><?= $this->escapeHtml($name) ?></a></h2>
+                    <?= $this->getPriceHtml($product, false, '-shared-' . (int) $item->getId()) ?>
+                    <?php include Mage::getDesign()->getTemplateFilename('feather/wishlist/options.phtml') ?>
+                    <?php if ($this->hasDescription($item)): ?>
+                        <p class="text-sm"><?= $this->__('Comment') ?>: <?= $this->getEscapedDescription($item) ?></p>
+                    <?php endif ?>
+                </div>
+                <div>
+                    <?php if ($product->isSaleable()): ?>
+                        <a href="<?= $this->escapeHtml($this->getSharedItemAddToCartUrl($item)) ?>" class="btn"><?= $this->__('Add to Cart') ?><span class="sr-only">: <?= $this->escapeHtml($name) ?></span></a>
+                    <?php else: ?>
+                        <p class="text-red-800"><?= $this->__('Out of stock') ?></p>
+                    <?php endif ?>
+                </div>
+            </li>
+        <?php endforeach ?>
+    </ul>
+    <?php if ($this->isSaleable()): ?>
+        <p><a href="<?= $this->escapeHtml($this->getUrl('*/*/allcart', ['_current' => true])) ?>" class="btn"><?= $this->__('Add All to Cart') ?></a></p>
+    <?php endif ?>
+<?php endif ?>
+</div>

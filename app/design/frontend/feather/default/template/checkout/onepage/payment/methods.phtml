@@ -1,0 +1,47 @@
+<?php
+/**
+ * Payment methods: a radio button per method, and the chosen method's form below it. Forms of the
+ * other methods are hidden and disabled, so their required fields neither block nor get sent.
+ * With a single method there is no choice to make, only its form.
+ *
+ * @var Mage_Checkout_Block_Onepage_Payment_Methods $this
+ */
+$methods = $this->getMethods();
+$selected = $this->getSelectedMethodCode();
+if (count($methods) === 1) {
+    $selected = $methods[0]->getCode();
+}
+?>
+<?php if (!$methods): ?>
+    <p><?= $this->__('No Payment Methods') ?></p>
+<?php else: ?>
+    <fieldset x-data="{ payment: <?= $this->escapeHtml(json_encode((string) $selected)) ?> }">
+        <legend class="sr-only"><?= $this->__('Payment Method') ?></legend>
+        <div class="space-y-3">
+            <?php foreach ($methods as $method): ?>
+                <?php $code = $method->getCode(); $id = 'p_method_' . $code ?>
+                <div>
+                    <?php if (count($methods) === 1): ?>
+                        <input type="hidden" name="payment[method]" value="<?= $this->escapeHtml($code) ?>">
+                        <p class="font-medium"><span data-checkout-summary><?= $this->escapeHtml($this->getMethodTitle($method)) ?></span> <?= $this->getMethodLabelAfterHtml($method) ?></p>
+                    <?php else: ?>
+                        <div class="flex flex-wrap items-center gap-x-3">
+                            <label for="<?= $this->escapeHtml($id) ?>" class="flex min-h-6 items-center gap-2">
+                                <input class="checkbox shrink-0" type="radio" id="<?= $this->escapeHtml($id) ?>" name="payment[method]" value="<?= $this->escapeHtml($code) ?>" x-model="payment" required
+                                       <?= $code === $selected ? 'checked' : '' ?>>
+                                <?= $this->escapeHtml($this->getMethodTitle($method)) ?>
+                            </label>
+                            <?= $this->getMethodLabelAfterHtml($method) ?>
+                        </div>
+                    <?php endif ?>
+                    <?php if ($form = trim((string) $this->getPaymentMethodFormHtml($method))): ?>
+                        <fieldset class="mt-2 ml-8 space-y-3" x-show="payment === <?= $this->escapeHtml(json_encode($code)) ?>" :disabled="payment !== <?= $this->escapeHtml(json_encode($code)) ?>">
+                            <legend class="sr-only"><?= $this->escapeHtml($this->getMethodTitle($method)) ?></legend>
+                            <?= $form ?>
+                        </fieldset>
+                    <?php endif ?>
+                </div>
+            <?php endforeach ?>
+        </div>
+    </fieldset>
+<?php endif ?>
