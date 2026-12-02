@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <!--
-    Category and product page. The product image popup, up-sells and price alerts are not in
-    Feather yet; they depend on Prototype in base.
+    Category and product page. Base productalert.xml puts the price and stock alert links in
+    alert.urls, which Feather renders with its own template.
 -->
 <layout version="0.1.0">
     <catalog_category_default translate="label">
@@ -65,6 +65,13 @@
                     <action method="addOptionRenderer"><type>file</type><block>catalog/product_view_options_type_file</block><template>catalog/product/view/options/type/file.phtml</template></action>
                     <action method="addOptionRenderer"><type>select</type><block>feather/product_view_options_type_select</block><template>catalog/product/view/options/type/select.phtml</template></action>
                     <action method="addOptionRenderer"><type>date</type><block>catalog/product_view_options_type_date</block><template>catalog/product/view/options/type/date.phtml</template></action>
+                </block>
+                <block type="core/text_list" name="alert.urls" as="alert_urls" translate="label">
+                    <label>Alert Urls</label>
+                </block>
+                <block type="catalog/product_list_related" name="feather.product.related" as="related" template="catalog/product/list/related.phtml"/>
+                <block type="catalog/product_list_upsell" name="feather.product.upsell" as="upsell" template="catalog/product/list/upsell.phtml">
+                    <action method="setItemLimit"><type>upsell</type><limit>4</limit></action>
                 </block>
                 <block type="tag/product_list" name="feather.product.tags" as="tags" template="tag/list.phtml">
                     <block type="page/html_wrapper" name="product.tag.list.list.before" as="list_before" translate="label">

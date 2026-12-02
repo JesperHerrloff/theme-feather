@@ -1,0 +1,13 @@
+<?php
+/**
+ * Up-sells on the product page (the limit is set in the layout).
+ *
+ * @var Mage_Catalog_Block_Product_List_Upsell $this
+ */
+$products = $this->getItems();
+if (!count($products)) {
+    return;
+}
+$sectionId = 'upsell-products';
+$title = $this->__('You may also be interested in the following product(s)');
+include Mage::getDesign()->getTemplateFilename('feather/product/section.phtml');

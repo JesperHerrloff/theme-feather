@@ -38,6 +38,7 @@ const PAGES = [
   ['Product page (grouped)', '/catalog/product/view/id/439'],
   ['Product page (bundle)', '/catalog/product/view/id/445'],
   ['Product page (downloadable)', '/catalog/product/view/id/448'],
+  ['Product page (related products)', '/catalog/product/view/id/418'],
   ['Product reviews', '/review/product/list/id/373'],
   ['Search', '/catalogsearch/result/?q=shirt'],
   ['Search with no results', '/catalogsearch/result/?q=zzzzqqq'],
@@ -146,7 +147,7 @@ async function keyboardTests(browser) {
     }
     const disabled = await page.locator('#product_addtocart_form option[disabled]').count();
     ok(`after selecting, ${disabled} options are disabled; price ${before.trim()} → ${(await price.textContent()).trim()}`);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
     await page.waitForLoadState('load');
     const inCart = await page.locator('main li').filter({ hasText: 'Qty' }).count();
     page.url().includes('checkout/cart') && inCart > 0 ? ok('item ended up in the cart') : fail(`after purchase: ${page.url()}, ${inCart} items`);
@@ -335,7 +336,7 @@ async function optionsTests(browser) {
   await page.selectOption('#options_15_day', '15');
   await page.selectOption('#options_15_year', { index: 1 });
   (await form.evaluate((f) => f.checkValidity())) ? ok('the form is valid with the required options filled in') : fail('the form is still invalid');
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   const cart = await page.locator('main').innerText();
   page.url().includes('/checkout/cart') && /Gold/.test(cart) && /Ribbon/.test(cart) && /Hello/.test(cart)
@@ -364,7 +365,7 @@ async function productTypeTests(browser) {
   await expect('$455.00', 'camera and memory');
   await page.fill('#bundle-option-20-qty', '2');
   await expect('$880.00', 'two cameras');
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   page.url().includes('/checkout/cart') && /Camera/.test(await page.locator('main').innerText())
     ? ok('bundle: added to the cart') : fail(`bundle: adding to the cart: ${page.url()}`);
@@ -402,7 +403,7 @@ async function productTypeTests(browser) {
   (await page.locator('#qty').count()) === 0 ? ok('grouped: no quantity for the group itself') : fail('grouped: shows a quantity for the group');
   !(await page.locator('[id^="product-price-439"]').innerText()).includes('$0.00') ? ok('grouped: shows its lowest price') : fail('grouped: the lowest price is $0.00');
   await page.locator('input[name^="super_group"]').first().fill('1');
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   /Suitcase/.test(await page.locator('main').innerText()) ? ok('grouped: added to the cart') : fail(`grouped: adding to the cart: ${page.url()}`);
 
@@ -410,7 +411,7 @@ async function productTypeTests(browser) {
   const form = page.locator('#product_addtocart_form');
   !(await form.evaluate((f) => f.checkValidity())) ? ok('downloadable: a required link must be chosen') : fail('downloadable: the form is valid with no link');
   await page.locator('input[name="links[]"]').first().check();
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   page.url().includes('/checkout/cart') && /Tale of Two Cities/.test(await page.locator('main').innerText())
     ? ok('downloadable: added to the cart') : fail(`downloadable: adding to the cart: ${page.url()}`);
@@ -427,7 +428,7 @@ async function checkoutTests(browser) {
   console.log('\nCheckout');
   const errors = [];
   const { context, page } = await open(browser, 'desktop', CHECKOUT_PRODUCT, errors);
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   await page.goto(`${BASE}/checkout/onepage/`);
   await page.waitForTimeout(200);
@@ -519,7 +520,7 @@ async function registeredCheckout(browser) {
   };
   const addToCart = async () => {
     await page.goto(BASE + CHECKOUT_PRODUCT);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
     await page.waitForLoadState('load');
     await page.goto(`${BASE}/checkout/onepage/`);
     await page.waitForTimeout(200);
@@ -650,7 +651,7 @@ async function extrasTests(browser) {
   await go('/catalog/product/view/id/402');
   const chosen = await chooseAll();
   await page.fill('#qty', '2');
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   await go('/checkout/cart/');
   await page.getByRole('link', { name: /^Edit/ }).first().click();
@@ -682,7 +683,7 @@ async function extrasTests(browser) {
   // Multishipping (Checkout with Multiple Addresses is off in a fresh OpenMage).
   await go(CHECKOUT_PRODUCT);
   await page.fill('#qty', '2');
-  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
   await page.waitForLoadState('load');
   await go('/checkout/cart/');
   const multi = page.getByRole('link', { name: 'Checkout with Multiple Addresses' });
@@ -733,8 +734,49 @@ async function extrasTests(browser) {
   await context.close();
 }
 
+// Related products, up-sells, cross-sells and alerts. Needs the links from
+// tests/fixtures/product-links.php; skipped when they are missing. Alerts are skipped when off.
+async function linksTests(browser) {
+  console.log('\nRelated products, up-sells, cross-sells, alerts');
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', CHECKOUT_PRODUCT, errors);
+  const related = page.locator('#related-products');
+  if (!(await related.count())) {
+    console.log('  skip the links from tests/fixtures/product-links.php are missing');
+    await context.close();
+    return;
+  }
+  (await page.locator('#upsell-products').getByText('Feather cross-sell test').count())
+    ? ok('the product page lists its up-sells') : fail('no up-sell section');
+  await audit(page, 'Product page with related products and up-sells');
+
+  const priceAlert = page.getByRole('link', { name: 'Sign up for price alert' });
+  (await priceAlert.count()) ? ok('the price alert link is shown') : ok('price alert skipped: alerts are off');
+
+  // The checkbox belongs to the add-to-cart form, so the related product goes into the cart with it.
+  await related.getByLabel(/Add to cart with this product: Feather related test/).check();
+  await page.getByRole('button', { name: 'Add to Cart', exact: true }).click();
+  await page.waitForLoadState('load');
+  await page.goto(`${BASE}/checkout/cart/`);
+  const items = await page.locator('main ul').first().innerText();
+  /Feather checkout test/.test(items) && /Feather related test/.test(items)
+    ? ok('a checked related product is added together with the product') : fail(`cart after related: ${items}`);
+
+  const crosssell = page.locator('#crosssell-products');
+  (await crosssell.getByText('Feather cross-sell test').count()) ? ok('the cart lists cross-sells') : fail('no cross-sell section in the cart');
+  await audit(page, 'Cart with cross-sells');
+  await crosssell.getByRole('button', { name: /Add to Cart/ }).first().click();
+  await page.waitForLoadState('load');
+  /Feather cross-sell test/.test(await page.locator('main ul').first().innerText()) && !(await page.locator('#crosssell-products').count())
+    ? ok('a cross-sell is added from the cart and leaves the list') : fail('adding a cross-sell from the cart');
+
+  if (errors.length) fail(`links: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
 const browser = await chromium.launch();
-// --only=checkout,extras runs just those groups (axe on PAGES is the group "pages").
+// --only=checkout,extras runs just those groups (axe on PAGES is the group "pages"; the others are
+// keyboard, account, options, types, checkout, extras and links).
 const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const run = (group) => !only.length || only.includes(group);
 if (run('pages')) for (const view of Object.keys(VIEWS)) {
@@ -756,6 +798,7 @@ if (run('options')) await optionsTests(browser);
 if (run('types')) await productTypeTests(browser);
 if (run('checkout')) await checkoutTests(browser);
 if (run('extras')) await extrasTests(browser);
+if (run('links')) await linksTests(browser);
 await browser.close();
 
 console.log(failures ? `\n${failures} failures.` : '\nNo failures.');

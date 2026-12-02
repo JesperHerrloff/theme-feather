@@ -100,11 +100,14 @@ if ($hasOptions) {
             <?php if ($compareCount): ?>
                 <a href="<?= $this->escapeHtml($compare->getListUrl()) ?>" class="tap-target"><?= $this->__('Compare Products') ?> (<?= (int) $compareCount ?>)</a>
             <?php endif ?>
+            <?= $this->getChildHtml('alert_urls') ?>
         </div>
     </div>
 </div>
 
 <?= $this->getChildHtml('description') ?>
 <?= $this->getChildHtml('attributes') ?>
+<?= $this->getChildHtml('related') ?>
+<?= $this->getChildHtml('upsell') ?>
 <?= $this->getChildHtml('reviews') ?>
 <?= $this->getChildHtml('tags') ?>

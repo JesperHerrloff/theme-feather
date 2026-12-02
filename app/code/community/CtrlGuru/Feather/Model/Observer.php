@@ -163,6 +163,33 @@ class CtrlGuru_Feather_Model_Observer
     }
 
     /**
+     * Feather's related product checkboxes post related_products[] (core fills the comma-separated
+     * related_product field with JS). Joins them into related_product before the cart's add and
+     * updateItemOptions actions, which add those products too. Runs on every request of the
+     * checkout route; does nothing when related_product is already posted.
+     */
+    public function composeRelatedProducts(Varien_Event_Observer $observer): void
+    {
+        $request = $observer->getEvent()->getControllerAction()->getRequest();
+        if (!$request->isPost()
+            || $request->getControllerName() !== 'cart'
+            || !in_array(strtolower((string) $request->getActionName()), ['add', 'updateitemoptions'], true)
+            || (string) $request->getPost('related_product', '') !== ''
+        ) {
+            return;
+        }
+
+        $ids = $request->getPost('related_products');
+        if (!is_array($ids)) {
+            return;
+        }
+        $ids = array_unique(array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0));
+        if ($ids) {
+            $request->setPost('related_product', implode(',', $ids));
+        }
+    }
+
+    /**
      * @param array<string, mixed> $data
      * @return string|null The date in the locale's short format, or null to leave the post as it is
      */

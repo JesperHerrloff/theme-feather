@@ -1,0 +1,9 @@
+<?php
+/**
+ * "Notify me" link for a price or stock alert (core renders nothing when alerts are off or, for
+ * stock, when the product is in stock). Signing up needs a customer account.
+ *
+ * @var Mage_ProductAlert_Block_Product_View $this
+ */
+?>
+<a href="<?= $this->escapeHtml($this->getSignupUrl()) ?>" class="tap-target"><?= $this->escapeHtml($this->__($this->getSignupLabel())) ?></a>

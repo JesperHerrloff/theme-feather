@@ -1,0 +1,13 @@
+<?php
+/**
+ * Cross-sells of the products in the cart (core leaves out products already in it).
+ *
+ * @var Mage_Checkout_Block_Cart_Crosssell $this
+ */
+$products = $this->getItems();
+if (!count($products)) {
+    return;
+}
+$sectionId = 'crosssell-products';
+$title = $this->__('Based on your selection, you may be interested in the following items:');
+include Mage::getDesign()->getTemplateFilename('feather/product/section.phtml');

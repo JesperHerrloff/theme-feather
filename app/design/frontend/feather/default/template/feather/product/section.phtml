@@ -1,0 +1,30 @@
+<?php
+/**
+ * A titled section of product cards (related products, up-sells, cross-sells). Set $products,
+ * $sectionId, $title and, optionally, $intro and $afterCard (a function printing extra markup
+ * under a card, given the product).
+ *
+ * @var Mage_Catalog_Block_Product_Abstract $this
+ * @var iterable<Mage_Catalog_Model_Product> $products
+ * @var string $sectionId
+ * @var string $title
+ * @var string|null $intro
+ * @var callable|null $afterCard
+ */
+$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+$headingTag = 'h3';
+?>
+<section id="<?= $sectionId ?>" aria-labelledby="<?= $sectionId ?>-heading" class="mt-12 space-y-4 border-t border-gray-200 pt-8">
+    <h2 id="<?= $sectionId ?>-heading" class="text-2xl font-bold"><?= $title ?></h2>
+    <?php if (!empty($intro)): ?>
+        <p><?= $intro ?></p>
+    <?php endif ?>
+    <ul class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        <?php foreach ($products as $position => $product): ?>
+            <li class="flex flex-col">
+                <?php $position = 10 + (int) $position; include $card ?>
+                <?php if (!empty($afterCard)) { $afterCard($product); } ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</section>

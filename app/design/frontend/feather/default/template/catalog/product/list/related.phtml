@@ -1,0 +1,29 @@
+<?php
+/**
+ * Related products on the product page. Products that need no choices get a checkbox that adds
+ * them to the cart together with this product: the boxes belong to the add-to-cart form (form
+ * attribute) and post related_products[], which an observer turns into core's related_product.
+ *
+ * @var Mage_Catalog_Block_Product_List_Related $this
+ */
+$products = $this->getItems();
+if (!count($products)) {
+    return;
+}
+$sectionId = 'related-products';
+$title = $this->__('Related Products');
+$main = Mage::registry('product');
+$intro = $main && $main->isSaleable() ? $this->__('Check items to add to the cart with this product.') : null;
+$afterCard = function ($product) use ($main) {
+    if (!$main || !$main->isSaleable() || !$product->isSaleable() || $product->isComposite() || $product->getRequiredOptions()) {
+        return;
+    }
+    $id = 'related-checkbox' . (int) $product->getId();
+    ?>
+    <label for="<?= $id ?>" class="mt-2 flex min-h-6 items-center gap-2 text-sm">
+        <input class="checkbox shrink-0" type="checkbox" id="<?= $id ?>" form="product_addtocart_form" name="related_products[]" value="<?= (int) $product->getId() ?>">
+        <?= $this->__('Add to cart with this product') ?><span class="sr-only">: <?= $this->escapeHtml($product->getName()) ?></span>
+    </label>
+    <?php
+};
+include Mage::getDesign()->getTemplateFilename('feather/product/section.phtml');

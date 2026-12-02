@@ -39,6 +39,15 @@
                     </feather_action_fallback>
                 </observers>
             </controller_action_predispatch>
+            <!-- Feather's related product checkboxes post related_products[]: joined into related_product. -->
+            <controller_action_predispatch_checkout>
+                <observers>
+                    <feather_related_products>
+                        <class>feather/observer</class>
+                        <method>composeRelatedProducts</method>
+                    </feather_related_products>
+                </observers>
+            </controller_action_predispatch_checkout>
             <!-- Feather's date of birth widget posts day, month and year: joined into dob. -->
             <controller_action_predispatch_customer_account_createpost>
                 <observers>

@@ -58,12 +58,12 @@ Feather requires `magento-hackathon/magento-composer-installer`, which OpenMage 
 
 The pages are listed in `config.xml` under `default/feather/supported`.
 
-- **Catalog:** home, CMS page, 404 (also the built-in home and 404 when no CMS page is set), category, search, advanced search, popular search terms, site map (list or tree), product page with tags, image gallery window, product reviews, compare, all tags and the products with a tag, RSS feed list.
+- **Catalog:** home, CMS page, 404 (also the built-in home and 404 when no CMS page is set), category, search, advanced search, popular search terms, site map (list or tree), product page with related products, up-sells, price and stock alerts and tags, image gallery window, product reviews, compare, all tags and the products with a tag, RSS feed list.
 - **Product types:** simple, virtual, configurable, grouped, bundle and downloadable, with all custom option types. The product page also edits cart items (`checkout/cart/configure`) and wishlist items (`wishlist/index/configure`).
 - **Customer:** login, registration, password reset, resend confirmation link, dashboard, account information, address book, newsletter, orders (with invoices, shipments and credit memos), my reviews, my tags, wishlist (also shared), downloadable products, billing agreements, recurring profiles, my applications (OAuth tokens). Date of birth, gender and tax/VAT number are shown when they're turned on, and captchas when required.
 - **Orders and Returns:** the guest order lookup and the guest's order, invoices, shipments and credit memos.
 - **Print and popups:** print pages for orders, invoices, shipments and credit memos (customer and guest), shipment tracking.
-- **Checkout:** cart, onepage checkout (guest, register and logged in), multishipping (Checkout with Multiple Addresses), success and failure.
+- **Checkout:** cart with cross-sells, onepage checkout (guest, register and logged in), multishipping (Checkout with Multiple Addresses), success and failure.
 - **Contact.**
 
 All other pages fall back to the package set under System > Configuration > Design > Feather, which is rwd/default by default. Pages that fall back include:
@@ -98,7 +98,7 @@ To find base/default templates rendered on Feather pages, which are usually writ
   - The URL carries the file's modification time as `?v=`, so the files can be cached for a long time.
   - In developer mode, the head prints a comment listing the files that were skipped.
 - **Head children.** Only head children listed in `feather/head/children` are rendered: Google Analytics, GTM and CSP meta. Other modules' head blocks, such as `optional_zip_countries`, are skipped.
-- **Own block names.** Containers are named `feather.*`, so references from other modules to `left`, `right` or `product.info.*` hit nothing. Feather's layout files replace base files with the same name. Templates only use named `getChildHtml('x')`, so blocks other modules add aren't rendered by accident.
+- **Own block names.** Containers are named `feather.*`, so references from other modules to `left`, `right` or `product.info.*` hit nothing. Feather's layout files replace base files with the same name. One exception: the product page has a `core/text_list` named `alert.urls`, so base `productalert.xml` puts the price and stock alert links in it. Templates only use named `getChildHtml('x')`, so blocks other modules add aren't rendered by accident.
 - **CSS.**
   - Tailwind v4 is used without preflight. A minimal reset is in `src/css/base.css`.
   - Each bundle scans only the templates of its own page type (`@source`), so unused classes aren't included.
@@ -111,6 +111,7 @@ To find base/default templates rendered on Feather pages, which are usually writ
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
 - **Prices.** The `featherPrice` store (`src/js/components/price.js`) adds up the parts a product page sets: configurable options, custom options, downloadable links and bundle selections. Tier prices are shown but not used in the live total, as in core's bundle price.
 - **Date of birth.** Core reads `dob` as one field in the locale's date format. Feather shows day, month and year fields in the locale's order, and an observer (`controller_action_predispatch` of registration, account edit and the checkout's billing step) puts them together into `dob` in that format before core reads it.
+- **Related products.** Each related product that needs no choices has a checkbox that belongs to the add-to-cart form (`form` attribute) and posts `related_products[]`. Core fills its comma-separated `related_product` field with JS, so an observer (`controller_action_predispatch_checkout`, for the cart's add and updateItemOptions actions) joins the checkboxes into it before core reads it. The checkboxes work without JS.
 - **Captcha.** The captcha template reloads the image with `fetch` to core's refresh action. In the checkout, the billing step has the guest and the register captcha, and only the one for the chosen method is shown and sent; a failed order reloads it.
 - **Print pages** use the `print` bundle: no header or footer, Print and Close buttons, and the print dialog opens once on load.
 - **Checkout.** `featherCheckout` posts each step's form with `fetch` to core's `OnepageController` save actions and puts the HTML they answer with (shipping methods, payment methods, review) into the next step. Checkout needs JS, as in core. The checkout's blocks have their own names (`feather.checkout.*`), so extensions that add to core's checkout blocks add nothing to it. Gift messages are supported.
@@ -135,16 +136,17 @@ Standard Alpine evaluates expressions with `new Function` and needs `unsafe-eval
 - Checkout: each step is a `section` with an `h2`. The new step's heading gets focus, so screen reader users hear where they are. Errors are shown in the step's alert region and get focus. Finished steps show a summary and an Edit button that names the step.
 - Tables (compare, grouped products, order items, checkout review) have a caption or header cells with `scope`. Wide tables are in a focusable scroll region.
 
-`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, the page without JS, the customer account, reviews, wishlist, compare, custom options and the price, all product types to the cart, three orders through the checkout (guest, registering, logged in) with axe on every step, the guest finding that order and printing it, the account extras (downloads, agreements, profiles, applications), tags, editing a cart and a wishlist item, and two orders through multishipping. Tags and multishipping are skipped when they're off (Mage_Tag output is disabled and multishipping is off in a fresh OpenMage).
+`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, the page without JS, the customer account, reviews, wishlist, compare, custom options and the price, all product types to the cart, three orders through the checkout (guest, registering, logged in) with axe on every step, the guest finding that order and printing it, the account extras (downloads, agreements, profiles, applications), tags, editing a cart and a wishlist item, two orders through multishipping, related products and up-sells on the product page, a related product added together with the product, and cross-sells in the cart. Tags, multishipping and the price alert link are skipped when they're off (Mage_Tag output is disabled, and multishipping and product alerts are off, in a fresh OpenMage).
 
-The tests need two products the sample data doesn't have. Create them from the OpenMage root:
+The tests need products and links the sample data doesn't have. Create them from the OpenMage root, in this order:
 
 ```bash
 php path/to/feather/tests/fixtures/custom-options.php     # SKU feather-options, every custom option type
 php path/to/feather/tests/fixtures/checkout-product.php   # SKU feather-checkout, without stock management
+php path/to/feather/tests/fixtures/product-links.php      # feather-related and feather-crosssell, linked to feather-checkout
 ```
 
-`node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`, `extras`). axe finds only part of what WCAG covers. Test these by hand before production:
+`node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`, `extras`, `links`). axe finds only part of what WCAG covers. Test these by hand before production:
 
 - Screen reader (VoiceOver, NVDA).
 - 400 % zoom (1.4.10).
@@ -173,7 +175,6 @@ Pitfalls:
 ## Not done yet
 
 - The pages listed under "Which pages use Feather" as falling back.
-- Related products, up-sells, cross-sells and price/stock alerts on the product and cart pages.
 - Colour swatches are shown as plain options.
 - Email templates use base/default. They're rendered in the frontend design but aren't pages, so `feather.log` doesn't list them.
 - The translation files (`app/locale/*/CtrlGuru_Feather.csv`) are empty. The texts mostly use core translations.
