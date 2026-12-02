@@ -22,6 +22,7 @@
             <?= $this->__('Check this checkbox if you want to add a link to an rss feed to your wishlist.') ?>
         </label>
     <?php endif ?>
+    <?= $this->getChildHtml('wishlist.sharing.form.additional.info') ?>
     <button type="submit" class="btn"><?= $this->__('Share Wishlist') ?></button>
 </form>
 <p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

@@ -1,0 +1,20 @@
+<?php
+/**
+ * Image gallery window (catalog/product/gallery): one large image with Previous/Next links.
+ *
+ * @var Mage_Catalog_Block_Product_Gallery $this
+ */
+$image = $this->getCurrentImage();
+$label = $this->escapeHtml($image->getLabel() ?: $this->getProduct()->getName());
+$width = (int) $this->getImageWidth();
+$prev = $this->getPreviusImageUrl();
+$next = $this->getNextImageUrl();
+?>
+<h1 class="text-2xl font-bold"><?= $label ?></h1>
+<img src="<?= $this->escapeHtml((string) $this->helper('catalog/image')->init($this->getProduct(), 'image', $this->getImageFile())) ?>" alt="<?= $label ?>"<?= $width ? ' width="' . $width . '"' : '' ?> class="h-auto max-w-full">
+<?php if ($prev || $next): ?>
+    <nav aria-label="<?= $this->__('Images') ?>" class="flex gap-6">
+        <?php if ($prev): ?><a href="<?= $this->escapeHtml($prev) ?>" class="tap-target"><?= $this->__('Previous image') ?></a><?php endif ?>
+        <?php if ($next): ?><a href="<?= $this->escapeHtml($next) ?>" class="tap-target"><?= $this->__('Next image') ?></a><?php endif ?>
+    </nav>
+<?php endif ?>

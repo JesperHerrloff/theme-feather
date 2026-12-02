@@ -1,0 +1,28 @@
+<?php
+/**
+ * The customer's latest tagged products on the account dashboard (core renders nothing without tags).
+ *
+ * @var Mage_Tag_Block_Customer_Recent $this
+ */
+?>
+<section aria-labelledby="recent-tags-title" class="space-y-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="recent-tags-title" class="text-2xl font-bold"><?= $this->__('My Recent Tags') ?></h2>
+        <a href="<?= $this->escapeHtml($this->getAllTagsUrl()) ?>" class="tap-target"><?= $this->__('View All Tags') ?></a>
+    </div>
+    <ol class="space-y-2">
+        <?php foreach ($this->getCollection()->getItems() as $item): ?>
+            <li>
+                <a href="<?= $this->escapeHtml($item->getProductUrl()) ?>" class="font-bold"><?= $this->escapeHtml($item->getName()) ?></a>
+                <p>
+                    <?= $this->__('Tags:') ?>
+                    <?php $links = [] ?>
+                    <?php foreach ($item->getProductTags() as $tag): ?>
+                        <?php $links[] = '<a href="' . $this->escapeHtml($tag->getViewTagUrl()) . '">' . $this->escapeHtml($tag->getName()) . '</a>' ?>
+                    <?php endforeach ?>
+                    <?= implode(', ', $links) ?>
+                </p>
+            </li>
+        <?php endforeach ?>
+    </ol>
+</section>

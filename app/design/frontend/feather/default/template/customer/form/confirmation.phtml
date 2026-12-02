@@ -1,0 +1,21 @@
+<?php
+/**
+ * Resend the account confirmation link (when accounts must be confirmed by email).
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Send confirmation link') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="" method="post" class="mt-6 max-w-md space-y-4">
+    <?= $this->getBlockHtml('formkey') ?>
+    <p><?= $this->__("Please enter your email below and we'll send you confirmation link for it.") ?></p>
+    <div>
+        <label for="email_address" class="block font-medium"><?= $this->__('Email Address') ?> <span aria-hidden="true">*</span></label>
+        <input type="email" id="email_address" name="email" value="<?= $this->escapeHtml($this->getEmail()) ?>" autocomplete="email" required class="field">
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="<?= $this->escapeHtml($this->helper('customer')->getLoginUrl()) ?>"><?= $this->__('Back to Login') ?></a>
+        <button type="submit" class="btn"><?= $this->__('Submit') ?></button>
+    </div>
+</form>

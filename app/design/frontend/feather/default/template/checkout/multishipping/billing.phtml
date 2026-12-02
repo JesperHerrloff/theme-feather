@@ -1,0 +1,59 @@
+<?php
+/**
+ * Multishipping step 3: billing address and payment method. As in the onepage checkout, the chosen
+ * method's form is shown and the others are hidden and disabled.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Billing $this
+ */
+$methods = $this->getMethods();
+$selected = $this->getSelectedMethodCode();
+if (count($methods) === 1) {
+    $selected = $methods[0]->getCode();
+}
+$address = $this->getAddress();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Billing Information') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="mt-6 space-y-6">
+    <?= $this->getBlockHtml('formkey') ?>
+    <div class="grid gap-6 md:grid-cols-2">
+        <section aria-labelledby="multiship-billing-address" class="rounded border border-gray-300 p-4">
+            <h2 id="multiship-billing-address" class="text-xl font-bold"><?= $this->__('Billing Address') ?></h2>
+            <address class="mt-2 not-italic"><?= $address->format('html') ?></address>
+            <a href="<?= $this->escapeHtml($this->getSelectAddressUrl()) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Billing Address') ?></span></a>
+        </section>
+        <fieldset class="rounded border border-gray-300 p-4" x-data="{ payment: <?= $this->escapeHtml(json_encode((string) $selected)) ?> }">
+            <legend class="px-1 text-xl font-bold"><?= $this->__('Payment Method') ?></legend>
+            <?php if (!$methods): ?>
+                <p><?= $this->__('No Payment Methods') ?></p>
+            <?php endif ?>
+            <div class="space-y-3">
+                <?php foreach ($methods as $method): ?>
+                    <?php $code = $method->getCode(); $id = 'p_method_' . $code; $title = $this->escapeHtml($method->getTitle()) ?>
+                    <div>
+                        <?php if (count($methods) === 1): ?>
+                            <input type="hidden" name="payment[method]" value="<?= $this->escapeHtml($code) ?>">
+                            <p class="font-medium"><?= $title ?></p>
+                        <?php else: ?>
+                            <label for="<?= $this->escapeHtml($id) ?>" class="flex min-h-6 items-center gap-2">
+                                <input class="checkbox shrink-0" type="radio" id="<?= $this->escapeHtml($id) ?>" name="payment[method]" value="<?= $this->escapeHtml($code) ?>" x-model="payment" required<?= $code === $selected ? ' checked' : '' ?>>
+                                <?= $title ?>
+                            </label>
+                        <?php endif ?>
+                        <?php if ($form = trim((string) $this->getChildHtml('payment.method.' . $code))): ?>
+                            <fieldset class="mt-2 ml-8 space-y-3" x-show="payment === <?= $this->escapeHtml(json_encode($code)) ?>" :disabled="payment !== <?= $this->escapeHtml(json_encode($code)) ?>">
+                                <legend class="sr-only"><?= $title ?></legend>
+                                <?= $form ?>
+                            </fieldset>
+                        <?php endif ?>
+                    </div>
+                <?php endforeach ?>
+            </div>
+        </fieldset>
+    </div>
+    <?= $this->getChildHtml('checkout_billing_items') ?>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Shipping Information') ?></a>
+        <button type="submit" class="btn"><?= $this->__('Continue to Review Your Order') ?></button>
+    </div>
+</form>

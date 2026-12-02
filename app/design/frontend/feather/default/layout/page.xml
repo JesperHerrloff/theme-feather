@@ -46,7 +46,9 @@
     <print translate="label" module="page">
         <label>All Pages (Print Version)</label>
         <block type="page/html" name="root" output="toHtml" template="page/print.phtml">
-            <block type="feather/page_html_head" name="head" as="head" template="page/html/head.phtml"/>
+            <block type="feather/page_html_head" name="head" as="head" template="page/html/head.phtml">
+                <action method="setFeatherBundle"><name>print</name></action>
+            </block>
             <block type="core/text_list" name="content" as="content" translate="label">
                 <label>Main Content Area</label>
             </block>

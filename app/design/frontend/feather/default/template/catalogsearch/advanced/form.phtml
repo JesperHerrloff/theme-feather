@@ -1,0 +1,71 @@
+<?php
+/**
+ * Advanced search: a field per searchable attribute. Ranges get from/to fields, lists a select
+ * (multiple when there are more than two options, as in core), dates native date fields (core
+ * compares the Y-m-d value with the stored date).
+ *
+ * @var Mage_CatalogSearch_Block_Advanced_Form $this
+ */
+$maxLength = (int) $this->helper('catalogsearch')->getMaxQueryLength();
+$field = 'field';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Catalog Advanced Search') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="<?= $this->escapeHtml($this->getSearchPostUrl()) ?>" method="get" class="mt-6 max-w-2xl space-y-6">
+    <fieldset class="space-y-5">
+        <legend class="text-xl font-bold"><?= $this->__('Search Settings') ?></legend>
+        <?php foreach ($this->getSearchableAttributes() as $attribute): ?>
+            <?php
+            $code = $this->escapeHtml($attribute->getAttributeCode());
+            $label = $this->escapeHtml($this->getAttributeLabel($attribute));
+            $type = $this->getAttributeInputType($attribute);
+            ?>
+            <?php if (in_array($type, ['number', 'price', 'date'], true)): ?>
+                <?php $inputType = $type === 'date' ? 'date' : 'number' ?>
+                <fieldset>
+                    <legend class="font-medium"><?= $label ?><?= $type === 'price' ? ' (' . $this->escapeHtml($this->getCurrency($attribute)) . ')' : '' ?></legend>
+                    <div class="mt-1 flex flex-wrap items-end gap-3">
+                        <?php foreach (['from' => $this->__('From'), 'to' => $this->__('To')] as $part => $partLabel): ?>
+                            <div>
+                                <label for="<?= $code ?>_<?= $part ?>" class="block text-sm"><?= $partLabel ?></label>
+                                <input type="<?= $inputType ?>" id="<?= $code ?>_<?= $part ?>" name="<?= $code ?>[<?= $part ?>]" value="<?= $this->escapeHtml($this->getAttributeValue($attribute, $part)) ?>"
+                                       <?= $inputType === 'number' ? 'step="any" min="0" inputmode="decimal"' : '' ?> class="<?= $field ?> mt-0 w-40">
+                            </div>
+                        <?php endforeach ?>
+                    </div>
+                </fieldset>
+            <?php elseif ($type === 'select' || $type === 'yesno'): ?>
+                <?php
+                if ($type === 'yesno') {
+                    $options = [['value' => '1', 'label' => $this->__('Yes')], ['value' => '0', 'label' => $this->__('No')]];
+                } else {
+                    $options = (array) $attribute->getSource()->getAllOptions(false);
+                }
+                $multiple = $type === 'select' && count($options) > 2;
+                $selected = array_map('strval', (array) $this->getAttributeValue($attribute));
+                ?>
+                <div>
+                    <label for="<?= $code ?>" class="block font-medium"><?= $label ?></label>
+                    <?php if ($multiple): ?>
+                        <p id="<?= $code ?>-note" class="text-sm text-gray-700"><?= $this->__('Choose one or more, or none for all.') ?></p>
+                    <?php endif ?>
+                    <select id="<?= $code ?>" name="<?= $code ?><?= $multiple ? '[]' : '' ?>" class="<?= $field ?>"<?= $multiple ? ' multiple size="' . min(6, count($options)) . '" aria-describedby="' . $code . '-note"' : '' ?>>
+                        <?php if (!$multiple): ?>
+                            <option value=""><?= $this->__('All') ?></option>
+                        <?php endif ?>
+                        <?php foreach ($options as $option): ?>
+                            <?php if (is_array($option['value'] ?? null)) { continue; } ?>
+                            <option value="<?= $this->escapeHtml($option['value']) ?>"<?= in_array((string) $option['value'], $selected, true) ? ' selected' : '' ?>><?= $this->escapeHtml($option['label']) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+            <?php else: ?>
+                <div>
+                    <label for="<?= $code ?>" class="block font-medium"><?= $label ?></label>
+                    <input type="text" id="<?= $code ?>" name="<?= $code ?>" value="<?= $this->escapeHtml($this->getAttributeValue($attribute)) ?>" maxlength="<?= $maxLength ?>" class="<?= $field ?>">
+                </div>
+            <?php endif ?>
+        <?php endforeach ?>
+    </fieldset>
+    <button type="submit" class="btn"><?= $this->__('Search') ?></button>
+</form>

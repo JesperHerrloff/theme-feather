@@ -1,0 +1,62 @@
+<?php
+/**
+ * Billing agreements (PayPal reference transactions) and the form to create one.
+ *
+ * @var Mage_Sales_Block_Billing_Agreements $this
+ */
+$agreements = $this->getBillingAgreements();
+$methods = $this->getWizardPaymentMethodOptions();
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Billing Agreements') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<?php if (count($agreements)): ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="agreements-caption" tabindex="0">
+        <table class="w-full min-w-xl border-collapse">
+            <caption id="agreements-caption" class="sr-only"><?= $this->__('Billing Agreements') ?></caption>
+            <thead>
+                <tr>
+                    <?php foreach (['Reference ID', 'Status', 'Created At', 'Updated At', 'Payment Method', 'Actions'] as $label): ?>
+                        <th scope="col" class="px-3 py-2 text-left text-sm font-bold"><?= $this->__($label) ?></th>
+                    <?php endforeach ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($agreements as $item): ?>
+                    <?php $reference = $this->escapeHtml($this->getItemValue($item, 'reference_id')) ?>
+                    <tr>
+                        <th scope="row" class="<?= $cell ?> text-left"><?= $reference ?></th>
+                        <td class="<?= $cell ?>"><?= $this->getItemValue($item, 'status') ?></td>
+                        <td class="<?= $cell ?> whitespace-nowrap"><?= $this->getItemValue($item, 'created_at') ?></td>
+                        <td class="<?= $cell ?> whitespace-nowrap"><?= $this->getItemValue($item, 'updated_at') ?></td>
+                        <td class="<?= $cell ?>"><?= $this->getItemValue($item, 'payment_method_label') ?></td>
+                        <td class="<?= $cell ?>"><a href="<?= $this->escapeHtml($this->getItemValue($item, 'edit_url')) ?>" class="tap-target"><?= $this->__('View') ?><span class="sr-only"> <?= $reference ?></span></a></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->getChildHtml('pager') ?>
+<?php else: ?>
+    <p><?= $this->__('There are no billing agreements yet.') ?></p>
+<?php endif ?>
+<?php if ($methods): ?>
+    <section aria-labelledby="new-agreement" class="max-w-xl space-y-3 rounded border border-gray-300 p-4">
+        <h2 id="new-agreement" class="text-xl font-bold"><?= $this->__('New Billing Agreement') ?></h2>
+        <form action="<?= $this->escapeHtml($this->getCreateUrl()) ?>" method="post" class="space-y-3">
+            <?= $this->getBlockHtml('formkey') ?>
+            <p id="new-agreement-hint"><?= $this->__('You will be redirected to the payment system website.') ?></p>
+            <div>
+                <label for="payment_method" class="block font-medium"><?= $this->__('Payment Method') ?></label>
+                <select id="payment_method" name="payment_method" required aria-describedby="new-agreement-hint" class="field">
+                    <option value=""><?= $this->__('-- Please Select --') ?></option>
+                    <?php foreach ($methods as $code => $title): ?>
+                        <option value="<?= $this->escapeHtml($code) ?>"><?= $this->escapeHtml($title) ?></option>
+                    <?php endforeach ?>
+                </select>
+            </div>
+            <button type="submit" class="btn"><?= $this->__('Create...') ?></button>
+        </form>
+    </section>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

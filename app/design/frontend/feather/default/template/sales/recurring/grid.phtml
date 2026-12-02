@@ -1,0 +1,51 @@
+<?php
+/**
+ * Generic grid of the recurring profile pages (the profile list and a profile's related orders).
+ * Columns and rows come from the block; a cell may carry a link ({index}_link_url).
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+$rows = $this->getGridElements();
+$columns = $this->getGridColumns() ?: [];
+$caption = $this->getGridCaption();
+$id = $this->getGridHtmlId() ?: 'recurring-grid';
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+?>
+<?php if ($rows): ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="<?= $this->escapeHtml($id) ?>-caption" tabindex="0">
+        <table id="<?= $this->escapeHtml($id) ?>" class="w-full min-w-xl border-collapse">
+            <caption id="<?= $this->escapeHtml($id) ?>-caption" class="<?= $caption ? 'mb-2 text-left text-xl font-bold' : 'sr-only' ?>"><?= $this->escapeHtml($caption ?: $this->getObjectData($this, 'view_label') ?: $this->__('Recurring Profiles')) ?></caption>
+            <thead>
+                <tr>
+                    <?php foreach ($columns as $column): ?>
+                        <th scope="col" class="px-3 py-2 text-left text-sm font-bold"><?= $this->escapeHtml($this->getObjectData($column, 'title')) ?: '<span class="sr-only">' . $this->__('Actions') . '</span>' ?></th>
+                    <?php endforeach ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($rows as $row): ?>
+                    <tr>
+                        <?php foreach ($columns as $column): ?>
+                            <?php
+                            $index = $this->getObjectData($column, 'index');
+                            $value = $this->getObjectData($row, $index);
+                            $url = $this->getObjectData($row, "{$index}_link_url");
+                            $text = $this->getObjectData($row, "{$index}_link_text") ?: $value;
+                            ?>
+                            <td class="<?= $cell ?><?= $this->getObjectData($row, 'is_amount') ? ' text-right' : '' ?>">
+                                <?php if ($url): ?>
+                                    <a href="<?= $this->escapeHtml($url) ?>" class="tap-target"><?= $this->escapeHtml($text) ?></a>
+                                <?php else: ?>
+                                    <?= $this->escapeHtml($value) ?>
+                                <?php endif ?>
+                            </td>
+                        <?php endforeach ?>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->getChildHtml('pager') ?>
+<?php else: ?>
+    <p><?= $this->escapeHtml($this->getEmptyGridMessage()) ?></p>
+<?php endif ?>

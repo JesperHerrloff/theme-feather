@@ -1,0 +1,26 @@
+<?php
+/**
+ * Choosing the billing address in multishipping: the customer's addresses with Select and Edit.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Address_Select $this
+ */
+?>
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('Change Billing Address') ?></h1>
+    <a href="<?= $this->escapeHtml($this->getAddNewUrl()) ?>" class="btn-secondary"><?= $this->__('Add New Address') ?></a>
+</div>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <?php foreach ($this->getAddressCollection() as $address): ?>
+        <li class="rounded border border-gray-300 p-4">
+            <address class="not-italic"><?= $address->format('html') ?></address>
+            <?php if ($this->isAddressDefaultBilling($address)): ?><p class="mt-2 font-medium"><?= $this->__('Default Billing') ?></p><?php endif ?>
+            <?php if ($this->isAddressDefaultShipping($address)): ?><p class="mt-2 font-medium"><?= $this->__('Default Shipping') ?></p><?php endif ?>
+            <p class="mt-3 flex flex-wrap gap-x-4">
+                <a href="<?= $this->escapeHtml($this->getSetAddressUrl($address)) ?>" class="tap-target font-bold"><?= $this->__('Select Address') ?></a>
+                <a href="<?= $this->escapeHtml($this->getEditAddressUrl($address)) ?>" class="tap-target"><?= $this->__('Edit Address') ?></a>
+            </p>
+        </li>
+    <?php endforeach ?>
+</ul>
+<p class="mt-6"><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Billing Information') ?></a></p>

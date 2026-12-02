@@ -39,6 +39,31 @@
                     </feather_action_fallback>
                 </observers>
             </controller_action_predispatch>
+            <!-- Feather's date of birth widget posts day, month and year: joined into dob. -->
+            <controller_action_predispatch_customer_account_createpost>
+                <observers>
+                    <feather_date_of_birth>
+                        <class>feather/observer</class>
+                        <method>composeDateOfBirth</method>
+                    </feather_date_of_birth>
+                </observers>
+            </controller_action_predispatch_customer_account_createpost>
+            <controller_action_predispatch_customer_account_editpost>
+                <observers>
+                    <feather_date_of_birth>
+                        <class>feather/observer</class>
+                        <method>composeDateOfBirth</method>
+                    </feather_date_of_birth>
+                </observers>
+            </controller_action_predispatch_customer_account_editpost>
+            <controller_action_predispatch_checkout_onepage_savebilling>
+                <observers>
+                    <feather_date_of_birth>
+                        <class>feather/observer</class>
+                        <method>composeDateOfBirth</method>
+                    </feather_date_of_birth>
+                </observers>
+            </controller_action_predispatch_checkout_onepage_savebilling>
             <controller_action_layout_load_before>
                 <observers>
                     <feather_fallback>
@@ -134,6 +159,57 @@
                     <checkout_onepage_review/>
                     <checkout_onepage_success/>
                     <checkout_onepage_failure/>
+                    <sales_guest_form/>
+                    <sales_guest_view/>
+                    <sales_guest_invoice/>
+                    <sales_guest_shipment/>
+                    <sales_guest_creditmemo/>
+                    <sales_order_print/>
+                    <sales_order_printinvoice/>
+                    <sales_order_printshipment/>
+                    <sales_order_printcreditmemo/>
+                    <sales_guest_print/>
+                    <sales_guest_printinvoice/>
+                    <sales_guest_printshipment/>
+                    <sales_guest_printcreditmemo/>
+                    <shipping_tracking_popup/>
+                    <downloadable_customer_products/>
+                    <sales_billing_agreement_index/>
+                    <sales_billing_agreement_view/>
+                    <sales_recurring_profile_index/>
+                    <sales_recurring_profile_view/>
+                    <sales_recurring_profile_orders/>
+                    <tag_customer_index/>
+                    <tag_customer_view/>
+                    <tag_list_index/>
+                    <tag_product_list/>
+                    <oauth_customer_token_index/>
+                    <catalogsearch_advanced_index/>
+                    <catalogsearch_advanced_result/>
+                    <catalogsearch_term_popular/>
+                    <catalog_seo_sitemap_category/>
+                    <catalog_seo_sitemap_category_tree/>
+                    <catalog_seo_sitemap_product/>
+                    <catalog_product_gallery/>
+                    <checkout_cart_configure/>
+                    <wishlist_index_configure/>
+                    <checkout_multishipping_login/>
+                    <checkout_multishipping_register/>
+                    <checkout_multishipping_address_select/>
+                    <checkout_multishipping_address_selectbilling/>
+                    <checkout_multishipping_address_newshipping/>
+                    <checkout_multishipping_address_newbilling/>
+                    <checkout_multishipping_address_editshipping/>
+                    <checkout_multishipping_address_editbilling/>
+                    <checkout_multishipping_address_editaddress/>
+                    <checkout_multishipping_addresses/>
+                    <checkout_multishipping_shipping/>
+                    <checkout_multishipping_billing/>
+                    <checkout_multishipping_overview/>
+                    <checkout_multishipping_success/>
+                    <cms_index_defaultindex/>
+                    <customer_account_confirmation/>
+                    <rss_index_index/>
                 </page_handles>
                 <!-- Actions that render no page of their own but answer Feather pages (AJAX). Every other action falls back. -->
                 <actions>

@@ -1,0 +1,32 @@
+<?php
+/**
+ * Printed invoice, or all invoices of the order.
+ *
+ * @var Mage_Sales_Block_Order_Print_Invoice $this
+ */
+$order = $this->getOrder();
+$invoices = $this->getInvoice() ? [$this->getInvoice()] : $order->getInvoiceCollection();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Order #%s', $this->escapeHtml($order->getRealOrderId())) ?></h1>
+<p><?= $this->__('Order Date: %s', $this->formatDate($order->getCreatedAtStoreDate(), 'long')) ?></p>
+<?php foreach ($invoices as $invoice): ?>
+    <section class="space-y-4 break-inside-avoid-page" aria-labelledby="invoice-<?= (int) $invoice->getId() ?>">
+        <h2 id="invoice-<?= (int) $invoice->getId() ?>" class="text-2xl font-bold"><?= $this->__('Invoice #%s', $this->escapeHtml($invoice->getIncrementId())) ?></h2>
+        <?php $shippingHtml = $order->getIsVirtual() ? '' : $invoice->getShippingAddress()->format('html') ?>
+        <?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+        <?php
+        $tableId = 'invoice-items-' . (int) $invoice->getId();
+        $caption = $this->__('Items Invoiced');
+        $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty Invoiced' => 'right', 'Subtotal' => 'right'];
+        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        ?>
+            <tbody>
+                <?php foreach ($invoice->getItemsCollection() as $item): ?>
+                    <?php if (!$item->getOrderItem()->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+                <?php endforeach ?>
+            </tbody>
+            <tfoot><?= $this->getInvoiceTotalsHtml($invoice) ?></tfoot>
+        </table>
+        </div>
+    </section>
+<?php endforeach ?>

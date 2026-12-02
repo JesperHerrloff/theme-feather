@@ -1,0 +1,109 @@
+<?php
+/**
+ * Multishipping step 4: billing, payment and each shipping address with its items and totals,
+ * then the terms and Place Order. Each address becomes its own order.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Overview $this
+ */
+$tax = $this->helper('tax');
+$totals = $this->getChild('totals');
+$box = 'rounded border border-gray-300 p-4';
+$itemsTable = function (iterable $items, string $captionId, string $caption) {
+    ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="<?= $captionId ?>" tabindex="0">
+        <table class="w-full min-w-md border-collapse">
+            <caption id="<?= $captionId ?>" class="sr-only"><?= $caption ?></caption>
+            <thead>
+                <tr class="border-b border-gray-300 text-sm">
+                    <th scope="col" class="py-2 pr-3 text-left font-bold"><?= $this->__('Product Name') ?></th>
+                    <th scope="col" class="px-3 py-2 text-right font-bold"><?= $this->__('Price') ?></th>
+                    <th scope="col" class="px-3 py-2 text-right font-bold"><?= $this->__('Qty') ?></th>
+                    <th scope="col" class="py-2 pl-3 text-right font-bold"><?= $this->__('Subtotal') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item): ?>
+                    <?= $this->getRowItemHtml($item) ?>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?php
+};
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Review Order') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="mt-6 space-y-8" x-data="{ busy: false }" @submit="if (busy) { $event.preventDefault() } else { busy = true }">
+    <?= $this->getBlockHtml('formkey') ?>
+    <section aria-labelledby="overview-billing" class="space-y-4">
+        <h2 id="overview-billing" class="text-2xl font-bold"><?= $this->__('Billing Information') ?></h2>
+        <div class="grid gap-6 md:grid-cols-2">
+            <div class="<?= $box ?>">
+                <h3 class="font-bold"><?= $this->__('Billing Address') ?></h3>
+                <address class="mt-1 not-italic"><?= $this->getBillingAddress()->format('html') ?></address>
+                <a href="<?= $this->escapeHtml($this->getEditBillingAddressUrl($this->getBillingAddress())) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Billing Address') ?></span></a>
+            </div>
+            <div class="<?= $box ?>">
+                <h3 class="font-bold"><?= $this->__('Payment Method') ?></h3>
+                <input type="hidden" name="payment[cc_number]" value="<?= $this->escapeHtml($this->getPayment()->getCcNumber()) ?>">
+                <input type="hidden" name="payment[cc_cid]" value="<?= $this->escapeHtml($this->getPayment()->getCcCid()) ?>">
+                <div class="mt-1"><?= $this->getPaymentHtml() ?></div>
+                <a href="<?= $this->escapeHtml($this->getEditBillingUrl()) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Payment Method') ?></span></a>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="overview-shipping" class="space-y-4">
+        <h2 id="overview-shipping" class="text-2xl font-bold"><?= $this->__('Shipping Information') ?></h2>
+        <?php foreach ($this->getShippingAddresses() as $index => $address): ?>
+            <?php $addressId = (int) $address->getId() ?>
+            <div class="space-y-4 <?= $box ?>">
+                <h3 class="text-xl font-bold"><?= $this->__('Address %s of %s', $index + 1, $this->getShippingAddressCount()) ?></h3>
+                <div class="grid gap-6 md:grid-cols-2">
+                    <div>
+                        <h4 class="font-bold"><?= $this->__('Shipping To') ?></h4>
+                        <address class="mt-1 not-italic"><?= $address->format('html') ?></address>
+                        <a href="<?= $this->escapeHtml($this->getEditShippingAddressUrl($address)) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Shipping To') ?> <?= $index + 1 ?></span></a>
+                    </div>
+                    <div>
+                        <h4 class="font-bold"><?= $this->__('Shipping Method') ?></h4>
+                        <?php if ($rate = $this->getShippingAddressRate($address)): ?>
+                            <?php $excl = $this->getShippingPriceExclTax($address); $incl = $this->getShippingPriceInclTax($address) ?>
+                            <p class="mt-1"><?= $this->escapeHtml($rate->getCarrierTitle()) ?> - <?= $this->escapeHtml($rate->getMethodTitle()) ?> <?= $excl ?>
+                                <?php if ($tax->displayShippingBothPrices() && $incl != $excl): ?>(<?= $this->__('Incl. Tax') ?> <?= $incl ?>)<?php endif ?></p>
+                        <?php endif ?>
+                        <a href="<?= $this->escapeHtml($this->getEditShippingUrl()) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Shipping Method') ?> <?= $index + 1 ?></span></a>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-baseline justify-between gap-4">
+                    <h4 class="font-bold"><?= $this->__('Items') ?></h4>
+                    <a href="<?= $this->escapeHtml($this->getAddressesEditUrl()) ?>" class="tap-target"><?= $this->__('Edit Items') ?></a>
+                </div>
+                <?php $itemsTable($this->getShippingAddressItems($address), 'overview-items-' . $addressId, $this->__('Items for address %s', $index + 1)) ?>
+                <div class="ml-auto max-w-sm"><?= $totals->setTotals($this->getShippingAddressTotals($address))->toHtml() ?></div>
+            </div>
+        <?php endforeach ?>
+    </section>
+
+    <?php if ($this->getQuote()->hasVirtualItems()): ?>
+        <section aria-labelledby="overview-virtual" class="space-y-4 <?= $box ?>">
+            <div class="flex flex-wrap items-baseline justify-between gap-4">
+                <h2 id="overview-virtual" class="text-2xl font-bold"><?= $this->__('Other Items in Your Order') ?></h2>
+                <a href="<?= $this->escapeHtml($this->getVirtualProductEditUrl()) ?>" class="tap-target"><?= $this->__('Edit Items') ?></a>
+            </div>
+            <?php $itemsTable($this->getVirtualItems(), 'overview-items-virtual', $this->__('Other Items in Your Order')) ?>
+            <div class="ml-auto max-w-sm"><?= $totals->setTotals($this->getBillinAddressTotals())->toHtml() ?></div>
+        </section>
+    <?php endif ?>
+
+    <?= $this->getChildHtml('items_after') ?>
+    <?= $this->getChildHtml('agreements') ?>
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-gray-300 pt-4">
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Billing Information') ?></a>
+        <div class="flex flex-wrap items-center gap-4">
+            <p class="text-lg font-bold"><?= $this->__('Grand Total:') ?> <?= $this->helper('checkout')->formatPrice($this->getTotal()) ?></p>
+            <button type="submit" class="btn px-8" :aria-disabled="busy"><?= $this->__('Place Order') ?></button>
+        </div>
+    </div>
+    <p role="status" class="sr-only" x-text="busy ? <?= $this->escapeHtml(json_encode($this->__('Submitting order information...'))) ?> : ''"></p>
+</form>

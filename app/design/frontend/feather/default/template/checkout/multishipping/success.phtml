@@ -1,0 +1,24 @@
+<?php
+/**
+ * Multishipping success: one order per address, each number linking to the order.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Success $this
+ */
+$orderIds = $this->getOrderIds();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Order Success') ?></h1>
+<div class="mt-4 max-w-prose space-y-4">
+    <h2 class="text-xl font-bold"><?= $this->__('Thank you for your purchase!') ?></h2>
+    <p><?= $this->__('We are processing your order and you will soon receive an email with details of the order. Once the order has shipped you will receive another email with a link to track its progress.') ?></p>
+    <?php if ($orderIds): ?>
+        <p><?= $this->__('Your order number is ') ?>
+            <?php $links = [] ?>
+            <?php foreach ($orderIds as $orderId => $incrementId): ?>
+                <?php $links[] = '<a href="' . $this->escapeHtml($this->getViewOrderUrl($orderId)) . '">' . $this->escapeHtml($incrementId) . '</a>' ?>
+            <?php endforeach ?>
+            <?= implode(', ', $links) ?>
+        </p>
+    <?php endif ?>
+    <?= $this->getChildHtml() ?>
+    <a href="<?= $this->escapeHtml($this->getContinueUrl()) ?>" class="btn"><?= $this->__('Continue Shopping') ?></a>
+</div>

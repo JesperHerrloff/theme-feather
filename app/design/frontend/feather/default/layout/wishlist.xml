@@ -21,6 +21,15 @@
         </reference>
     </wishlist_index_index>
 
+    <!-- Editing a wishlist item: the product page with Update Wishlist (see catalog/product/view.phtml). -->
+    <wishlist_index_configure translate="label">
+        <label>Configure Wishlist Item</label>
+        <update handle="catalog_product_view"/>
+        <reference name="product.info">
+            <block type="wishlist/item_configure" name="product.info.addto" as="addto"/>
+        </reference>
+    </wishlist_index_configure>
+
     <wishlist_index_share translate="label">
         <label>Customer My Account Wishlist Sharing Form</label>
         <update handle="customer_account"/>

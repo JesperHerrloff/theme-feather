@@ -1,0 +1,17 @@
+<?php
+/**
+ * Site map list of categories or products.
+ *
+ * @var Mage_Catalog_Block_Seo_Sitemap_Abstract $this
+ */
+$items = $this->getCollection();
+?>
+<?php if ($items->getSize()): ?>
+    <ul class="columns-1 gap-8 sm:columns-2 lg:columns-3">
+        <?php foreach ($items as $item): ?>
+            <li class="break-inside-avoid"><a href="<?= $this->escapeHtml($this->getItemUrl($item)) ?>" class="tap-target"><?= $this->escapeHtml($item->getName()) ?></a></li>
+        <?php endforeach ?>
+    </ul>
+<?php else: ?>
+    <p><?= $this->__('There are no %s available.', $this->escapeHtml($this->getItemsTitle())) ?></p>
+<?php endif ?>

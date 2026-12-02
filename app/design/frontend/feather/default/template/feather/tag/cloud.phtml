@@ -1,0 +1,16 @@
+<?php
+/**
+ * Tag list as a cloud: more popular tags are larger (ratio 0-1 from the block). Set $tags and $url
+ * (a function giving the link of a tag).
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var iterable<Mage_Tag_Model_Tag> $tags
+ * @var callable $url
+ */
+$sizes = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl'];
+?>
+<ul class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <?php foreach ($tags as $tag): ?>
+        <li><a href="<?= $this->escapeHtml($url($tag)) ?>" class="tap-target <?= $sizes[(int) round(min(1, max(0, (float) $tag->getRatio())) * 4)] ?>"><?= $this->escapeHtml($tag->getName()) ?></a></li>
+    <?php endforeach ?>
+</ul>

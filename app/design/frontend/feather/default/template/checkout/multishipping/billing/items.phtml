@@ -1,0 +1,21 @@
+<?php
+/**
+ * Items that are not shipped (virtual), listed on the shipping and billing steps.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Billing_Items $this
+ */
+if (!$this->getQuote()->hasVirtualItems()) {
+    return;
+}
+?>
+<section aria-labelledby="multiship-virtual-title" class="space-y-3 rounded border border-gray-300 p-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="multiship-virtual-title" class="text-xl font-bold"><?= $this->__('Other Items in Your Order') ?></h2>
+        <a href="<?= $this->escapeHtml($this->getVirtualProductEditUrl()) ?>" class="tap-target"><?= $this->__('Edit Items') ?></a>
+    </div>
+    <ul class="space-y-3">
+        <?php foreach ($this->getVirtualQuoteItems() as $item): ?>
+            <li class="flex justify-between gap-4"><div><?= $this->getItemHtml($item) ?></div><span><?= $this->__('Qty') ?>: <?= (float) $item->getQty() ?></span></li>
+        <?php endforeach ?>
+    </ul>
+</section>

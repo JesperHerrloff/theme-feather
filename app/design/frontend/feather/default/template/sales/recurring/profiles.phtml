@@ -1,0 +1,11 @@
+<?php
+/**
+ * Recurring profiles (PayPal subscriptions): the list is the grid child.
+ *
+ * @var Mage_Sales_Block_Recurring_Profiles $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Recurring Profiles') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<?= $this->getChildHtml('grid') ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

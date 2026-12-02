@@ -1,3 +1,4 @@
 /* Cart. */
 @import "../base.css";
 @source "../../../app/design/frontend/feather/default/template/checkout";
+@source "../../../app/design/frontend/feather/default/template/checkout/multishipping/link.phtml";

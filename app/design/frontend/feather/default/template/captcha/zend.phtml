@@ -1,0 +1,30 @@
+<?php
+/**
+ * Captcha (Customer Configuration > CAPTCHA), shown when the form needs one. The image has the
+ * text alternative core can give, which is none: the field's label says what to do, and the
+ * reload button gives a new image. The checkout asks for a new image after a failed step
+ * (event feather-captcha-reload), because core clears the word after every check.
+ *
+ * @var Mage_Captcha_Block_Captcha_Zend $this
+ */
+/** @var Mage_Captcha_Model_Zend $captcha */
+$captcha = $this->getCaptchaModel();
+$formId = $this->getFormId();
+$id = 'captcha_' . $formId;
+?>
+<div class="space-y-2" x-data="{ src: $el.dataset.src, async reload() {
+        const response = await fetch($el.dataset.url, { method: 'POST', body: new URLSearchParams({ formId: $el.dataset.form }), credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        this.src = (await response.json()).imgSrc;
+     } }" @feather-captcha-reload.window="reload()"
+     data-src="<?= $this->escapeHtml($captcha->getImgSrc()) ?>" data-url="<?= $this->escapeHtml($this->getRefreshUrl()) ?>" data-form="<?= $this->escapeHtml($formId) ?>">
+    <label for="<?= $this->escapeHtml($id) ?>" class="block font-medium"><?= $this->__('Please type the letters below') ?> <span aria-hidden="true">*</span></label>
+    <div class="flex flex-wrap items-center gap-3">
+        <img src="<?= $this->escapeHtml($captcha->getImgSrc()) ?>" :src="src" alt="" width="<?= (int) $this->getImgWidth() ?>" height="<?= (int) $this->getImgHeight() ?>" class="rounded border border-gray-300">
+        <button type="button" class="btn-secondary hidden js:inline-flex" @click="reload()"><?= $this->__('Reload captcha') ?></button>
+    </div>
+    <input id="<?= $this->escapeHtml($id) ?>" type="text" name="<?= Mage_Captcha_Helper_Data::INPUT_NAME_FIELD_VALUE ?>[<?= $this->escapeHtml($formId) ?>]"
+           autocomplete="off" autocapitalize="off" spellcheck="false" required class="field max-w-xs"<?= $captcha->isCaseSensitive() ? ' aria-describedby="' . $this->escapeHtml($id) . '-note"' : '' ?>>
+    <?php if ($captcha->isCaseSensitive()): ?>
+        <p id="<?= $this->escapeHtml($id) ?>-note" class="text-sm text-gray-700"><?= $this->__('<strong>Attention</strong>: Captcha is case sensitive.') ?></p>
+    <?php endif ?>
+</div>

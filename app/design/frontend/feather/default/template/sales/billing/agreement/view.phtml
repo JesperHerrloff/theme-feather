@@ -1,0 +1,59 @@
+<?php
+/**
+ * One billing agreement: its details, the orders paid with it and Cancel when it can be canceled.
+ *
+ * @var Mage_Sales_Block_Billing_Agreement_View $this
+ */
+$orders = $this->getRelatedOrders();
+$confirm = $this->escapeHtml(json_encode($this->__('Are you sure you want to do this?')));
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+$row = static fn(string $label, string $value): string => '<div class="grid gap-x-4 sm:grid-cols-[12rem_1fr]"><dt class="font-medium">' . $label . '</dt><dd>' . $value . '</dd></div>';
+?>
+<div class="flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('Billing Agreement # %s', $this->escapeHtml($this->getReferenceId())) ?></h1>
+    <?php if ($this->getCanCancel()): ?>
+        <a href="<?= $this->escapeHtml($this->getCancelUrl()) ?>" class="btn-secondary" x-data @click="if (!confirm(<?= $confirm ?>)) $event.preventDefault()"><?= $this->__('Cancel') ?><span class="sr-only"> <?= $this->__('Billing Agreement') ?></span></a>
+    <?php endif ?>
+</div>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<section aria-labelledby="agreement-info" class="space-y-2">
+    <h2 id="agreement-info" class="text-xl font-bold"><?= $this->__('Agreement Information') ?></h2>
+    <dl class="space-y-1">
+        <?= $row($this->__('Reference ID:'), $this->escapeHtml($this->getReferenceId())) ?>
+        <?= $row($this->__('Status:'), (string) $this->getAgreementStatus()) ?>
+        <?= $row($this->__('Created:'), $this->escapeHtml($this->getAgreementCreatedAt())) ?>
+        <?php if ($this->getAgreementUpdatedAt()): ?>
+            <?= $row($this->__('Updated:'), $this->escapeHtml($this->getAgreementUpdatedAt())) ?>
+        <?php endif ?>
+        <?= $row($this->__('Payment Method:'), (string) $this->getPaymentMethodTitle()) ?>
+    </dl>
+</section>
+<?php if (count($orders)): ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="related-orders" tabindex="0">
+        <table class="w-full min-w-xl border-collapse">
+            <caption id="related-orders" class="mb-2 text-left text-xl font-bold"><?= $this->__('Related Orders') ?></caption>
+            <thead>
+                <tr>
+                    <?php foreach (['Order #' => 'left', 'Date' => 'left', 'Ship To' => 'left', 'Order Total' => 'right', 'Order Status' => 'left', 'Actions' => 'left'] as $label => $align): ?>
+                        <th scope="col" class="px-3 py-2 text-<?= $align ?> text-sm font-bold"><?= $this->__($label) ?></th>
+                    <?php endforeach ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($orders as $order): ?>
+                    <?php $number = $this->getOrderItemValue($order, 'order_increment_id') ?>
+                    <tr>
+                        <th scope="row" class="<?= $cell ?> text-left"><?= $number ?></th>
+                        <td class="<?= $cell ?> whitespace-nowrap"><?= $this->getOrderItemValue($order, 'created_at') ?></td>
+                        <td class="<?= $cell ?>"><?= $this->getOrderItemValue($order, 'shipping_address') ?></td>
+                        <td class="<?= $cell ?> text-right"><?= $this->getOrderItemValue($order, 'order_total') ?></td>
+                        <td class="<?= $cell ?>"><?= $this->getOrderItemValue($order, 'status_label') ?></td>
+                        <td class="<?= $cell ?>"><a href="<?= $this->escapeHtml($this->getOrderItemValue($order, 'view_url')) ?>" class="tap-target"><?= $this->__('View Order') ?><span class="sr-only"> <?= $number ?></span></a></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->getChildHtml('pager') ?>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Billing Agreements') ?></a></p>

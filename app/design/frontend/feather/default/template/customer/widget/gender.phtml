@@ -1,0 +1,18 @@
+<?php
+/**
+ * Gender, with the options of the customer attribute.
+ *
+ * @var Mage_Customer_Block_Widget_Gender $this
+ */
+$options = Mage::getResourceSingleton('customer/customer')->getAttribute('gender')->getSource()->getAllOptions();
+$value = (string) $this->getGender();
+$id = $this->getFieldId('gender');
+?>
+<div>
+    <label for="<?= $this->escapeHtml($id) ?>" class="block font-medium"><?= $this->__('Gender') ?><?= $this->isRequired() ? ' <span aria-hidden="true">*</span>' : '' ?></label>
+    <select id="<?= $this->escapeHtml($id) ?>" name="<?= $this->escapeHtml($this->getFieldName('gender')) ?>" class="field"<?= $this->isRequired() ? ' required' : '' ?>>
+        <?php foreach ($options as $option): ?>
+            <option value="<?= $this->escapeHtml($option['value']) ?>"<?= (string) $option['value'] === $value ? ' selected' : '' ?>><?= $this->escapeHtml($this->__($option['label'])) ?></option>
+        <?php endforeach ?>
+    </select>
+</div>

@@ -1,0 +1,28 @@
+<?php
+/**
+ * RSS feeds the store offers: miscellaneous feeds and one per category.
+ *
+ * @var Mage_Rss_Block_List $this
+ */
+$groups = array_filter([
+    'misc' => [$this->__('Miscellaneous Feeds'), $this->getRssMiscFeeds()],
+    'category' => [$this->__('Category Feeds'), $this->getRssCatalogFeeds()],
+], static fn(array $group): bool => (bool) $group[1]);
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('RSS Feeds') ?></h1>
+<?php if (!$groups): ?>
+    <p class="mt-4"><?= $this->__('There are no Rss Feeds') ?></p>
+<?php endif ?>
+<?php foreach ($groups as $key => [$title, $feeds]): ?>
+    <section aria-labelledby="rss-<?= $key ?>" class="mt-6">
+        <h2 id="rss-<?= $key ?>" class="text-xl font-bold"><?= $title ?></h2>
+        <ul class="mt-2 divide-y divide-gray-200">
+            <?php foreach ($feeds as $feed): ?>
+                <li class="flex flex-wrap items-center justify-between gap-4 py-2">
+                    <span><?= $this->escapeHtml($feed->getLabel()) ?></span>
+                    <a href="<?= $this->escapeHtml($feed->getUrl()) ?>" class="tap-target"><?= $this->__('Get Feed') ?><span class="sr-only">: <?= $this->escapeHtml($feed->getLabel()) ?></span></a>
+                </li>
+            <?php endforeach ?>
+        </ul>
+    </section>
+<?php endforeach ?>

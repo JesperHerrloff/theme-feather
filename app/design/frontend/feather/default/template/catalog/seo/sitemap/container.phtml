@@ -1,0 +1,14 @@
+<?php
+/**
+ * Site map page: title, a link to the other site map (categories or products), pager and the list.
+ *
+ * @var Mage_Page_Block_Template_Container $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->escapeHtml($this->getTitle()) ?></h1>
+<div class="mt-4 space-y-4">
+    <?= $this->getChildHtml('links') ?>
+    <?= $this->getChildHtml('pager_top') ?>
+    <?= $this->getChildHtml('sitemap') ?>
+    <?= $this->getChildHtml('pager_bottom') ?>
+</div>

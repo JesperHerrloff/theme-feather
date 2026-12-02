@@ -1,0 +1,85 @@
+<?php
+/**
+ * Tracking information for an order, a shipment or one tracking number, from the carriers.
+ *
+ * @var Mage_Shipping_Block_Tracking_Popup $this
+ */
+$results = $this->getTrackingInfo();
+$row = static fn(string $label, string $value): string => '<div class="grid gap-x-4 sm:grid-cols-[12rem_1fr]"><dt class="font-medium">' . $label . '</dt><dd>' . $value . '</dd></div>';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Tracking Information') ?></h1>
+<?php if (!count($results)): ?>
+    <p><?= $this->__('There is no tracking available.') ?></p>
+<?php endif ?>
+<?php foreach ($results as $shipmentId => $tracks): ?>
+    <section class="space-y-4">
+        <?php if ($shipmentId): ?>
+            <h2 class="text-2xl font-bold"><?= $this->__('Shipment #') ?><?= $this->escapeHtml($shipmentId) ?></h2>
+        <?php endif ?>
+        <?php if (!count($tracks)): ?>
+            <p><?= $this->__('There is no tracking available for this shipment.') ?></p>
+        <?php endif ?>
+        <?php foreach ($tracks as $track): ?>
+            <div class="space-y-3 border-t border-gray-200 pt-3">
+                <dl class="space-y-1">
+                    <?php if (is_object($track)): ?>
+                        <?= $row($this->__('Tracking Number:'), $this->escapeHtml($track->getTracking())) ?>
+                        <?php if ($track->getCarrierTitle()): ?>
+                            <?= $row($this->__('Carrier:'), $this->escapeHtml($track->getCarrierTitle())) ?>
+                        <?php endif ?>
+                        <?php if ($track->getErrorMessage()): ?>
+                            <?php
+                            $contact = $this->getContactUsEnabled()
+                                ? '<a href="' . $this->escapeHtml($this->getContactUs()) . '" target="_blank">' . $this->__('contact us') . '<span class="sr-only"> (' . $this->__('opens in a new window') . ')</span></a>' . $this->__(' for more information or ')
+                                : '';
+                            ?>
+                            <?= $row($this->__('Error:'), $this->__('Tracking information is currently not available. Please ') . $contact . $this->__('email us at ')
+                                . '<a href="mailto:' . $this->escapeHtml($this->getStoreSupportEmail()) . '">' . $this->escapeHtml($this->getStoreSupportEmail()) . '</a>') ?>
+                        <?php elseif ($track->getTrackSummary()): ?>
+                            <?= $row($this->__('Info:'), $this->escapeHtml($track->getTrackSummary())) ?>
+                        <?php elseif ($track->getUrl()): ?>
+                            <?= $row($this->__('Track:'), '<a href="' . $this->escapeHtml($track->getUrl()) . '" target="_blank">' . $this->escapeHtml($track->getUrl()) . '<span class="sr-only"> (' . $this->__('opens in a new window') . ')</span></a>') ?>
+                        <?php else: ?>
+                            <?php foreach ([
+                                'Status:' => $track->getStatus(),
+                                'Delivered on:' => $track->getDeliverydate() ? $this->formatDeliveryDateTime($track->getDeliverydate(), $track->getDeliverytime()) : null,
+                                'Signed by:' => $track->getSignedby(),
+                                'Delivered to:' => $track->getDeliveryLocation(),
+                                'Shipped or billed on:' => $track->getShippedDate(),
+                                'Service Type:' => $track->getService(),
+                                'Weight:' => $track->getWeight(),
+                            ] as $label => $value): ?>
+                                <?php if ($value): ?><?= $row($this->__($label), $this->escapeHtml($value)) ?><?php endif ?>
+                            <?php endforeach ?>
+                        <?php endif ?>
+                    <?php elseif (!empty($track['number'])): ?>
+                        <?= $row(($track['title'] ?? '') !== '' ? $this->escapeHtml($track['title']) . ':' : $this->__('N/A') . ':', $this->escapeHtml($track['number'])) ?>
+                    <?php endif ?>
+                </dl>
+                <?php if (is_object($track) && is_array($track->getProgressdetail()) && $track->getProgressdetail()): ?>
+                    <div class="overflow-x-auto" role="region" tabindex="0" aria-label="<?= $this->escapeHtml($this->__('Tracking Number:') . ' ' . $track->getTracking()) ?>">
+                        <table class="w-full border-collapse text-sm">
+                            <thead>
+                                <tr>
+                                    <?php foreach (['Location', 'Date', 'Local Time', 'Description'] as $label): ?>
+                                        <th scope="col" class="px-2 py-1 text-left font-bold"><?= $this->__($label) ?></th>
+                                    <?php endforeach ?>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($track->getProgressdetail() as $detail): ?>
+                                    <tr class="border-t border-gray-200">
+                                        <td class="px-2 py-1"><?= $this->escapeHtml($detail['deliverylocation'] ?? '') ?></td>
+                                        <td class="px-2 py-1 whitespace-nowrap"><?= $this->escapeHtml(isset($detail['deliverydate']) ? $this->formatDeliveryDate($detail['deliverydate']) : '') ?></td>
+                                        <td class="px-2 py-1 whitespace-nowrap"><?= $this->escapeHtml(isset($detail['deliverytime']) ? $this->formatDeliveryTime($detail['deliverytime'], $detail['deliverydate'] ?? null) : '') ?></td>
+                                        <td class="px-2 py-1"><?= $this->escapeHtml($detail['activity'] ?? '') ?></td>
+                                    </tr>
+                                <?php endforeach ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif ?>
+            </div>
+        <?php endforeach ?>
+    </section>
+<?php endforeach ?>

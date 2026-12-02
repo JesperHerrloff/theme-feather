@@ -1,10 +1,14 @@
 <?php
 /**
- * @var Mage_CatalogSearch_Block_Result $this
+ * Search results. Also used for products with a tag (Mage_Tag_Block_Product_Result), which has its
+ * own heading text (already escaped).
+ *
+ * @var Mage_CatalogSearch_Block_Result|Mage_Tag_Block_Product_Result $this
  */
 $helper = $this->helper('catalogsearch');
+$heading = $this->getHeaderText() ?: $this->__("Search results for '%s'", $helper->getEscapedQueryText());
 ?>
-<h1 class="text-3xl font-bold"><?= $this->__("Search results for '%s'", $helper->getEscapedQueryText()) ?></h1>
+<h1 class="text-3xl font-bold"><?= $heading ?></h1>
 <?php if ($messages = $this->getNoteMessages()): ?>
     <div role="status" class="mt-3 text-gray-800">
         <?php foreach ($messages as $message): ?><p><?= $message ?></p><?php endforeach ?>

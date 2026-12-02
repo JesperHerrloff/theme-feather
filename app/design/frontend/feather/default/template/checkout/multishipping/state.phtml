@@ -1,0 +1,14 @@
+<?php
+/**
+ * Multishipping checkout progress: the steps as an ordered list, the current one marked.
+ *
+ * @var Mage_Checkout_Block_Multishipping_State $this
+ */
+?>
+<nav aria-label="<?= $this->__('Checkout progress') ?>" class="mb-6">
+    <ol class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <?php foreach ($this->getSteps() as $step): ?>
+            <li<?= $step->getIsActive() ? ' aria-current="step" class="font-bold underline underline-offset-4"' : ' class="text-gray-700"' ?>><?= $this->escapeHtml($step->getLabel()) ?></li>
+        <?php endforeach ?>
+    </ol>
+</nav>

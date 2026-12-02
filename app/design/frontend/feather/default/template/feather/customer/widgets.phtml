@@ -1,0 +1,26 @@
+<?php
+/**
+ * Date of birth, tax/VAT number and gender, each when enabled under Customer Configuration >
+ * Name and Address Options. Shared by registration, account information and checkout.
+ *
+ * Set on the block:
+ *   object        the customer or form data with dob, taxvat and gender
+ *   id_format     sprintf format for ids, '%s' or 'billing:%s'
+ *   name_format   sprintf format for names, '%s' or 'billing[%s]'
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+$object = $this->getObject();
+$idFormat = $this->getIdFormat() ?: '%s';
+$nameFormat = $this->getNameFormat() ?: '%s';
+$layout = $this->getLayout();
+$widgets = [
+    $layout->createBlock('customer/widget_dob')->setDate($object ? $object->getDob() : null),
+    $layout->createBlock('customer/widget_taxvat')->setTaxvat($object ? $object->getTaxvat() : null),
+    $layout->createBlock('customer/widget_gender')->setGender($object ? $object->getGender() : null),
+];
+foreach ($widgets as $widget) {
+    if ($widget->isEnabled()) {
+        echo $widget->setFieldIdFormat($idFormat)->setFieldNameFormat($nameFormat)->toHtml();
+    }
+}

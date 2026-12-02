@@ -1,0 +1,30 @@
+<?php
+/**
+ * One of the customer's tags: the products tagged with it, and Delete for the tag.
+ *
+ * @var Mage_Tag_Block_Customer_View $this
+ */
+$products = $this->getMyProducts();
+$tag = $this->getTagInfo();
+$confirm = $this->escapeHtml(json_encode($this->__('Are you sure you want to delete this tag?')));
+$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+$headingTag = 'h2';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('My Tags') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<div class="flex flex-wrap items-center gap-4">
+    <p><?= $this->__('<strong>Tag Name:</strong> %s', $this->escapeHtml($tag->getName())) ?></p>
+    <a href="<?= $this->escapeHtml($tag->getRemoveTagUrl()) ?>" class="tap-target" x-data @click="if (!confirm(<?= $confirm ?>)) $event.preventDefault()"><?= $this->__('Delete') ?><span class="sr-only"> <?= $this->escapeHtml($tag->getName()) ?></span></a>
+</div>
+<?php if (count($products)): ?>
+    <?= $this->getToolbarHtml() ?>
+    <ul class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <?php foreach ($products as $position => $product): ?>
+            <li><?php include $card ?></li>
+        <?php endforeach ?>
+    </ul>
+    <?= $this->getToolbarHtml() ?>
+<?php else: ?>
+    <p><?= $this->__("Unable to find any products tagged with '%s' in the current store", $this->escapeHtml($tag->getName())) ?></p>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getUrl('*/*/')) ?>"><?= $this->__('Back to Tags List') ?></a></p>

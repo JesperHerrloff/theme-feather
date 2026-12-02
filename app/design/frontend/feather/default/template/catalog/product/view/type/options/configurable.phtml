@@ -13,6 +13,7 @@ if (!$product->isSaleable() || !$this->getAllowAttributes()) {
 }
 $config = Mage::helper('core')->jsonDecode($this->getJsonConfig());
 $config['order'] = array_map('strval', array_keys($config['attributes']));
+$defaults = array_map('strval', (array) ($config['defaultValues'] ?? []));
 $position = 0;
 ?>
 <div x-data="featherConfigurable(<?= (int) $product->getId() ?>)" class="space-y-4">
@@ -25,7 +26,7 @@ $position = 0;
                 x-model="selected[<?= (int) $attributeId ?>]" @change="changed(<?= $position ?>)">
             <option value=""><?= $this->escapeHtml($config['chooseText'] ?? $this->__('Choose an Option...')) ?></option>
             <?php foreach ($attribute['options'] as $option): ?>
-                <option value="<?= (int) $option['id'] ?>" :disabled="!available(<?= $position ?>, '<?= (int) $option['id'] ?>')"><?= $this->escapeHtml($option['label']) ?></option>
+                <option value="<?= (int) $option['id'] ?>"<?= ($defaults[$attributeId] ?? null) === (string) $option['id'] ? ' selected' : '' ?> :disabled="!available(<?= $position ?>, '<?= (int) $option['id'] ?>')"><?= $this->escapeHtml($option['label']) ?></option>
             <?php endforeach ?>
         </select>
     </div>

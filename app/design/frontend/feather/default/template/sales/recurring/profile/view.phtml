@@ -1,0 +1,56 @@
+<?php
+/**
+ * One recurring profile: actions (cancel, suspend, activate, get update, each confirmed), the
+ * sub-page links, the info blocks of the current sub-page and its table.
+ *
+ * @var Mage_Sales_Block_Recurring_Profile_View $this
+ */
+$confirm = $this->escapeHtml(json_encode((string) $this->getConfirmationMessage()));
+$actions = [
+    'Cancel' => $this->getCanCancel() ? $this->getCancelUrl() : null,
+    'Suspend' => $this->getCanSuspend() ? $this->getSuspendUrl() : null,
+    'Activate' => $this->getCanActivate() ? $this->getActivateUrl() : null,
+    'Get Update' => $this->getCanUpdate() ? $this->getUpdateUrl() : null,
+];
+?>
+<div class="flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-3xl font-bold"><?= $this->__('Recurring Profile # %s', $this->escapeHtml($this->getReferenceId())) ?></h1>
+    <div class="flex flex-wrap gap-3" x-data>
+        <?php foreach (array_filter($actions) as $label => $url): ?>
+            <a href="<?= $this->escapeHtml($url) ?>" class="btn-secondary" @click="if (!confirm(<?= $confirm ?>)) $event.preventDefault()"><?= $this->__($label) ?></a>
+        <?php endforeach ?>
+    </div>
+</div>
+<?= $this->getMessagesBlock()->toHtml() ?>
+
+<nav aria-label="<?= $this->escapeHtml($this->__('About This Profile:')) ?>">
+    <ul class="flex flex-wrap gap-x-6 border-b border-gray-200">
+        <?php foreach ($this->getChildGroup('info_tabs') as $block): ?>
+            <li>
+                <?php if ($this->getObjectData($block, 'is_view_current')): ?>
+                    <a aria-current="page" class="tap-target border-b-2 border-gray-900 font-bold text-gray-900 no-underline"><?= $this->escapeHtml($this->getObjectData($block, 'view_label')) ?></a>
+                <?php else: ?>
+                    <a href="<?= $this->escapeHtml($this->getObjectData($block, 'view_url')) ?>" class="tap-target"><?= $this->escapeHtml($this->getObjectData($block, 'view_label')) ?></a>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ul>
+</nav>
+
+<?php for ($i = 1; $i <= 5; $i++): ?>
+    <?php if ($blocks = $this->getChildGroup("info_blocks_row_{$i}")): ?>
+        <div class="grid gap-6 md:grid-cols-2">
+            <?php foreach ($blocks as $alias => $block): ?>
+                <section class="space-y-1">
+                    <h2 class="text-lg font-bold"><?= $this->escapeHtml($this->getObjectData($block, 'view_label')) ?></h2>
+                    <?= $this->getChildHtml($alias) ?: '<p>' . $this->__('No information available.') . '</p>' ?>
+                </section>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
+<?php endfor ?>
+
+<?php if ($table = $this->getChild('table')): ?>
+    <?= $table->setGridCaption($this->getObjectData($table, 'view_label'))->toHtml() ?>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Recurring Profiles') ?></a></p>

@@ -1,0 +1,20 @@
+<?php
+/**
+ * Site map of categories as a tree (Use Tree Like Category Map); the level sets the indent.
+ *
+ * @var Mage_Catalog_Block_Seo_Sitemap_Tree_Category $this
+ */
+$items = $this->getCollection();
+$indent = ['', 'pl-6', 'pl-12', 'pl-18', 'pl-24'];
+?>
+<?php if ($items->getSize()): ?>
+    <ul>
+        <?php foreach ($items as $item): ?>
+            <?php if ($item->getIsActive()): ?>
+                <li class="<?= $indent[min(4, (int) $this->getLevel($item))] ?>"><a href="<?= $this->escapeHtml($this->getItemUrl($item)) ?>" class="tap-target"><?= $this->escapeHtml($item->getName()) ?></a></li>
+            <?php endif ?>
+        <?php endforeach ?>
+    </ul>
+<?php else: ?>
+    <p><?= $this->__('There are no %s available.', $this->escapeHtml($this->getItemsTitle())) ?></p>
+<?php endif ?>

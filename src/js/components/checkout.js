@@ -76,6 +76,8 @@ export default (config) => ({
 
   fail(step, message) {
     this.errors[step] = Array.isArray(message) ? message.join(' ') : String(message);
+    // Core clears a captcha's word after every check: show a new image (captcha/zend.phtml).
+    window.dispatchEvent(new CustomEvent('feather-captcha-reload'));
     this.$nextTick(() => document.getElementById(`checkout-step-${step}-error`)?.focus());
   },
 

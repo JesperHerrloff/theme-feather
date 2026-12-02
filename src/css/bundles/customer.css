@@ -12,3 +12,11 @@
 @source "../../../app/design/frontend/feather/default/template/newsletter";
 @source "../../../app/design/frontend/feather/default/template/wishlist";
 @source "../../../app/design/frontend/feather/default/template/feather/wishlist";
+@source "../../../app/design/frontend/feather/default/template/captcha";
+@source "../../../app/design/frontend/feather/default/template/downloadable/customer";
+@source "../../../app/design/frontend/feather/default/template/tag";
+@source "../../../app/design/frontend/feather/default/template/feather/tag";
+@source "../../../app/design/frontend/feather/default/template/oauth";
+/* My Tags lists the tagged products as cards. */
+@source "../../../app/design/frontend/feather/default/template/feather/product";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/price.phtml";

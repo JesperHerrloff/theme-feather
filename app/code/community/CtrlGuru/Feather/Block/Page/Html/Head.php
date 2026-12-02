@@ -24,6 +24,18 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
         return $this;
     }
 
+    /**
+     * As in core, but an empty title (a product without a meta title in the image gallery, for
+     * example) becomes the store's default title rather than an empty <title>.
+     */
+    public function setTitle($title)
+    {
+        if (trim(strip_tags((string) $title)) === '') {
+            $title = $this->getDefaultTitle();
+        }
+        return parent::setTitle($title);
+    }
+
     public function getFeatherBundle(): string
     {
         return $this->_featherBundle;

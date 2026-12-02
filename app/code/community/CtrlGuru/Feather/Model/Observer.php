@@ -132,4 +132,60 @@ class CtrlGuru_Feather_Model_Observer
             );
         }
     }
+
+    /**
+     * Feather's date of birth widget posts day, month and year (or billing[day] ...) instead of the
+     * dob field core's widget fills with JS. Joins them into dob in the locale's short date format,
+     * which the customer form's date filter expects. Runs before the save actions of registration,
+     * account information and the checkout's billing step; does nothing when dob is already posted.
+     */
+    public function composeDateOfBirth(Varien_Event_Observer $observer): void
+    {
+        $request = $observer->getEvent()->getControllerAction()->getRequest();
+        if (!$request->isPost()) {
+            return;
+        }
+
+        $billing = $request->getPost('billing');
+        if (is_array($billing)) {
+            $dob = $this->_dateOfBirth($billing);
+            if ($dob !== null) {
+                $billing['dob'] = $dob;
+                $request->setPost('billing', $billing);
+            }
+            return;
+        }
+
+        $dob = $this->_dateOfBirth($request->getPost());
+        if ($dob !== null) {
+            $request->setPost('dob', $dob);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return string|null The date in the locale's short format, or null to leave the post as it is
+     */
+    protected function _dateOfBirth(array $data): ?string
+    {
+        if (!empty($data['dob']) || !isset($data['day'], $data['month'], $data['year'])) {
+            return null;
+        }
+        $day = (int) $data['day'];
+        $month = (int) $data['month'];
+        $year = (int) $data['year'];
+        if (!checkdate($month, $day, $year)) {
+            // Empty or impossible: core reports a required date of birth as missing.
+            return null;
+        }
+
+        $format = Mage::app()->getLocale()->getDateFormatWithLongYear();
+        return preg_replace_callback('/d+|M+|y+/', static function (array $m) use ($day, $month, $year): string {
+            return match ($m[0][0]) {
+                'd' => str_pad((string) $day, strlen($m[0]), '0', STR_PAD_LEFT),
+                'M' => str_pad((string) $month, min(2, strlen($m[0])), '0', STR_PAD_LEFT),
+                default => (string) $year,
+            };
+        }, $format);
+    }
 }

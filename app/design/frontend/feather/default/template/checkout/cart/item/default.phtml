@@ -57,7 +57,12 @@ $url = $this->hasProductUrl() ? $this->getProductUrl() : null;
         <div class="text-right">
             <p class="text-sm text-gray-700"><?= $this->__('Subtotal') ?></p>
             <p class="font-semibold"><?= $checkout->formatPrice($row) ?></p>
-            <a href="<?= $this->escapeHtml($this->getDeleteUrl()) ?>" class="mt-1 inline-block text-sm"><?= $this->__('Remove') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+            <p class="mt-1 flex justify-end gap-x-4 text-sm">
+                <?php if ($item->getProduct()->isVisibleInSiteVisibility()): ?>
+                    <a href="<?= $this->escapeHtml($this->getConfigureUrl()) ?>" class="tap-target"><?= $this->__('Edit') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+                <?php endif ?>
+                <a href="<?= $this->escapeHtml($this->getDeleteUrl()) ?>" class="tap-target"><?= $this->__('Remove') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+            </p>
         </div>
     </div>
 </li>

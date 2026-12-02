@@ -1,0 +1,21 @@
+<?php
+/**
+ * An info block of a recurring profile: an address, or label and value rows.
+ *
+ * @var Mage_Sales_Block_Recurring_Profile_View $this
+ */
+?>
+<?php if ($this->getIsAddress()): ?>
+    <?php foreach ($this->getRenderedInfo() as $row): ?>
+        <address class="not-italic"><?= nl2br($this->escapeHtml($this->getObjectData($row, 'value'))) ?></address>
+    <?php endforeach ?>
+<?php else: ?>
+    <dl class="space-y-1">
+        <?php foreach ($this->getRenderedInfo() as $row): ?>
+            <div class="grid gap-x-4 sm:grid-cols-[12rem_1fr]">
+                <dt class="font-medium"><?= $this->escapeHtml($this->getObjectData($row, 'label')) ?>:</dt>
+                <dd><?= $this->renderRowValue($row) ?></dd>
+            </div>
+        <?php endforeach ?>
+    </dl>
+<?php endif ?>

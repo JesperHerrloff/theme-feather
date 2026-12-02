@@ -1,0 +1,74 @@
+<?php
+/**
+ * Multishipping step 2: per address, where it goes, its items, and a shipping method.
+ *
+ * @var Mage_Checkout_Block_Multishipping_Shipping $this
+ */
+$tax = $this->helper('tax');
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Select Shipping Method') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="mt-6 space-y-6">
+    <?= $this->getBlockHtml('formkey') ?>
+    <?php foreach ($this->getAddresses() as $index => $address): ?>
+        <?php $addressId = (int) $address->getId(); $titleId = 'multiship-address-' . $addressId ?>
+        <section aria-labelledby="<?= $titleId ?>" class="grid gap-6 rounded border border-gray-300 p-4 md:grid-cols-2">
+            <h2 id="<?= $titleId ?>" class="text-xl font-bold md:col-span-2"><?= $this->__('Address %s of %s', $index + 1, $this->getAddressCount()) ?></h2>
+            <div class="space-y-4">
+                <div>
+                    <h3 class="font-bold"><?= $this->__('Shipping To') ?></h3>
+                    <address class="not-italic"><?= $address->format('html') ?></address>
+                    <a href="<?= $this->escapeHtml($this->getAddressEditUrl($address)) ?>" class="tap-target"><?= $this->__('Change') ?><span class="sr-only"> <?= $this->__('Shipping To') ?></span></a>
+                </div>
+                <?php $groups = $this->getShippingRates($address) ?>
+                <?php if (!$groups): ?>
+                    <p><?= $this->__('Sorry, no quotes are available for this order at this time.') ?></p>
+                <?php else: ?>
+                    <fieldset>
+                        <legend class="font-bold"><?= $this->__('Shipping Method') ?></legend>
+                        <?php foreach ($groups as $code => $rates): ?>
+                            <p class="mt-2 text-sm font-medium text-gray-700"><?= $this->escapeHtml($this->getCarrierName($code)) ?></p>
+                            <ul class="mt-1 space-y-1">
+                                <?php foreach ($rates as $rate): ?>
+                                    <li>
+                                        <?php if ($rate->getErrorMessage()): ?>
+                                            <p class="text-red-800"><?= $this->escapeHtml($rate->getCarrierTitle()) ?>: <?= $this->escapeHtml($rate->getErrorMessage()) ?></p>
+                                        <?php else: ?>
+                                            <?php
+                                            $id = 's_method_' . $addressId . '_' . $rate->getCode();
+                                            $excl = $this->getShippingPrice($address, $rate->getPrice(), $tax->displayShippingPriceIncludingTax());
+                                            $incl = $this->getShippingPrice($address, $rate->getPrice(), true);
+                                            ?>
+                                            <label for="<?= $this->escapeHtml($id) ?>" class="flex min-h-6 items-center gap-2">
+                                                <input class="checkbox shrink-0" type="radio" id="<?= $this->escapeHtml($id) ?>" name="shipping_method[<?= $addressId ?>]" value="<?= $this->escapeHtml($rate->getCode()) ?>" required
+                                                       <?= $rate->getCode() === $this->getAddressShippingMethod($address) || (count($groups) === 1 && count($rates) === 1) ? 'checked' : '' ?>>
+                                                <?= $this->escapeHtml($rate->getMethodTitle()) ?> <?= $excl ?>
+                                                <?php if ($tax->displayShippingBothPrices() && $incl != $excl): ?>(<?= $this->__('Incl. Tax') ?> <?= $incl ?>)<?php endif ?>
+                                            </label>
+                                        <?php endif ?>
+                                    </li>
+                                <?php endforeach ?>
+                            </ul>
+                        <?php endforeach ?>
+                    </fieldset>
+                <?php endif ?>
+            </div>
+            <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-4">
+                    <h3 class="font-bold"><?= $this->__('Items') ?></h3>
+                    <a href="<?= $this->escapeHtml($this->getItemsEditUrl($address)) ?>" class="tap-target"><?= $this->__('Edit Items') ?></a>
+                </div>
+                <ul class="mt-2 space-y-3">
+                    <?php foreach ($this->getAddressItems($address) as $item): ?>
+                        <li class="flex justify-between gap-4"><div><?= $this->getItemHtml($item->getQuoteItem()) ?></div><span class="shrink-0"><?= $this->__('Qty') ?>: <?= (float) $item->getQty() ?></span></li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+        </section>
+    <?php endforeach ?>
+    <?= $this->getChildHtml('checkout_billing_items') ?>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Select Addresses') ?></a>
+        <button type="submit" class="btn"><?= $this->__('Continue to Billing Information') ?></button>
+    </div>
+</form>

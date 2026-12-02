@@ -1,0 +1,48 @@
+<?php
+/**
+ * My Downloadable Products: links from the customer's orders, with the downloads left.
+ *
+ * @var Mage_Downloadable_Block_Customer_Products_List $this
+ */
+$items = $this->getItems();
+$h = Mage::helper('downloadable');
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+?>
+<h1 class="text-3xl font-bold"><?= $h->__('My Downloadable Products') ?></h1>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<?php if (count($items)): ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="downloadable-caption" tabindex="0">
+        <table class="w-full min-w-xl border-collapse">
+            <caption id="downloadable-caption" class="sr-only"><?= $h->__('My Downloadable Products') ?></caption>
+            <thead>
+                <tr>
+                    <?php foreach (['Title' => 'left', 'Order #' => 'left', 'Date' => 'left', 'Status' => 'left', 'Remaining Downloads' => 'right'] as $label => $align): ?>
+                        <th scope="col" class="px-3 py-2 text-<?= $align ?> text-sm font-bold"><?= $h->__($label) ?></th>
+                    <?php endforeach ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($items as $item): ?>
+                    <?php $purchased = $item->getPurchased() ?>
+                    <tr>
+                        <th scope="row" class="<?= $cell ?> text-left font-normal">
+                            <span class="font-bold"><?= $this->escapeHtml($purchased->getProductName()) ?></span>
+                            <a href="<?= $this->escapeHtml($this->getDownloadUrl($item)) ?>" class="tap-target block"<?= $this->getIsOpenInNewWindow() ? ' target="_blank"' : '' ?>>
+                                <?= $this->escapeHtml($item->getLinkTitle()) ?>
+                                <span class="sr-only"> (<?= $h->__('Start Download') ?><?= $this->getIsOpenInNewWindow() ? ', ' . $this->__('opens in a new window') : '' ?>)</span>
+                            </a>
+                        </th>
+                        <td class="<?= $cell ?>"><a href="<?= $this->escapeHtml($this->getOrderViewUrl($purchased->getOrderId())) ?>" class="tap-target"><?= $this->escapeHtml($purchased->getOrderIncrementId()) ?><span class="sr-only"> (<?= $h->__('View Order') ?>)</span></a></td>
+                        <td class="<?= $cell ?> whitespace-nowrap"><?= $this->formatDate($purchased->getCreatedAt()) ?></td>
+                        <td class="<?= $cell ?>"><?= $h->__(ucfirst((string) $item->getStatus())) ?></td>
+                        <td class="<?= $cell ?> text-right"><?= $this->getRemainingDownloads($item) ?></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->getChildHtml('pager') ?>
+<?php else: ?>
+    <p><?= $h->__('You have not purchased any downloadable products yet.') ?></p>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

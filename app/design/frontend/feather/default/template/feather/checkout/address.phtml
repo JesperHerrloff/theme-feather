@@ -46,6 +46,10 @@ $isBilling = $type === 'billing';
                 <label for="billing:email" class="block font-medium"><?= $this->__('Email Address') ?> <?= $star ?></label>
                 <input id="billing:email" type="email" name="billing[email]" value="<?= $this->escapeHtml($address->getEmail()) ?>" autocomplete="email" required class="field">
             </div>
+            <?php $quote = $this->getQuote() ?>
+            <?= $this->getLayout()->createBlock('core/template')->setTemplate('feather/customer/widgets.phtml')
+                ->setObject(new Varien_Object(['dob' => $quote->getCustomerDob(), 'taxvat' => $quote->getCustomerTaxvat(), 'gender' => $quote->getCustomerGender()]))
+                ->setIdFormat('billing:%s')->setNameFormat('billing[%s]')->toHtml() ?>
         <?php endif ?>
         <?= $fields->toHtml() ?>
         <?php if ($loggedIn): ?>
@@ -69,6 +73,17 @@ $isBilling = $type === 'billing';
                 <input id="billing:confirm_password" type="password" name="billing[confirm_password]" autocomplete="new-password" required class="field">
             </div>
         </fieldset>
+    <?php endif ?>
+
+    <?php if ($isBilling && !$loggedIn): ?>
+        <?php foreach (['guest' => 'feather.captcha.guest', 'register' => 'feather.captcha.register'] as $method => $child): ?>
+            <?php if ($html = $this->getChildHtml($child)): ?>
+                <fieldset x-show="method === '<?= $method ?>'" :disabled="method !== '<?= $method ?>'">
+                    <legend class="sr-only"><?= $this->__('Captcha') ?></legend>
+                    <?= $html ?>
+                </fieldset>
+            <?php endif ?>
+        <?php endforeach ?>
     <?php endif ?>
 
     <?php if ($isBilling && $this->canShip()): ?>

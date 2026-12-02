@@ -58,19 +58,19 @@ Feather requires `magento-hackathon/magento-composer-installer`, which OpenMage 
 
 The pages are listed in `config.xml` under `default/feather/supported`.
 
-- **Catalog:** home, CMS page, 404, category, search, product page, product reviews, compare.
-- **Product types:** simple, virtual, configurable, grouped, bundle and downloadable, with all custom option types.
-- **Customer:** login, registration, password reset, dashboard, account information, address book, newsletter, orders (with invoices, shipments and credit memos), my reviews, wishlist (also shared).
-- **Checkout:** cart, onepage checkout (guest, register and logged in), success and failure.
+- **Catalog:** home, CMS page, 404 (also the built-in home and 404 when no CMS page is set), category, search, advanced search, popular search terms, site map (list or tree), product page with tags, image gallery window, product reviews, compare, all tags and the products with a tag, RSS feed list.
+- **Product types:** simple, virtual, configurable, grouped, bundle and downloadable, with all custom option types. The product page also edits cart items (`checkout/cart/configure`) and wishlist items (`wishlist/index/configure`).
+- **Customer:** login, registration, password reset, resend confirmation link, dashboard, account information, address book, newsletter, orders (with invoices, shipments and credit memos), my reviews, my tags, wishlist (also shared), downloadable products, billing agreements, recurring profiles, my applications (OAuth tokens). Date of birth, gender and tax/VAT number are shown when they're turned on, and captchas when required.
+- **Orders and Returns:** the guest order lookup and the guest's order, invoices, shipments and credit memos.
+- **Print and popups:** print pages for orders, invoices, shipments and credit memos (customer and guest), shipment tracking.
+- **Checkout:** cart, onepage checkout (guest, register and logged in), multishipping (Checkout with Multiple Addresses), success and failure.
 - **Contact.**
 
 All other pages fall back to the package set under System > Configuration > Design > Feather, which is rwd/default by default. Pages that fall back include:
 
-- Print pages (orders, invoices, shipments, credit memos), multishipping and the PayPal Express review page.
-- Send to a friend, the site map, recurring profiles, billing agreements and downloadable products in the account.
-- Configuring a wishlist item (`wishlist/index/configure`).
-- Registration, account information and checkout when date of birth, gender or tax/VAT number is shown.
-- Onepage checkout when a payment method outside `feather/supported/payment_methods` is active. Feather has forms for check/money order, purchase order, bank transfer, cash on delivery, zero subtotal and PayPal Website Payments Standard. Any other method's form is written for Prototype, so the whole checkout uses the fallback theme instead of a broken step.
+- The PayPal Express review page, PayPal's hosted payment frames and 3-D Secure.
+- The OAuth authorize pages a third-party application sends the customer to.
+- Onepage and multishipping checkout when a payment method outside `feather/supported/payment_methods` is active. Feather has forms for check/money order, purchase order, bank transfer, cash on delivery, zero subtotal and PayPal Website Payments Standard. Any other method's form is written for Prototype, so the whole checkout uses the fallback theme instead of a broken step.
 
 The fallback is decided in two places, before any layout file or template is looked up:
 
@@ -105,11 +105,14 @@ To find base/default templates rendered on Feather pages, which are usually writ
   - Shared component classes (`btn`, `field`, `tap-target`, ...) are `@utility` and only emitted in bundles that use them.
   - The layer order is set explicitly (`@layer theme, base, utilities`), so classes win over the reset.
 - **JS.**
-  - Alpine 3 is bundled per page type by esbuild: `default` (menu), `category` (plus filters), `product` (plus gallery, price and the product type components), `customer` (address forms) and `checkout` (steps and address forms). The checkout bundle is about 21 KB gzip, its CSS about 4 KB.
+  - Alpine 3 is bundled per page type by esbuild: `default` (menu), `category` (plus filters), `product` (plus gallery, price and the product type components), `customer` (address forms), `checkout` (steps and address forms) and `print` (print and close buttons). The checkout bundle is about 21 KB gzip, its CSS about 4 KB.
   - The components are in `src/js/components/`.
   - An inline script in the head swaps `no-js` for `js` on `<html>`, and the `js:`/`no-js:` variants hide things only when JS is running. Without JS, the menu and filters are visible and the forms still post as usual.
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
 - **Prices.** The `featherPrice` store (`src/js/components/price.js`) adds up the parts a product page sets: configurable options, custom options, downloadable links and bundle selections. Tier prices are shown but not used in the live total, as in core's bundle price.
+- **Date of birth.** Core reads `dob` as one field in the locale's date format. Feather shows day, month and year fields in the locale's order, and an observer (`controller_action_predispatch` of registration, account edit and the checkout's billing step) puts them together into `dob` in that format before core reads it.
+- **Captcha.** The captcha template reloads the image with `fetch` to core's refresh action. In the checkout, the billing step has the guest and the register captcha, and only the one for the chosen method is shown and sent; a failed order reloads it.
+- **Print pages** use the `print` bundle: no header or footer, Print and Close buttons, and the print dialog opens once on load.
 - **Checkout.** `featherCheckout` posts each step's form with `fetch` to core's `OnepageController` save actions and puts the HTML they answer with (shipping methods, payment methods, review) into the next step. Checkout needs JS, as in core. The checkout's blocks have their own names (`feather.checkout.*`), so extensions that add to core's checkout blocks add nothing to it. Gift messages are supported.
 
 ### CSP
@@ -132,7 +135,7 @@ Standard Alpine evaluates expressions with `new Function` and needs `unsafe-eval
 - Checkout: each step is a `section` with an `h2`. The new step's heading gets focus, so screen reader users hear where they are. Errors are shown in the step's alert region and get focus. Finished steps show a summary and an Edit button that names the step.
 - Tables (compare, grouped products, order items, checkout review) have a caption or header cells with `scope`. Wide tables are in a focusable scroll region.
 
-`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, the page without JS, the customer account, reviews, wishlist, compare, custom options and the price, all product types to the cart, and three orders through the checkout (guest, registering, logged in) with axe on every step.
+`npm run test:a11y` runs axe-core (WCAG 2.0, 2.1 and 2.2, A and AA) on all page types, on mobile and desktop and on the cart with an item. It also runs keyboard and function tests: skip link, menu with Escape, filters, configurable product to cart, the page without JS, the customer account, reviews, wishlist, compare, custom options and the price, all product types to the cart, three orders through the checkout (guest, registering, logged in) with axe on every step, the guest finding that order and printing it, the account extras (downloads, agreements, profiles, applications), tags, editing a cart and a wishlist item, and two orders through multishipping. Tags and multishipping are skipped when they're off (Mage_Tag output is disabled and multishipping is off in a fresh OpenMage).
 
 The tests need two products the sample data doesn't have. Create them from the OpenMage root:
 
@@ -141,7 +144,7 @@ php path/to/feather/tests/fixtures/custom-options.php     # SKU feather-options,
 php path/to/feather/tests/fixtures/checkout-product.php   # SKU feather-checkout, without stock management
 ```
 
-`node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`). axe finds only part of what WCAG covers. Test these by hand before production:
+`node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`, `extras`). axe finds only part of what WCAG covers. Test these by hand before production:
 
 - Screen reader (VoiceOver, NVDA).
 - 400 % zoom (1.4.10).
@@ -164,11 +167,13 @@ A new template has to be covered by an `@source` in the bundle that renders it. 
 Pitfalls:
 
 - Templates run inside `Mage_Core_Block_Template::fetchView()`, so their variables share its scope. A template variable named `$hints` makes core print an extra `</div>` after the block (it's core's template-hints flag), and `$directOutput` is also taken.
+- Over plain http, Orders and Returns doesn't get past the lookup: OpenMage sends the `guest-view` cookie as `Secure`, so the browser drops it. Test it over https (the test suite sets the cookie by hand).
 - JSON in an Alpine attribute must not contain a URL with `___SID`: core's `sessionUrlVar` cuts it out together with the `&quot;` that follows it. Build such URLs with `'_nosid' => true`, or put the JSON in a `<script type="application/json">`.
 
 ## Not done yet
 
 - The pages listed under "Which pages use Feather" as falling back.
+- Related products, up-sells, cross-sells and price/stock alerts on the product and cart pages.
 - Colour swatches are shown as plain options.
 - Email templates use base/default. They're rendered in the frontend design but aren't pages, so `feather.log` doesn't list them.
 - The translation files (`app/locale/*/CtrlGuru_Feather.csv`) are empty. The texts mostly use core translations.

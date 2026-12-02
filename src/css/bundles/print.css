@@ -1,0 +1,10 @@
+/* Print pages: orders, invoices, shipments and credit memos. */
+@import "../base.css";
+@source "../../../app/design/frontend/feather/default/template/page/print.phtml";
+@source "../../../app/design/frontend/feather/default/template/sales";
+@source "../../../app/design/frontend/feather/default/template/feather/sales";
+@source "../../../app/design/frontend/feather/default/template/tax";
+@source "../../../app/design/frontend/feather/default/template/payment";
+@source "../../../app/design/frontend/feather/default/template/page/popup.phtml";
+@source "../../../app/design/frontend/feather/default/template/shipping";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/gallery.phtml";

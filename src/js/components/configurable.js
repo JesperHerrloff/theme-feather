@@ -3,7 +3,8 @@
  *
  * The configuration is the core block's getJsonConfig() (which Product.Config in core uses), printed
  * as JSON in the template. An option is disabled if no product has it together with the earlier
- * choices. The choices' price increments go to the featherPrice store.
+ * choices. The choices' price increments go to the featherPrice store. When a cart or wishlist item
+ * is edited, core puts its choices in defaultValues.
  */
 export default (productId) => ({
   config: null,
@@ -13,7 +14,9 @@ export default (productId) => ({
     const el = document.getElementById(`configurable-config-${productId}`);
     if (!el) return;
     this.config = JSON.parse(el.textContent);
-    for (const id of this.config.order) this.selected[id] = '';
+    const defaults = this.config.defaultValues ?? {};
+    for (const id of this.config.order) this.selected[id] = defaults[id] != null ? String(defaults[id]) : '';
+    if (Object.keys(defaults).length) this.updatePrice();
   },
 
   option(attributeId, optionId) {

@@ -1,0 +1,24 @@
+<?php
+/**
+ * Root template for pages opened in a new window, like shipment tracking: the content and a
+ * Close Window button (js/print.js), without header, menu or footer.
+ *
+ * @var Mage_Page_Block_Html $this
+ */
+?>
+<!doctype html>
+<html lang="<?= $this->escapeHtml($this->getLang()) ?>" class="no-js">
+<head>
+<?= $this->getChildHtml('head') ?>
+</head>
+<body class="bg-white text-gray-900 antialiased">
+<main id="main" class="mx-auto max-w-3xl space-y-6 p-6">
+    <?= $this->getChildHtml('global_messages') ?>
+    <?= $this->getChildHtml('content') ?>
+    <div class="hidden js:flex">
+        <button type="button" class="btn-secondary" data-print-action="close"><?= $this->__('Close Window') ?></button>
+    </div>
+</main>
+<?= $this->getAbsoluteFooter() ?>
+</body>
+</html>

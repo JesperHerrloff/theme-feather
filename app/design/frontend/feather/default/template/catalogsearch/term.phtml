@@ -1,0 +1,15 @@
+<?php
+/**
+ * Popular search terms as a cloud: more popular terms are larger.
+ *
+ * @var Mage_CatalogSearch_Block_Term $this
+ */
+$tags = $this->getTerms();
+$url = fn($term) => $this->getSearchUrl($term);
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Popular Search Terms') ?></h1>
+<?php if (count($tags)): ?>
+    <div class="mt-4"><?php include Mage::getDesign()->getTemplateFilename('feather/tag/cloud.phtml') ?></div>
+<?php else: ?>
+    <p class="mt-4"><?= $this->__('There are no search terms available.') ?></p>
+<?php endif ?>

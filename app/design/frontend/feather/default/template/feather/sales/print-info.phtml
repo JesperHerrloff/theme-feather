@@ -1,0 +1,35 @@
+<?php
+/**
+ * Addresses and methods at the top of a printed order, invoice, shipment or credit memo.
+ * Set $order, and optionally $shippingHtml (a shipment's own address) and $payment (false to leave it out).
+ *
+ * @var Mage_Core_Block_Template $this
+ * @var Mage_Sales_Model_Order $order
+ */
+$shippingHtml = $shippingHtml ?? ($order->getIsVirtual() ? '' : $order->getShippingAddress()->format('html'));
+$payment = $payment ?? true;
+?>
+<div class="grid gap-4 sm:grid-cols-2 print:grid-cols-2">
+    <?php if ($shippingHtml): ?>
+        <div>
+            <h3 class="font-bold"><?= $this->__('Shipping Address') ?></h3>
+            <address class="not-italic"><?= $shippingHtml ?></address>
+        </div>
+    <?php endif ?>
+    <div>
+        <h3 class="font-bold"><?= $this->__('Billing Address') ?></h3>
+        <address class="not-italic"><?= $order->getBillingAddress()->format('html') ?></address>
+    </div>
+    <?php if (!$order->getIsVirtual()): ?>
+        <div>
+            <h3 class="font-bold"><?= $this->__('Shipping Method') ?></h3>
+            <p><?= $this->escapeHtml($order->getShippingDescription()) ?></p>
+        </div>
+    <?php endif ?>
+    <?php if ($payment): ?>
+        <div>
+            <h3 class="font-bold"><?= $this->__('Payment Method') ?></h3>
+            <div><?= $this->getPaymentInfoHtml() ?></div>
+        </div>
+    <?php endif ?>
+</div>

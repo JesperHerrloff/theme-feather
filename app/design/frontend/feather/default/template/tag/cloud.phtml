@@ -1,0 +1,15 @@
+<?php
+/**
+ * All tags in the store.
+ *
+ * @var Mage_Tag_Block_All $this
+ */
+$tags = $this->getTags();
+$url = static fn($tag) => $tag->getTaggedProductsUrl();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('All Tags') ?></h1>
+<?php if (count($tags)): ?>
+    <div class="mt-4"><?php include Mage::getDesign()->getTemplateFilename('feather/tag/cloud.phtml') ?></div>
+<?php else: ?>
+    <p class="mt-4"><?= $this->__('There are no tags available.') ?></p>
+<?php endif ?>

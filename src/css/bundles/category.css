@@ -11,3 +11,8 @@
 @source "../../js/components/disclosure.js";
 @source "../../../app/design/frontend/feather/default/template/configurableswatches";
 @source "../../../app/design/frontend/feather/default/template/bundle";
+@source "../../../app/design/frontend/feather/default/template/tag/cloud.phtml";
+@source "../../../app/design/frontend/feather/default/template/feather/tag";
+@source "../../../app/design/frontend/feather/default/template/catalogsearch";
+@source "../../../app/design/frontend/feather/default/template/catalog/seo";
+@source "../../../app/design/frontend/feather/default/template/page/template";

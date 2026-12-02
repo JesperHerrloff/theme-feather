@@ -1,0 +1,13 @@
+<?php
+/**
+ * Tax/VAT number of the customer.
+ *
+ * @var Mage_Customer_Block_Widget_Taxvat $this
+ */
+$id = $this->getFieldId('taxvat');
+?>
+<div>
+    <label for="<?= $this->escapeHtml($id) ?>" class="block font-medium"><?= $this->__('Tax/VAT number') ?><?= $this->isRequired() ? ' <span aria-hidden="true">*</span>' : '' ?></label>
+    <input id="<?= $this->escapeHtml($id) ?>" type="text" name="<?= $this->escapeHtml($this->getFieldName('taxvat')) ?>" value="<?= $this->escapeHtml($this->getTaxvat()) ?>"
+           maxlength="255" autocomplete="off" class="field"<?= $this->isRequired() ? ' required' : '' ?>>
+</div>

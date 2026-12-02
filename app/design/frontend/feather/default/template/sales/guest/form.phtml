@@ -1,0 +1,44 @@
+<?php
+/**
+ * Orders and Returns: a guest finds an order by its number, the billing last name and either
+ * the email address or the billing ZIP code. Without JS both of the last two are shown; the
+ * controller reads the one oar_type names.
+ *
+ * @var Mage_Sales_Block_Widget_Guest_Form $this
+ */
+$h = Mage::helper('sales');
+$star = ' <span aria-hidden="true">*</span>';
+?>
+<h1 class="text-3xl font-bold"><?= $h->__('Orders and Returns') ?></h1>
+<form action="<?= $this->escapeHtml($this->getActionUrl()) ?>" method="post" class="mt-6 max-w-xl space-y-4" x-data="{ type: 'email' }">
+    <?= $this->getBlockHtml('formkey') ?>
+    <fieldset class="space-y-4">
+        <legend class="text-xl font-bold"><?= $h->__('Order Information') ?></legend>
+        <div>
+            <label for="oar_order_id" class="block font-medium"><?= $h->__('Order ID') ?><?= $star ?></label>
+            <input id="oar_order_id" type="text" name="oar_order_id" required class="field">
+        </div>
+        <p id="oar-hint" class="text-sm text-gray-700"><?= $h->__('Enter the billing last name and email/ZIP as in the order billing address') ?>.</p>
+        <div>
+            <label for="oar_billing_lastname" class="block font-medium"><?= $h->__('Billing Last Name') ?><?= $star ?></label>
+            <input id="oar_billing_lastname" type="text" name="oar_billing_lastname" autocomplete="family-name" required aria-describedby="oar-hint" class="field">
+        </div>
+        <div>
+            <label for="oar_type" class="block font-medium"><?= $h->__('Find Order By:') ?></label>
+            <select id="oar_type" name="oar_type" x-model="type" class="field">
+                <option value="email"><?= $h->__('Email Address') ?></option>
+                <option value="zip"><?= $h->__('ZIP Code') ?></option>
+            </select>
+        </div>
+        <div x-show="type === 'email'">
+            <label for="oar_email" class="block font-medium"><?= $h->__('Email Address') ?><?= $star ?></label>
+            <input id="oar_email" type="email" name="oar_email" autocomplete="email" class="field" :disabled="type !== 'email'" :required="type === 'email'">
+        </div>
+        <div x-show="type === 'zip'" x-cloak>
+            <label for="oar_zip" class="block font-medium"><?= $h->__('Billing ZIP Code') ?><?= $star ?></label>
+            <input id="oar_zip" type="text" name="oar_zip" autocomplete="postal-code" class="field" :disabled="type !== 'zip'" :required="type === 'zip'">
+        </div>
+    </fieldset>
+    <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $h->__('Required Fields') ?></p>
+    <button type="submit" class="btn"><?= $h->__('Continue') ?></button>
+</form>

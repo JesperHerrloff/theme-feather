@@ -47,6 +47,15 @@ const PAGES = [
   ['Forgot password', '/customer/account/forgotpassword/'],
   ['Contact', '/contacts/'],
   ['404', '/does-not-exist'],
+  ['Advanced search', '/catalogsearch/advanced/'],
+  ['Advanced search result', '/catalogsearch/advanced/result/?name=shirt'],
+  ['Popular search terms', '/catalogsearch/term/popular/'],
+  ['Site map, categories', '/catalog/seo_sitemap/category/'],
+  ['Site map, products', '/catalog/seo_sitemap/product/'],
+  ['Image gallery', '/catalog/product/gallery/id/337/'],
+  ['All tags', '/tag/list/'],
+  ['Orders and Returns', '/sales/guest/form/'],
+  ['Resend confirmation link', '/customer/account/confirmation/'],
 ];
 const VIEWS = { mobile: devices['Pixel 7'], desktop: { viewport: { width: 1366, height: 900 } } };
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -477,7 +486,9 @@ async function checkoutTests(browser) {
   page.url().includes('/success') && /Your order # is/.test(main) ? ok('order placed, success page shows the number') : fail(`place order: ${page.url()}`);
   (await isFeather(page)) ? ok('success page renders with Feather') : fail('success page: fallback theme');
   await audit(page, 'Checkout success');
+  const orderNumber = (main.match(/Your order # is:?\s*(\d+)/) || [])[1];
   if (errors.length) fail(`checkout: JS errors: ${errors.join('; ')}`);
+  if (orderNumber) await guestOrderTests(browser, orderNumber);
   await context.close();
 
   await registeredCheckout(browser);
@@ -552,8 +563,178 @@ async function registeredCheckout(browser) {
   await context.close();
 }
 
+// Orders and Returns: a guest finds the order placed by checkoutTests, then the print pages.
+async function guestOrderTests(browser, orderNumber) {
+  console.log('\nOrders and Returns (guest)');
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', '/sales/guest/form/', errors);
+  await page.fill('#oar_order_id', orderNumber);
+  await page.fill('#oar_billing_lastname', 'Guest');
+  await page.fill('#oar_email', 'feather-guest@example.com');
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/sales/guest/view')),
+    page.getByRole('button', { name: 'Continue' }).click(),
+  ]);
+  await page.waitForLoadState('load');
+  // OpenMage sends the guest-view cookie as Secure; over plain http (a lab) the browser drops it.
+  const cookie = (await response.headersArray()).find((h) => h.name.toLowerCase() === 'set-cookie' && h.value.startsWith('guest-view='));
+  if (cookie && !BASE.startsWith('https:')) await context.addCookies([{ name: 'guest-view', value: cookie.value.split(';')[0].slice(11), url: BASE }]);
+  await page.goto(`${BASE}/sales/guest/view/`);
+  (await page.getByText(`Order #${orderNumber}`).count()) && (await isFeather(page))
+    ? ok('the guest finds the order') : fail(`guest order lookup: ${page.url()}`);
+  await audit(page, 'Guest order view');
+  await context.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.goto(`${BASE}/sales/guest/print/`);
+  await page.waitForTimeout(300);
+  (await isFeather(page)) && (await page.evaluate(() => window.__printed)) === 1
+    ? ok('the print page opens the print dialog once') : fail(`print page: printed ${await page.evaluate(() => window.__printed)} times`);
+  await audit(page, 'Guest order print');
+  if (errors.length) fail(`guest order: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
+// Pages that are off or empty in a fresh store: account extras, tags, editing cart and wishlist
+// items, multishipping. Parts that depend on store settings are skipped when they are off.
+async function extrasTests(browser) {
+  console.log('\nAccount extras, tags, editing items, multishipping');
+  const errors = [];
+  const { context, page } = await open(browser, 'desktop', '/customer/account/create/', errors);
+  const go = async (path) => { await page.goto(BASE + path); await page.waitForTimeout(150); };
+  const check = async (name) => {
+    if (!(await isFeather(page))) fail(`${name}: rendered with the fallback theme`);
+    await audit(page, name);
+  };
+  const status = async () => (await page.locator('[role=status],[role=alert]').allInnerTexts()).join(' ');
+  const password = `Feather-${randomUUID()}`;
+  await page.fill('#firstname', 'Extra');
+  await page.fill('#lastname', 'Pages');
+  await page.fill('#email_address', `feather-extras-${Date.now()}@example.com`);
+  await page.fill('#password', password);
+  await page.fill('#confirmation', password);
+  await page.getByRole('button', { name: 'Register' }).click();
+  await page.waitForLoadState('load');
+
+  for (const [name, path] of [['My downloadable products', '/downloadable/customer/products/'], ['Billing agreements', '/sales/billing_agreement/'],
+    ['Recurring profiles', '/sales/recurring_profile/'], ['My applications', '/oauth/customer_token/'], ['My tags (none)', '/tag/customer/']]) {
+    await go(path);
+    await check(name);
+  }
+
+  // Tags (Mage_Tag output is off in a fresh OpenMage).
+  await go('/catalog/product/view/id/337');
+  if (await page.locator('#productTagName').count()) {
+    const tag = `feather${Date.now() % 100000}`;
+    await page.fill('#productTagName', tag);
+    await page.getByRole('button', { name: 'Add Tags' }).click();
+    await page.waitForLoadState('load');
+    /moderation|added/i.test(await status()) ? ok('a tag is added from the product page') : fail(`adding a tag: ${await status()}`);
+    await go('/tag/customer/');
+    await check('My tags');
+    await page.locator('main a', { hasText: tag }).click();
+    await page.waitForLoadState('load');
+    (await page.getByText('Aviator Sunglasses').count()) ? ok('the tag lists the tagged product') : fail(`tag view: ${page.url()}`);
+    await check('My tag');
+    page.once('dialog', (d) => d.accept());
+    await page.getByRole('link', { name: /^Delete/ }).click();
+    await page.waitForLoadState('load');
+    /deleted/i.test(await status()) ? ok('the tag is deleted after confirming') : fail(`deleting the tag: ${await status()}`);
+  } else ok('tags skipped: Mage_Tag output is disabled');
+
+  // Editing a cart item: the product page with the item's choices, posting to updateItemOptions.
+  const chooseAll = async () => {
+    for (const select of await page.locator('select[name^="super_attribute"]').all()) {
+      await select.selectOption(await select.evaluate((s) => [...s.options].find((o) => o.value && !o.disabled)?.value));
+    }
+    return page.evaluate(() => [...document.querySelectorAll('select[name^="super_attribute"]')].map((s) => s.value).join());
+  };
+  await go('/catalog/product/view/id/402');
+  const chosen = await chooseAll();
+  await page.fill('#qty', '2');
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  await go('/checkout/cart/');
+  await page.getByRole('link', { name: /^Edit/ }).first().click();
+  await page.waitForLoadState('load');
+  const preset = await page.evaluate(() => [...document.querySelectorAll('select[name^="super_attribute"]')].map((s) => s.value).join());
+  preset === chosen && (await page.inputValue('#qty')) === '2' ? ok('editing a cart item shows its options and qty') : fail(`cart item edit: ${preset} vs ${chosen}`);
+  await check('Edit cart item');
+  await page.fill('#qty', '3');
+  await page.getByRole('button', { name: 'Update Cart' }).click();
+  await page.waitForLoadState('load');
+  /updated/.test(await status()) && (await page.locator('input[name$="[qty]"]').first().inputValue()) === '3'
+    ? ok('Update Cart saves the item') : fail(`update cart item: ${page.url()} ${await status()}`);
+  // Empty the cart, so the multishipping orders below don't use up the sample product's stock.
+  await page.getByRole('link', { name: /^Remove/ }).first().click();
+  await page.waitForLoadState('load');
+
+  // Editing a wishlist item.
+  await go('/catalog/product/view/id/402');
+  await chooseAll();
+  await page.getByRole('button', { name: 'Add to Wishlist' }).click();
+  await page.waitForLoadState('load');
+  await page.getByRole('link', { name: /^Edit/ }).first().click();
+  await page.waitForLoadState('load');
+  await check('Edit wishlist item');
+  await page.getByRole('button', { name: 'Update Wishlist' }).click();
+  await page.waitForLoadState('load');
+  /updated in your wishlist/.test(await status()) ? ok('Update Wishlist saves the item') : fail(`update wishlist item: ${await status()}`);
+
+  // Multishipping (Checkout with Multiple Addresses is off in a fresh OpenMage).
+  await go(CHECKOUT_PRODUCT);
+  await page.fill('#qty', '2');
+  await page.getByRole('button', { name: 'Add to Cart' }).click();
+  await page.waitForLoadState('load');
+  await go('/checkout/cart/');
+  const multi = page.getByRole('link', { name: 'Checkout with Multiple Addresses' });
+  if (await multi.count()) {
+    await multi.click();
+    await page.waitForLoadState('load');
+    const saveAddress = async (street) => {
+      await page.fill('#telephone', '5550100');
+      await page.fill('#street1', street);
+      await page.fill('#city', 'Austin');
+      await page.selectOption('#country_id', 'US');
+      await page.selectOption('#region_id', { label: 'Texas' });
+      await page.fill('#postcode', '73301');
+      await page.getByRole('button', { name: /Save Address/ }).click();
+      await page.waitForLoadState('load');
+    };
+    await check('Multishipping, new address');
+    await saveAddress('First Street 1');
+    await page.getByRole('button', { name: 'Enter a New Address' }).click();
+    await page.waitForLoadState('load');
+    await saveAddress('Second Street 2');
+    await check('Multishipping, addresses');
+    const last = page.locator('main tbody select').last();
+    await last.selectOption(await last.evaluate((s) => [...s.options].find((o) => o.value !== s.value).value));
+    await page.getByRole('button', { name: 'Continue to Shipping Information' }).click();
+    await page.waitForLoadState('load');
+    (await page.getByRole('heading', { name: /Address 2 of 2/ }).count()) ? ok('multishipping: items go to two addresses') : fail(`multishipping addresses: ${await status()}`);
+    await check('Multishipping, shipping');
+    for (const group of await page.locator('main fieldset').all()) {
+      if (!(await group.locator('input:checked').count())) await group.locator('input[type=radio]').first().check();
+    }
+    await page.getByRole('button', { name: 'Continue to Billing Information' }).click();
+    await page.waitForLoadState('load');
+    await check('Multishipping, billing');
+    const radio = page.locator('input[type=radio][name="payment[method]"]');
+    if (await radio.count()) await radio.first().check();
+    await page.getByRole('button', { name: 'Continue to Review Your Order' }).click();
+    await page.waitForLoadState('load');
+    await check('Multishipping, review');
+    for (const box of await page.locator('input[name^="agreement"]').all()) await box.check();
+    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.waitForLoadState('load');
+    (await page.locator('main a[href*="sales/order/view"]').count()) === 2 ? ok('multishipping: two orders placed') : fail(`multishipping: ${page.url()} ${await status()}`);
+    await check('Multishipping, success');
+  } else ok('multishipping skipped: Checkout with Multiple Addresses is off');
+
+  if (errors.length) fail(`extras: JS errors: ${errors.join('; ')}`);
+  await context.close();
+}
+
 const browser = await chromium.launch();
-// --only=checkout,account runs just those groups (axe on PAGES is the group "pages").
+// --only=checkout,extras runs just those groups (axe on PAGES is the group "pages").
 const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const run = (group) => !only.length || only.includes(group);
 if (run('pages')) for (const view of Object.keys(VIEWS)) {
@@ -574,6 +755,7 @@ if (run('account')) await accountTests(browser);
 if (run('options')) await optionsTests(browser);
 if (run('types')) await productTypeTests(browser);
 if (run('checkout')) await checkoutTests(browser);
+if (run('extras')) await extrasTests(browser);
 await browser.close();
 
 console.log(failures ? `\n${failures} failures.` : '\nNo failures.');

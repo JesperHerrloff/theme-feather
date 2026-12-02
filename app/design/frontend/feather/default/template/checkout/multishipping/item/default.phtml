@@ -1,0 +1,17 @@
+<?php
+/**
+ * Product name and chosen options of an item in the multishipping steps.
+ *
+ * @var Mage_Checkout_Block_Cart_Item_Renderer $this
+ */
+?>
+<a href="<?= $this->escapeHtml($this->getProductUrl()) ?>" class="font-semibold"><?= $this->escapeHtml($this->getProductName()) ?></a>
+<?php if ($options = $this->getOptionList()): ?>
+    <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-sm text-gray-700">
+        <?php foreach ($options as $option): ?>
+            <?php $value = $this->getFormatedOptionValue($option) ?>
+            <dt><?= $this->escapeHtml($option['label']) ?>:</dt>
+            <dd><?= $value['value'] ?></dd>
+        <?php endforeach ?>
+    </dl>
+<?php endif ?>

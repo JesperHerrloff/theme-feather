@@ -1,7 +1,7 @@
 <?php
 /**
- * Registration. Feather does not support date of birth, gender, tax/VAT number or address fields yet;
- * if any of them is enabled the page falls back to the fallback theme (see Helper_Data).
+ * Registration. Date of birth, tax/VAT number and gender are shown when enabled, and the address
+ * fields when a layout sets setShowAddressFields(true) on the block, as in core.
  *
  * @var Mage_Customer_Block_Form_Register $this
  */
@@ -24,6 +24,7 @@ $required = ' <span aria-hidden="true">*</span>';
             <label for="email_address" class="block font-medium"><?= $this->__('Email Address') ?><?= $required ?></label>
             <input id="email_address" type="email" name="email" value="<?= $this->escapeHtml($data->getEmail()) ?>" autocomplete="email" required class="field">
         </div>
+        <?= $this->getLayout()->createBlock('core/template')->setTemplate('feather/customer/widgets.phtml')->setObject($data)->toHtml() ?>
         <?php if ($this->isNewsletterEnabled()): ?>
             <div class="flex items-center gap-2">
                 <input id="is_subscribed" type="checkbox" name="is_subscribed" value="1" class="checkbox"<?= $data->getIsSubscribed() ? ' checked' : '' ?>>
@@ -31,6 +32,17 @@ $required = ' <span aria-hidden="true">*</span>';
             </div>
         <?php endif ?>
     </fieldset>
+
+    <?php if ($this->getShowAddressFields()): ?>
+        <fieldset class="space-y-4">
+            <legend class="text-xl font-bold"><?= $this->__('Address Information') ?></legend>
+            <input type="hidden" name="create_address" value="1">
+            <input type="hidden" name="default_billing" value="1">
+            <input type="hidden" name="default_shipping" value="1">
+            <?= $this->getLayout()->createBlock('core/template')->setTemplate('feather/address/fields.phtml')
+                ->setAddress($this->getAddress()->addData($data->getData()))->toHtml() ?>
+        </fieldset>
+    <?php endif ?>
 
     <fieldset class="space-y-4">
         <legend class="text-xl font-bold"><?= $this->__('Login Information') ?></legend>
@@ -46,6 +58,7 @@ $required = ' <span aria-hidden="true">*</span>';
         </div>
     </fieldset>
 
+    <?= $this->getChildHtml('form.additional.info') ?>
     <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $this->__('Required Fields') ?></p>
     <div class="flex flex-wrap items-center gap-4">
         <button type="submit" class="btn"><?= $this->__('Register') ?></button>

@@ -1,0 +1,26 @@
+<?php
+/**
+ * Tags on the product page: the product's tags with how many products have each, and the form to
+ * add tags. Adding needs a customer account; core sends guests to the login page first.
+ *
+ * @var Mage_Tag_Block_Product_List $this
+ */
+?>
+<section id="product-tags" aria-labelledby="product-tags-heading" class="mt-12 space-y-4 border-t border-gray-200 pt-8">
+    <h2 id="product-tags-heading" class="text-2xl font-bold"><?= $this->__('Product Tags') ?></h2>
+    <?= $this->getChildHtml('list_before') ?>
+    <?php if ($this->getCount()): ?>
+        <h3 class="font-medium"><?= $this->__('Other people marked this product with these tags:') ?></h3>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+            <?= $this->renderTags('<li><a href="%1$s" class="tap-target">%2$s</a> (%3$s)</li>') ?>
+        </ul>
+    <?php endif ?>
+    <form action="<?= $this->escapeHtml($this->getFormAction()) ?>" method="get" class="max-w-md space-y-2">
+        <label for="productTagName" class="block font-medium"><?= $this->__('Add Your Tags:') ?></label>
+        <p id="productTagName-note" class="text-sm text-gray-700"><?= $this->__("Use spaces to separate tags. Use single quotes (') for phrases.") ?></p>
+        <div class="flex gap-2">
+            <input type="text" id="productTagName" name="productTagName" required aria-describedby="productTagName-note" class="field mt-0">
+            <button type="submit" class="btn shrink-0"><?= $this->__('Add Tags') ?></button>
+        </div>
+    </form>
+</section>

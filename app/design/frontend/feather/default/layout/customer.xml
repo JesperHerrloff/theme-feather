@@ -136,4 +136,50 @@
             <block type="customer/address_edit" name="customer_address_edit" template="customer/address/edit.phtml"/>
         </reference>
     </customer_address_form>
+
+    <!-- Resend the confirmation link, when accounts must be confirmed by email. -->
+    <customer_account_confirmation>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="core/template" name="accountConfirmation" template="customer/form/confirmation.phtml"/>
+        </reference>
+    </customer_account_confirmation>
+
+    <!-- Orders and Returns: guests find and view an order without an account. Layout from base sales.xml. -->
+    <sales_guest_form>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+    </sales_guest_form>
+    <sales_guest_view>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+    </sales_guest_view>
+    <sales_guest_invoice>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+    </sales_guest_invoice>
+    <sales_guest_shipment>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+    </sales_guest_shipment>
+    <sales_guest_creditmemo>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>customer</name></action>
+        </reference>
+    </sales_guest_creditmemo>
+    <!-- Shipment tracking, opened in a new window from the order pages. Layout from base shipping.xml. -->
+    <shipping_tracking_popup>
+        <reference name="head">
+            <action method="setFeatherBundle"><name>print</name></action>
+        </reference>
+    </shipping_tracking_popup>
 </layout>

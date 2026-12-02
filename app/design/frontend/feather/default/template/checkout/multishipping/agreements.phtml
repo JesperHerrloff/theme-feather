@@ -1,0 +1,25 @@
+<?php
+/**
+ * Terms and conditions in the multishipping review: inside the Place Order form, each checkbox required.
+ *
+ * @var Mage_Checkout_Block_Agreements $this
+ */
+$agreements = $this->getAgreements();
+if (!$agreements || !count($agreements)) {
+    return;
+}
+?>
+<div class="space-y-4">
+    <?php foreach ($agreements as $agreement): ?>
+        <?php $id = 'agreement-' . (int) $agreement->getId() ?>
+        <div class="space-y-2">
+            <div class="max-h-48 overflow-y-auto rounded border border-gray-300 p-3 text-sm" role="region" tabindex="0" aria-labelledby="<?= $id ?>-label">
+                <?= $agreement->getIsHtml() ? $agreement->getContent() : nl2br($this->escapeHtml($agreement->getContent())) ?>
+            </div>
+            <label for="<?= $id ?>" id="<?= $id ?>-label" class="flex min-h-6 items-center gap-2">
+                <input class="checkbox shrink-0" type="checkbox" id="<?= $id ?>" name="agreement[<?= (int) $agreement->getId() ?>]" value="1" required>
+                <?= $agreement->getIsHtml() ? $agreement->getCheckboxText() : $this->escapeHtml($agreement->getCheckboxText()) ?>
+            </label>
+        </div>
+    <?php endforeach ?>
+</div>

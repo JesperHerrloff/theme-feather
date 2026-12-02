@@ -1,0 +1,9 @@
+<?php
+/**
+ * Home page when no CMS page is set as the home page (Web > Default Pages).
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->escapeHtml(Mage::app()->getStore()->getFrontendName()) ?></h1>
+<p class="mt-4"><?= $this->__('There was no Home CMS page configured or found.') ?></p>

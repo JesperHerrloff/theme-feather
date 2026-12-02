@@ -6,6 +6,10 @@
  * configuration is printed as JSON for the featherPrice store (src/js/components/price.js),
  * which updates the shown price as options are chosen.
  *
+ * The same page edits a cart item (checkout/cart/configure: the form posts to updateItemOptions and
+ * the button says Update Cart) or a wishlist item (wishlist/index/configure: Update Wishlist). Core
+ * fills the product's preconfigured values, which the option templates read.
+ *
  * @var Mage_Catalog_Block_Product_View $this
  */
 $product = $this->getProduct();
@@ -14,6 +18,8 @@ $short = $product->getShortDescription() ? $output->productAttribute($product, $
 $canBuy = $product->isSaleable();
 $hasOptions = $canBuy && $this->hasOptions();
 $isGrouped = $product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_GROUPED;
+$editsCartItem = ($this->getSubmitRouteData()['route'] ?? '') === 'checkout/cart/updateItemOptions';
+$wishlistItem = Mage::registry('wishlist_item');
 if ($hasOptions) {
     $priceConfig = Mage::helper('core')->jsonDecode($this->getJsonConfig());
     $priceConfig['currency'] = Mage::app()->getStore()->getCurrentCurrencyCode();
@@ -66,7 +72,7 @@ if ($hasOptions) {
                                    value="<?= max(1, (int) $this->getProductDefaultQty()) ?>" class="field w-24">
                         </div>
                     <?php endif ?>
-                    <button type="submit" class="btn px-8"><?= $this->__('Add to Cart') ?></button>
+                    <button type="submit" class="btn px-8"><?= $editsCartItem ? $this->__('Update Cart') : $this->__('Add to Cart') ?></button>
                 </div>
             </form>
         <?php endif ?>
@@ -74,7 +80,11 @@ if ($hasOptions) {
         <?php
         // Wishlist: submits the product form to wishlist/index/add, so chosen options are kept
         // (formnovalidate: options are not required to save a product for later).
-        $wishlistUrl = $this->helper('wishlist')->isAllow() ? $this->helper('wishlist')->getAddUrl($product) : null;
+        $wishlistUrl = null;
+        if ($this->helper('wishlist')->isAllow()) {
+            $wishlistUrl = $wishlistItem ? $this->helper('wishlist')->getUpdateUrl($wishlistItem) : $this->helper('wishlist')->getAddUrl($product);
+        }
+        $wishlistLabel = $wishlistItem ? $this->__('Update Wishlist') : $this->__('Add to Wishlist');
         /** @var Mage_Catalog_Helper_Product_Compare $compare */
         $compare = $this->helper('catalog/product_compare');
         $compareCount = $compare->getItemCount();
@@ -82,9 +92,9 @@ if ($hasOptions) {
         ?>
         <div class="mt-2 flex flex-wrap gap-x-6">
             <?php if ($wishlistUrl && $canBuy): ?>
-                <button type="submit" form="product_addtocart_form" formaction="<?= $this->escapeHtml($wishlistUrl) ?>" formnovalidate class="<?= $linkClass ?>"><?= $this->__('Add to Wishlist') ?></button>
+                <button type="submit" form="product_addtocart_form" formaction="<?= $this->escapeHtml($wishlistUrl) ?>" formnovalidate class="<?= $linkClass ?>"><?= $wishlistLabel ?></button>
             <?php elseif ($wishlistUrl): ?>
-                <a href="<?= $this->escapeHtml($wishlistUrl) ?>" class="tap-target"><?= $this->__('Add to Wishlist') ?></a>
+                <a href="<?= $this->escapeHtml($wishlistUrl) ?>" class="tap-target"><?= $wishlistLabel ?></a>
             <?php endif ?>
             <a href="<?= $this->escapeHtml($compare->getAddUrl($product)) ?>" class="tap-target"><?= $this->__('Add to Compare') ?></a>
             <?php if ($compareCount): ?>
@@ -97,3 +107,4 @@ if ($hasOptions) {
 <?= $this->getChildHtml('description') ?>
 <?= $this->getChildHtml('attributes') ?>
 <?= $this->getChildHtml('reviews') ?>
+<?= $this->getChildHtml('tags') ?>

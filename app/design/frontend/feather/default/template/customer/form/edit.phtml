@@ -2,7 +2,7 @@
 /**
  * Account information. The password fields are shown when "Change Password" is ticked; without JS
  * they are always shown and only used when the box is ticked (the controller checks change_password).
- * Date of birth, tax/VAT number and gender are not supported yet: if any is enabled the page falls back.
+ * Date of birth, tax/VAT number and gender are shown when enabled.
  *
  * @var Mage_Customer_Block_Form_Edit $this
  */
@@ -22,6 +22,7 @@ $star = ' <span aria-hidden="true">*</span>';
             <label for="email" class="block font-medium"><?= $this->__('Email Address') ?><?= $star ?></label>
             <input id="email" type="email" name="email" value="<?= $this->escapeHtml($customer->getEmail()) ?>" autocomplete="email" required class="field">
         </div>
+        <?= $this->getLayout()->createBlock('core/template')->setTemplate('feather/customer/widgets.phtml')->setObject($customer)->toHtml() ?>
         <div>
             <label for="current_password" class="block font-medium"><?= $this->__('Current Password') ?><?= $star ?></label>
             <input id="current_password" type="password" name="current_password" autocomplete="current-password" required

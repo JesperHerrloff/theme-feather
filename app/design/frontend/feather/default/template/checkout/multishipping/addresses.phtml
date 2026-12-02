@@ -1,0 +1,72 @@
+<?php
+/**
+ * Multishipping step 1: a row per item (split into one row per unit) with the address to send it
+ * to. "Update Qty & Addresses" saves and stays; "Continue" saves and goes on (the continue field);
+ * "Enter a New Address" saves and opens the address form (the new_address field).
+ *
+ * @var Mage_Checkout_Block_Multishipping_Addresses $this
+ */
+$options = $this->getAddressOptions();
+$cell = 'border-t border-gray-200 px-3 py-3 align-top';
+?>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="space-y-6">
+    <?= $this->getBlockHtml('formkey') ?>
+    <?php /* Enter in a field submits the form's first submit button: make that Update, not New Address. */ ?>
+    <button type="submit" name="continue" value="0" hidden></button>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-3xl font-bold"><?= $this->__('Ship to Multiple Addresses') ?></h1>
+        <button type="submit" name="new_address" value="1" class="btn-secondary"><?= $this->__('Enter a New Address') ?></button>
+    </div>
+    <p><?= $this->__('Please select shipping address for applicable items') ?></p>
+    <div class="overflow-x-auto" role="region" aria-labelledby="multiship-items-caption" tabindex="0">
+        <table class="w-full min-w-lg border-collapse">
+            <caption id="multiship-items-caption" class="sr-only"><?= $this->__('Items and their shipping addresses') ?></caption>
+            <thead>
+                <tr class="text-left text-sm">
+                    <th scope="col" class="px-3 py-2 font-bold"><?= $this->__('Product') ?></th>
+                    <th scope="col" class="px-3 py-2 font-bold"><?= $this->__('Qty') ?></th>
+                    <th scope="col" class="px-3 py-2 font-bold"><?= $this->__('Send To') ?></th>
+                    <th scope="col" class="px-3 py-2 font-bold"><span class="sr-only"><?= $this->__('Action') ?></span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($this->getItems() as $index => $item): ?>
+                    <?php if (!$item->getQuoteItem()) { continue; } ?>
+                    <?php
+                    $base = 'ship[' . $index . '][' . (int) $item->getQuoteItemId() . ']';
+                    $id = 'ship_' . $index . '_' . (int) $item->getQuoteItemId();
+                    $name = $this->escapeHtml($item->getQuoteItem()->getName());
+                    ?>
+                    <tr>
+                        <td class="<?= $cell ?>"><?= $this->getItemHtml($item->getQuoteItem()) ?></td>
+                        <td class="<?= $cell ?>">
+                            <label for="<?= $id ?>_qty" class="sr-only"><?= $this->__('Qty') ?>, <?= $name ?></label>
+                            <input id="<?= $id ?>_qty" type="number" name="<?= $base ?>[qty]" value="<?= $this->escapeHtml($item->getQty()) ?>" min="0" step="any" inputmode="decimal" class="field mt-0 w-20">
+                        </td>
+                        <td class="<?= $cell ?>">
+                            <?php if ($item->getProduct()->getIsVirtual()): ?>
+                                <?= $this->__('Shipping selection is not applicable.') ?>
+                            <?php else: ?>
+                                <label for="<?= $id ?>_address" class="sr-only"><?= $this->__('Send To') ?>, <?= $name ?></label>
+                                <select id="<?= $id ?>_address" name="<?= $base ?>[address]" class="field mt-0 max-w-sm">
+                                    <?php foreach ($options as $option): ?>
+                                        <option value="<?= (int) $option['value'] ?>"<?= (int) $option['value'] === (int) $item->getCustomerAddressId() ? ' selected' : '' ?>><?= $this->escapeHtml($option['label']) ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                            <?php endif ?>
+                        </td>
+                        <td class="<?= $cell ?>"><a href="<?= $this->escapeHtml($this->getItemDeleteUrl($item)) ?>" class="tap-target"><?= $this->__('Remove Item') ?><span class="sr-only"> <?= $name ?></span></a></td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to Shopping Cart') ?></a>
+        <div class="flex flex-wrap gap-3">
+            <button type="submit" name="continue" value="0" class="btn-secondary"><?= $this->__('Update Qty &amp; Addresses') ?></button>
+            <button type="submit" name="continue" value="1" class="btn"<?= $this->isContinueDisabled() ? ' disabled' : '' ?>><?= $this->__('Continue to Shipping Information') ?></button>
+        </div>
+    </div>
+</form>

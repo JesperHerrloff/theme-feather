@@ -1,0 +1,43 @@
+<?php
+/**
+ * My Applications: OAuth applications the customer has authorized, with Revoke/Enable and Delete.
+ *
+ * @var Mage_Oauth_Block_Customer_Token_List $this
+ */
+$deleteConfirm = $this->escapeHtml(json_encode($this->__('Are you sure you want to delete this application?')));
+$cell = 'border-t border-gray-200 px-3 py-2 align-top';
+?>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<h1 class="text-3xl font-bold"><?= $this->__('My Applications') ?></h1>
+<?php if ($this->getCollection() && $this->count()): ?>
+    <?= $this->getToolbarHtml() ?>
+    <div class="overflow-x-auto" role="region" aria-labelledby="my-apps-caption" tabindex="0">
+        <table class="w-full min-w-md border-collapse" x-data>
+            <caption id="my-apps-caption" class="sr-only"><?= $this->__('My Applications') ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="px-3 py-2 text-left text-sm font-bold"><?= $this->__('App Name') ?></th>
+                    <th scope="col" class="px-3 py-2 text-left text-sm font-bold"><?= $this->__('Status') ?></th>
+                    <th scope="col" class="px-3 py-2 text-left text-sm font-bold"><?= $this->__('Actions') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($this->getCollection() as $item): ?>
+                    <?php $name = $this->escapeHtml($item->getName()) ?>
+                    <tr>
+                        <th scope="row" class="<?= $cell ?> text-left"><?= $name ?></th>
+                        <td class="<?= $cell ?>"><?= $this->getStatusLabel($item->getRevoked()) ?></td>
+                        <td class="<?= $cell ?>">
+                            <a href="<?= $this->escapeHtml($this->getUpdateRevokeLink($item)) ?>" class="tap-target"
+                               @click="if (!confirm(<?= $this->escapeHtml(json_encode((string) $this->getChangeStatusConfirmMessage($item->getRevoked()))) ?>)) $event.preventDefault()"><?= $this->getChangeStatusLabel($item->getRevoked()) ?><span class="sr-only"> <?= $name ?></span></a>
+                            <a href="<?= $this->escapeHtml($this->getDeleteLink($item)) ?>" class="tap-target ml-3" @click="if (!confirm(<?= $deleteConfirm ?>)) $event.preventDefault()"><?= $this->__('Delete') ?><span class="sr-only"> <?= $name ?></span></a>
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->getToolbarHtml() ?>
+<?php else: ?>
+    <p><?= $this->__('You have no applications.') ?></p>
+<?php endif ?>

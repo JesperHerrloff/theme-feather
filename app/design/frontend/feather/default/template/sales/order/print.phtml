@@ -1,0 +1,25 @@
+<?php
+/**
+ * Printed order.
+ *
+ * @var Mage_Sales_Block_Order_Print $this
+ */
+$order = $this->getOrder();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Order #%s', $this->escapeHtml($order->getRealOrderId())) ?></h1>
+<p><?= $this->__('Order Date: %s', $this->formatDate($order->getCreatedAtStoreDate(), 'long')) ?></p>
+<?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+<?php
+$tableId = 'order-items';
+$caption = $this->__('Items Ordered');
+$columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right'];
+include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+?>
+    <tbody>
+        <?php foreach ($order->getItemsCollection() as $item): ?>
+            <?php if (!$item->getParentItem()): ?><?= $this->getItemHtml($item) ?><?php endif ?>
+        <?php endforeach ?>
+    </tbody>
+    <tfoot><?= $this->getChildHtml('order_totals') ?></tfoot>
+</table>
+</div>

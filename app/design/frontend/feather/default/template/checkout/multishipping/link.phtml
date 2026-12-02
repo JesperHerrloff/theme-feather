@@ -1,0 +1,9 @@
+<?php
+/**
+ * "Checkout with Multiple Addresses" below Proceed to Checkout in the cart (core renders nothing
+ * when multishipping is off or not possible for the cart).
+ *
+ * @var Mage_Checkout_Block_Multishipping_Link $this
+ */
+?>
+<a href="<?= $this->escapeHtml($this->getCheckoutUrl()) ?>" class="tap-target mt-3 inline-block"><?= Mage::helper('checkout')->__('Checkout with Multiple Addresses') ?></a>

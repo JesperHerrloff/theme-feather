@@ -1,0 +1,52 @@
+<?php
+/**
+ * Printed shipment (packing slip), or all of the order's, with tracking numbers.
+ *
+ * @var Mage_Sales_Block_Order_Print_Shipment $this
+ */
+$order = $this->getOrder();
+$payment = false;
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Order #%s', $this->escapeHtml($order->getRealOrderId())) ?></h1>
+<p><?= $this->__('Order Date: %s', $this->formatDate($order->getCreatedAtStoreDate(), 'long')) ?></p>
+<?php if (!$order->getIsVirtual()): ?>
+    <?php foreach ($this->getShipmentsCollection() as $shipment): ?>
+        <section class="space-y-4 break-inside-avoid-page" aria-labelledby="shipment-<?= (int) $shipment->getId() ?>">
+            <h2 id="shipment-<?= (int) $shipment->getId() ?>" class="text-2xl font-bold"><?= $this->__('Shipment #%s', $this->escapeHtml($shipment->getIncrementId())) ?></h2>
+            <?php $shippingHtml = $this->getShipmentAddressFormattedHtml($shipment) ?>
+            <?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+            <?php if ($tracks = $this->getShipmentTracks($shipment)): ?>
+                <table class="border-collapse">
+                    <caption class="text-left font-bold"><?= $this->__('Tracking Number(s):') ?></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="py-1 pr-6 text-left text-sm"><?= Mage::helper('sales')->__('Title') ?></th>
+                            <th scope="col" class="py-1 text-left text-sm"><?= Mage::helper('sales')->__('Number') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($tracks as $track): ?>
+                            <tr>
+                                <td class="py-1 pr-6"><?= $this->escapeHtml($track->getTitle()) ?></td>
+                                <td class="py-1"><?= $this->escapeHtml($track->getNumber()) ?></td>
+                            </tr>
+                        <?php endforeach ?>
+                    </tbody>
+                </table>
+            <?php endif ?>
+            <?php
+            $tableId = 'shipment-items-' . (int) $shipment->getId();
+            $caption = $this->__('Items Shipped');
+            $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Qty Shipped' => 'right'];
+            include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+            ?>
+                <tbody>
+                    <?php foreach ($this->getShipmentItems($shipment) as $item): ?>
+                        <?= $this->getItemHtml($item) ?>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+            </div>
+        </section>
+    <?php endforeach ?>
+<?php endif ?>

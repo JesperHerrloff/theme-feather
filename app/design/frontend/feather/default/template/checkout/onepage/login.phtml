@@ -41,6 +41,7 @@ $current = $this->getMethod() ?: ($guestAllowed ? 'guest' : 'register');
             <label for="login-password" class="block font-medium"><?= $this->__('Password') ?> <span aria-hidden="true">*</span></label>
             <input id="login-password" type="password" name="login[password]" autocomplete="current-password" required class="field">
         </div>
+        <?= $this->getChildHtml('form.additional.info') ?>
         <div class="flex flex-wrap items-center gap-4">
             <button type="submit" class="btn-secondary"><?= $this->__('Login') ?></button>
             <a href="<?= $this->escapeHtml($this->getUrl('customer/account/forgotpassword')) ?>"><?= $this->__('Forgot your password?') ?></a>

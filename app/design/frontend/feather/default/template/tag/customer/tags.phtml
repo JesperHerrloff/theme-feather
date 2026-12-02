@@ -1,0 +1,18 @@
+<?php
+/**
+ * My Tags: the customer's tags; each links to the products tagged with it.
+ *
+ * @var Mage_Tag_Block_Customer_Tags $this
+ */
+$tags = $this->getTags();
+$url = fn($tag) => $this->getUrl('tag/customer/view', ['tagId' => $tag->getTagId()]);
+?>
+<?= $this->getMessagesBlock()->toHtml() ?>
+<h1 class="text-3xl font-bold"><?= $this->__('My Tags') ?></h1>
+<?php if ($tags): ?>
+    <p><?= $this->__('Click on a tag to view your corresponding products.') ?></p>
+    <?php include Mage::getDesign()->getTemplateFilename('feather/tag/cloud.phtml') ?>
+<?php else: ?>
+    <p><?= $this->__('You have not tagged any products yet.') ?></p>
+<?php endif ?>
+<p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a></p>

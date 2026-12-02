@@ -24,23 +24,28 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
     {
         $listed = in_array($fullActionName, $this->_configKeys('feather/supported/page_handles'), true)
             || in_array($fullActionName, $this->_configKeys('feather/supported/actions'), true);
-        if ($listed && str_starts_with($fullActionName, 'checkout_onepage_')) {
+        if ($listed && $this->_isCheckoutPage($fullActionName)) {
             return $this->isCheckoutSupported();
         }
         return $listed;
     }
 
     /**
-     * Onepage checkout keeps Feather when every active payment method is in
+     * Onepage and multishipping checkout: both render the forms of the active payment methods.
+     */
+    protected function _isCheckoutPage(string $handle): bool
+    {
+        return str_starts_with($handle, 'checkout_onepage_') || str_starts_with($handle, 'checkout_multishipping_');
+    }
+
+    /**
+     * Checkout (onepage and multishipping) keeps Feather when every active payment method is in
      * feather/supported/payment_methods (their forms are plain HTML; other methods may depend on
-     * Prototype), and when the customer widgets Feather lacks are off. The result depends only on
-     * configuration, so every request of one checkout gets the same answer.
+     * Prototype). The result depends only on configuration, so every request of one checkout gets
+     * the same answer.
      */
     public function isCheckoutSupported(): bool
     {
-        if (!$this->isRegistrationSupported()) {
-            return false;
-        }
         $supported = $this->_configKeys('feather/supported/payment_methods');
         $active = array_keys(Mage::getSingleton('payment/config')->getActiveMethods(Mage::app()->getStore()));
         return !array_diff(array_map('strval', $active), $supported);
@@ -57,30 +62,15 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
             return false;
         }
 
-        if (in_array('catalog_product_view', $handles, true)) {
+        // The product page, also when it edits a cart or wishlist item.
+        if (array_intersect(['catalog_product_view', 'checkout_cart_configure', 'wishlist_index_configure'], $handles)) {
             return $this->isProductSupported(Mage::registry('current_product'));
         }
 
-        if (in_array('customer_account_create', $handles, true) || in_array('customer_account_edit', $handles, true)) {
-            return $this->isRegistrationSupported();
-        }
-        if (array_filter($matched, static fn(string $handle): bool => str_starts_with($handle, 'checkout_onepage_'))) {
+        if (array_filter($matched, fn(string $handle): bool => $this->_isCheckoutPage($handle))) {
             return $this->isCheckoutSupported();
         }
 
-        return true;
-    }
-
-    /**
-     * Registration and account edit lack date of birth, gender and tax number (the core widgets depend on Prototype).
-     */
-    public function isRegistrationSupported(): bool
-    {
-        foreach (['dob_show', 'gender_show', 'taxvat_show'] as $field) {
-            if ((string) Mage::getStoreConfig('customer/address/' . $field) !== '') {
-                return false;
-            }
-        }
         return true;
     }
 

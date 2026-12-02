@@ -1,0 +1,20 @@
+<?php
+/**
+ * A list of links (page/template_links), for example "Products Sitemap" on the site map pages.
+ *
+ * @var Mage_Page_Block_Template_Links $this
+ */
+$links = $this->getLinks();
+if (!$links) {
+    return;
+}
+?>
+<ul class="flex flex-wrap gap-x-6 gap-y-2">
+    <?php foreach ($links as $link): ?>
+        <?php if ($link instanceof Mage_Core_Block_Abstract): ?>
+            <li><?= $link->toHtml() ?></li>
+        <?php else: ?>
+            <li><a href="<?= $this->escapeHtml($link->getUrl()) ?>" class="tap-target"><?= $this->escapeHtml($link->getLabel()) ?></a></li>
+        <?php endif ?>
+    <?php endforeach ?>
+</ul>

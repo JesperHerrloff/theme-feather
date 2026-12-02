@@ -29,6 +29,7 @@ $items = $this->getItems();
             <?= $this->getChildHtml('totals') ?>
             <?php if (!$this->hasError()): ?>
                 <a href="<?= $this->escapeHtml($this->getCheckoutUrl()) ?>" class="btn mt-4 w-full"><?= $this->__('Proceed to Checkout') ?></a>
+                <?= $this->getChildHtml('methods') ?>
             <?php endif ?>
         </section>
         <?= $this->getChildHtml('coupon') ?>

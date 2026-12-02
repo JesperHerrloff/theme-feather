@@ -14,4 +14,29 @@
             <action method="addBodyClass"><classname>feather-home</classname></action>
         </reference>
     </cms_index_index>
+
+    <!-- When no CMS page is set as home or 404 page (Web > Default Pages). -->
+    <cms_index_defaultindex>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="core/template" name="default_home_page" template="cms/default/home.phtml"/>
+        </reference>
+    </cms_index_defaultindex>
+    <cms_index_defaultnoroute>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="content">
+            <block type="core/template" name="default_no_route" template="cms/default/no-route.phtml"/>
+        </reference>
+    </cms_index_defaultnoroute>
+
+    <!-- RSS feed list (base rss.xml adds the rss.list block; Feather does not replace rss.xml, whose other handles print the feeds). -->
+    <rss_index_index>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+    </rss_index_index>
 </layout>
