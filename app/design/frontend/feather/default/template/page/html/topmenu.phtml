@@ -1,0 +1,53 @@
+<?php
+/**
+ * Huvudmeny enligt mönstret "disclosure navigation": varje kategori är en vanlig länk, och
+ * kategorier med underkategorier har en egen knapp som fäller ut dem. Utan JS (klassen no-js)
+ * syns alla nivåer och knapparna döljs. På mobil fälls hela menyn ut med Meny-knappen.
+ *
+ * @var CtrlGuru_Feather_Block_Page_Html_Topmenu $this
+ */
+$tree = $this->getMenuTree();
+if (!$tree->hasChildren()) {
+    return;
+}
+$i = 0;
+?>
+<nav aria-label="<?= $this->escapeHtml($this->__('Main')) ?>" class="border-t border-gray-200"
+     x-data="featherNav" @keydown.escape="close($event)" @click.outside="sub = null">
+    <div class="container-page">
+        <button type="button" class="btn-ghost tap-target my-2 lg:hidden no-js:hidden"
+                aria-controls="nav-list" aria-expanded="false" :aria-expanded="open.toString()" @click="open = !open">
+            <svg aria-hidden="true" viewBox="0 0 20 20" class="size-5"><path fill="currentColor" d="M2 4h16v2H2zm0 5h16v2H2zm0 5h16v2H2z"/></svg>
+            <?= $this->__('Menu') ?>
+        </button>
+        <ul id="nav-list" class="pb-2 lg:flex lg:gap-1 lg:pb-0 js:max-lg:not-data-open:hidden" :data-open="open">
+            <?php foreach ($tree->getChildren() as $item): ?>
+                <?php $id = 'nav-sub-' . (++$i); $hasChildren = $item->hasChildren(); ?>
+                <li class="relative flex flex-wrap items-center">
+                    <a href="<?= $this->escapeHtml($item->getUrl()) ?>"
+                       class="tap-target px-2 font-semibold no-underline hover:underline"<?= $item->getIsActive() ? ' aria-current="true"' : '' ?>>
+                        <?= $this->escapeHtml($item->getName()) ?>
+                    </a>
+                    <?php if ($hasChildren): ?>
+                        <button type="button" class="tap-target btn-icon no-js:hidden" aria-controls="<?= $id ?>"
+                                aria-expanded="false" :aria-expanded="(sub === '<?= $id ?>').toString()"
+                                @click="sub = sub === '<?= $id ?>' ? null : '<?= $id ?>'">
+                            <span class="sr-only"><?= $this->escapeHtml($this->__('%s, subcategories', $item->getName())) ?></span>
+                            <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4 transition-transform motion-reduce:transition-none" :class="sub === '<?= $id ?>' && 'rotate-180'"><path fill="currentColor" d="M5.3 7.3 10 12l4.7-4.7 1.4 1.4L10 14.8 3.9 8.7z"/></svg>
+                        </button>
+                        <ul id="<?= $id ?>" class="w-full pb-2 pl-4 js:not-data-open:hidden lg:absolute lg:top-full lg:left-0 lg:z-20 lg:w-64 lg:border lg:border-gray-200 lg:bg-white lg:p-2 lg:shadow-lg"
+                            :data-open="sub === '<?= $id ?>'">
+                            <?php foreach ($item->getChildren() as $child): ?>
+                                <li>
+                                    <a href="<?= $this->escapeHtml($child->getUrl()) ?>" class="tap-target block px-2 no-underline hover:underline"<?= $child->getIsActive() ? ' aria-current="true"' : '' ?>>
+                                        <?= $this->escapeHtml($child->getName()) ?>
+                                    </a>
+                                </li>
+                            <?php endforeach ?>
+                        </ul>
+                    <?php endif ?>
+                </li>
+            <?php endforeach ?>
+        </ul>
+    </div>
+</nav>

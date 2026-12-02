@@ -1,0 +1,19 @@
+{
+  "name": "ctrlguru-feather-build",
+  "private": true,
+  "description": "Byggsteg för Feather-temat: Tailwind per sidtyp och Alpine-paket per sidtyp. Körs bara vid utveckling; byggda filer checkas in i skin/.",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "watch": "node build/build.mjs --watch",
+    "test:a11y": "node tests/a11y.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "alpinejs": "3.17.6",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.64.0",
+    "tailwindcss": "4.3.5"
+  }
+}

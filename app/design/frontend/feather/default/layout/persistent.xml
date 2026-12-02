@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!--
+    Ersätter base/default/layout/persistent.xml. Base byter mall för inloggning och registrering
+    när persistent kundvagn är på, till mallar som bygger på Prototype. Feather har inte stöd för
+    "kom ihåg mig" ännu. Kassan, som också använder persistent, renderas med reservtemat.
+-->
+<layout version="0.1.0"/>

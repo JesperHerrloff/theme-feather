@@ -1,0 +1,22 @@
+<?php
+/**
+ * Widgeten "Nya produkter" i rutnät, med samma produktkort som kategorilistan.
+ *
+ * @var Mage_Catalog_Block_Product_Widget_New $this
+ */
+$collection = $this->getProductCollection();
+if (!$collection || !$collection->getSize()) {
+    return;
+}
+$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+$headingTag = 'h3';
+$headingId = Mage::helper('feather/html')->uid('widget-new');
+?>
+<section class="my-8" aria-labelledby="<?= $headingId ?>">
+    <h2 id="<?= $headingId ?>" class="mb-4 text-2xl font-bold"><?= $this->__('New Products') ?></h2>
+    <ul class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-5">
+        <?php $position = 5; foreach ($collection->getItems() as $product): ?>
+            <li><?php include $card ?></li>
+        <?php endforeach ?>
+    </ul>
+</section>

@@ -1,0 +1,54 @@
+<?php
+/**
+ * Produktsida för enkla, virtuella och konfigurerbara produkter (andra typer faller tillbaka).
+ * Köpformuläret skickas som ett vanligt POST-formulär; webbläsaren kontrollerar obligatoriska fält.
+ *
+ * @var Mage_Catalog_Block_Product_View $this
+ */
+$product = $this->getProduct();
+$output = $this->helper('catalog/output');
+$short = $product->getShortDescription() ? $output->productAttribute($product, $product->getShortDescription(), 'short_description') : '';
+$canBuy = $product->isSaleable();
+?>
+<div class="grid gap-8 lg:grid-cols-2">
+    <div><?= $this->getChildHtml('media') ?></div>
+
+    <div>
+        <h1 class="text-3xl font-bold"><?= $output->productAttribute($product, $this->escapeHtml($product->getName()), 'name') ?></h1>
+        <p class="mt-1 text-sm text-gray-700"><?= $this->__('SKU') ?>: <?= $this->escapeHtml($product->getSku()) ?></p>
+
+        <div class="mt-4 text-2xl" aria-live="polite" aria-atomic="true"><?= $this->getPriceHtml($product) ?></div>
+        <?= $this->getTierPriceHtml() ?>
+
+        <p class="mt-2 font-medium <?= $product->isAvailable() ? 'text-green-800' : 'text-red-800' ?>">
+            <?= $product->isAvailable() ? $this->__('In stock') : $this->__('Out of stock') ?>
+        </p>
+
+        <?php if ($short): ?>
+            <div class="cms-content mt-4 text-gray-800"><?= $short ?></div>
+        <?php endif ?>
+
+        <?php if ($canBuy): ?>
+            <form action="<?= $this->escapeHtml($this->getSubmitUrl($product, ['_secure' => $this->_isSecure()])) ?>" method="post"
+                  id="product_addtocart_form" class="mt-6 space-y-4"<?= $product->isConfigurable() ? ' x-data="featherConfigurable(' . (int) $product->getId() . ')"' : '' ?>>
+                <?= $this->getBlockHtml('formkey') ?>
+                <input type="hidden" name="product" value="<?= (int) $product->getId() ?>">
+                <input type="hidden" name="related_product" value="">
+
+                <?= $this->getChildHtml('configurable') ?>
+
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="qty" class="block font-medium"><?= $this->__('Qty') ?></label>
+                        <input id="qty" type="number" name="qty" min="1" step="1" inputmode="numeric" required
+                               value="<?= max(1, (int) $this->getProductDefaultQty()) ?>" class="field w-24">
+                    </div>
+                    <button type="submit" class="btn px-8"><?= $this->__('Add to Cart') ?></button>
+                </div>
+            </form>
+        <?php endif ?>
+    </div>
+</div>
+
+<?= $this->getChildHtml('description') ?>
+<?= $this->getChildHtml('attributes') ?>

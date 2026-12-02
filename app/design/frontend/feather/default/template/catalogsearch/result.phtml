@@ -1,0 +1,19 @@
+<?php
+/**
+ * @var Mage_CatalogSearch_Block_Result $this
+ */
+$helper = $this->helper('catalogsearch');
+?>
+<h1 class="text-3xl font-bold"><?= $this->__("Search results for '%s'", $helper->getEscapedQueryText()) ?></h1>
+<?php if ($messages = $this->getNoteMessages()): ?>
+    <div role="status" class="mt-3 text-gray-800">
+        <?php foreach ($messages as $message): ?><p><?= $message ?></p><?php endforeach ?>
+    </div>
+<?php endif ?>
+<div class="mt-6">
+    <?php if ($this->getResultCount()): ?>
+        <?= $this->getProductListHtml() ?>
+    <?php else: ?>
+        <p role="status"><?= $this->getNoResultText() ? $this->escapeHtml($this->getNoResultText()) : $this->__('Your search returns no results.') ?></p>
+    <?php endif ?>
+</div>

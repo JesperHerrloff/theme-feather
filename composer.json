@@ -1,0 +1,24 @@
+{
+    "name": "ctrlguru/feather",
+    "description": "Feather: OpenMage frontend theme without Prototype. Alpine.js and Tailwind CSS, one CSS and one JS bundle per page type, accessible markup. Pages without a Feather template fall back to rwd.",
+    "type": "magento-module",
+    "license": "proprietary",
+    "keywords": ["openmage", "magento1", "theme", "alpinejs", "tailwindcss", "accessibility"],
+    "require": {
+        "php": ">=8.1",
+        "magento-hackathon/magento-composer-installer": "^3.1 || ^4.0"
+    },
+    "extra": {
+        "map": [
+            ["app/code/community/CtrlGuru/Feather", "app/code/community/CtrlGuru/Feather"],
+            ["app/etc/modules/CtrlGuru_Feather.xml", "app/etc/modules/CtrlGuru_Feather.xml"],
+            ["app/locale/en_US/CtrlGuru_Feather.csv", "app/locale/en_US/CtrlGuru_Feather.csv"],
+            ["app/locale/sv_SE/CtrlGuru_Feather.csv", "app/locale/sv_SE/CtrlGuru_Feather.csv"],
+            ["app/design/frontend/feather", "app/design/frontend/feather"],
+            ["skin/frontend/feather", "skin/frontend/feather"]
+        ]
+    },
+    "archive": {
+        "exclude": ["/node_modules", "/src", "/build", "/tests", "/package.json", "/package-lock.json"]
+    }
+}

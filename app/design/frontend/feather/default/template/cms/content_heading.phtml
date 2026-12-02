@@ -1,0 +1,15 @@
+<?php
+/**
+ * Sidrubrik för CMS-sidor. Saknar sidan rubrik och har innehållet ingen h1, skrivs sidtiteln ut
+ * för skärmläsare, så att varje sida har en h1.
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+$heading = (string) $this->getContentHeading();
+$page = Mage::getSingleton('cms/page');
+?>
+<?php if ($heading !== ''): ?>
+    <h1 class="mb-6 text-3xl font-bold"><?= $this->escapeHtml($heading) ?></h1>
+<?php elseif (stripos((string) $page->getContent(), '<h1') === false): ?>
+    <h1 class="sr-only"><?= $this->escapeHtml($page->getTitle()) ?></h1>
+<?php endif ?>

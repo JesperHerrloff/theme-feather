@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <CtrlGuru_Feather>
+            <active>true</active>
+            <codePool>community</codePool>
+            <depends>
+                <Mage_Page/>
+                <Mage_Cms/>
+                <Mage_Catalog/>
+                <Mage_CatalogSearch/>
+                <Mage_Checkout/>
+                <Mage_Customer/>
+                <Mage_Contacts/>
+            </depends>
+        </CtrlGuru_Feather>
+    </modules>
+</config>

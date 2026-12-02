@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<!--
+    Feather: ett tema utan Prototype, med Alpine.js och Tailwind per sidtyp.
+
+    Sidor som inte har en Feather-mall renderas med reservtemat (rwd/default som standard).
+    Vilka sidor och produkttyper Feather klarar styrs av default/feather/supported nedan.
+    En annan modul kan lägga till fler i sin egen config.xml när den har mallar för dem.
+-->
+<config>
+    <modules>
+        <CtrlGuru_Feather>
+            <version>0.1.0</version>
+        </CtrlGuru_Feather>
+    </modules>
+    <global>
+        <blocks>
+            <feather>
+                <class>CtrlGuru_Feather_Block</class>
+            </feather>
+        </blocks>
+        <helpers>
+            <feather>
+                <class>CtrlGuru_Feather_Helper</class>
+            </feather>
+        </helpers>
+        <models>
+            <feather>
+                <class>CtrlGuru_Feather_Model</class>
+            </feather>
+        </models>
+    </global>
+    <frontend>
+        <events>
+            <controller_action_layout_load_before>
+                <observers>
+                    <feather_fallback>
+                        <class>feather/observer</class>
+                        <method>applyFallback</method>
+                    </feather_fallback>
+                </observers>
+            </controller_action_layout_load_before>
+            <core_block_abstract_to_html_before>
+                <observers>
+                    <feather_legacy_templates>
+                        <class>feather/observer</class>
+                        <method>logLegacyTemplate</method>
+                    </feather_legacy_templates>
+                </observers>
+            </core_block_abstract_to_html_before>
+        </events>
+        <translate>
+            <modules>
+                <CtrlGuru_Feather>
+                    <files>
+                        <default>CtrlGuru_Feather.csv</default>
+                    </files>
+                </CtrlGuru_Feather>
+            </modules>
+        </translate>
+    </frontend>
+    <adminhtml>
+        <translate>
+            <modules>
+                <CtrlGuru_Feather>
+                    <files>
+                        <default>CtrlGuru_Feather.csv</default>
+                    </files>
+                </CtrlGuru_Feather>
+            </modules>
+        </translate>
+    </adminhtml>
+    <default>
+        <feather>
+            <general>
+                <!-- Designpaketet som räknas som Feather (System > Konfiguration > Design > Paket). -->
+                <package>feather</package>
+                <fallback_package>rwd</fallback_package>
+                <fallback_theme>default</fallback_theme>
+                <!-- Loggar mallar från base/default som renderas på Feather-sidor (var/log/feather.log). -->
+                <log_legacy_templates>0</log_legacy_templates>
+            </general>
+            <head>
+                <!-- Barnblock i head som skrivs ut. Övriga (t.ex. optional_zip_countries) hoppas över. -->
+                <children>
+                    <google_analytics/>
+                    <google_tag_manager/>
+                    <csp_meta/>
+                </children>
+            </head>
+            <supported>
+                <!-- Layouthandtag (fullständigt actionnamn) som Feather har mallar för. -->
+                <page_handles>
+                    <cms_index_index/>
+                    <cms_page_view/>
+                    <cms_index_noroute/>
+                    <cms_index_defaultnoroute/>
+                    <catalog_category_view/>
+                    <catalog_product_view/>
+                    <catalogsearch_result_index/>
+                    <checkout_cart_index/>
+                    <customer_account_login/>
+                    <customer_account_create/>
+                    <contacts_index_index/>
+                </page_handles>
+                <!-- Produkttyper som produktsidan klarar. Övriga faller tillbaka. -->
+                <product_types>
+                    <simple/>
+                    <virtual/>
+                    <configurable/>
+                </product_types>
+                <!-- Produkter med anpassade alternativ (custom options) faller tillbaka tills Feather har mallar för dem. -->
+                <product_custom_options>0</product_custom_options>
+            </supported>
+        </feather>
+    </default>
+</config>

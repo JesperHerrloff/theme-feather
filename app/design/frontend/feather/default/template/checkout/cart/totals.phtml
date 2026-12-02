@@ -1,0 +1,31 @@
+<?php
+/**
+ * Summor i kundvagnen. Rubrik och belopp för varje total, utan core-renderarnas tabeller och JS.
+ * Totalsummor i "footer"-området (totalt att betala) visas sist och i fet stil.
+ *
+ * @var Mage_Checkout_Block_Cart_Totals $this
+ */
+$checkout = $this->helper('checkout');
+$rows = [];
+$footer = [];
+foreach ($this->getTotals() as $total) {
+    if ($total->getValue() === null && $total->getCode() !== 'subtotal') {
+        continue;
+    }
+    if ($total->getArea() === 'footer') {
+        $footer[] = $total;
+    } else {
+        $rows[] = $total;
+    }
+}
+?>
+<dl class="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
+    <?php foreach ($rows as $total): ?>
+        <dt><?= $this->escapeHtml($total->getTitle()) ?></dt>
+        <dd class="text-right"><?= $checkout->formatPrice($total->getValue()) ?></dd>
+    <?php endforeach ?>
+    <?php foreach ($footer as $total): ?>
+        <dt class="border-t border-gray-300 pt-2 text-lg font-bold"><?= $this->escapeHtml($total->getTitle()) ?></dt>
+        <dd class="border-t border-gray-300 pt-2 text-right text-lg font-bold"><?= $checkout->formatPrice($total->getValue()) ?></dd>
+    <?php endforeach ?>
+</dl>

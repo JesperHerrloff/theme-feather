@@ -1,0 +1,17 @@
+<?php
+/**
+ * @var Mage_Page_Block_Html_Footer $this
+ */
+$links = trim((string) $this->getChildHtml('feather.footer.links'));
+?>
+<footer class="mt-12 border-t border-gray-200 bg-gray-50">
+    <div class="container-page grid gap-8 py-10 md:grid-cols-2">
+        <?php if ($links !== ''): ?>
+            <nav aria-label="<?= $this->escapeHtml($this->__('Company')) ?>" class="cms-links"><?= $links ?></nav>
+        <?php endif ?>
+        <?= $this->getChildHtml('newsletter') ?>
+    </div>
+    <div class="border-t border-gray-200">
+        <p class="container-page py-4 text-sm text-gray-700"><?= $this->getCopyright() ?></p>
+    </div>
+</footer>

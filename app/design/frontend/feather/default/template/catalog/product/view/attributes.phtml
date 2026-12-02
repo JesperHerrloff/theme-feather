@@ -1,0 +1,24 @@
+<?php
+/**
+ * @var Mage_Catalog_Block_Product_View_Attributes $this
+ */
+$rows = $this->getAdditionalData();
+if (!$rows) {
+    return;
+}
+$output = $this->helper('catalog/output');
+$product = $this->getProduct();
+?>
+<section class="mt-12 max-w-prose" aria-labelledby="product-attributes">
+    <h2 id="product-attributes" class="mb-3 text-2xl font-bold"><?= $this->__('Additional Information') ?></h2>
+    <table class="w-full border-collapse text-left">
+        <tbody>
+            <?php foreach ($rows as $row): ?>
+                <tr class="border-b border-gray-200">
+                    <th scope="row" class="py-2 pr-4 font-medium"><?= $this->escapeHtml($this->__($row['label'])) ?></th>
+                    <td class="py-2"><?= $output->productAttribute($product, $row['value'], $row['code']) ?></td>
+                </tr>
+            <?php endforeach ?>
+        </tbody>
+    </table>
+</section>

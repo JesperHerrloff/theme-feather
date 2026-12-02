@@ -1,0 +1,7 @@
+/src export-ignore
+/build export-ignore
+/tests export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore

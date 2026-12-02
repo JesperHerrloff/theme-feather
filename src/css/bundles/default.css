@@ -1,0 +1,8 @@
+/* Startsida, CMS-sidor och 404. */
+@import "../base.css";
+@import "../cms.css";
+@source "../../../app/design/frontend/feather/default/template/cms";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/widget";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/price.phtml";
+@source "../../../app/design/frontend/feather/default/template/feather/product";
+@source "../../../app/design/frontend/feather/default/template/bundle";

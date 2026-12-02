@@ -1,0 +1,41 @@
+<?php
+/**
+ * Pris för produktlista och produktsida. Enklare än core: ordinarie pris, specialpris med
+ * överstruket ordinarie pris, "Från" för paket och grupperade produkter. Momsvisning följer
+ * butikens inställning (inklusive eller exklusive moms). FPT/WEEE visas inte.
+ *
+ * Priset har id product-price-{id}{suffix} som i core, så att andra skript kan hitta det.
+ *
+ * @var Mage_Catalog_Block_Product_Price $this
+ */
+$product = $this->getProduct();
+$tax = $this->helper('tax');
+$core = $this->helper('core');
+$id = (int) $product->getId() . $this->getIdSuffix();
+$incl = $tax->displayPriceIncludingTax();
+$fmt = static fn($amount): string => $core->formatPrice($amount, false);
+
+$from = null;
+if ($product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_BUNDLE) {
+    [$from] = $product->getPriceModel()->getTotalPrices($product, 'min', $incl ? true : null);
+} elseif ($product->getTypeId() === Mage_Catalog_Model_Product_Type::TYPE_GROUPED) {
+    $from = $tax->getPrice($product, (float) $product->getMinimalPrice(), $incl);
+}
+
+$regular = $tax->getPrice($product, (float) $product->getPrice(), $incl);
+$final = $tax->getPrice($product, (float) $product->getFinalPrice(), $incl);
+?>
+<div class="price-box" data-price-box="<?= (int) $product->getId() ?>">
+    <?php if ($from !== null): ?>
+        <p><?= $this->__('From') ?> <span class="price font-semibold" id="product-price-<?= $id ?>"><?= $fmt($from) ?></span></p>
+    <?php elseif ($final < $regular): ?>
+        <p class="flex flex-wrap items-baseline gap-x-2">
+            <span class="sr-only"><?= $this->__('Special Price') ?></span>
+            <span class="price font-semibold text-red-800" id="product-price-<?= $id ?>"><?= $fmt($final) ?></span>
+            <span class="sr-only"><?= $this->__('Regular Price') ?></span>
+            <del class="text-gray-700"><?= $fmt($regular) ?></del>
+        </p>
+    <?php else: ?>
+        <p><span class="price font-semibold" id="product-price-<?= $id ?>"><?= $fmt($final) ?></span></p>
+    <?php endif ?>
+</div>

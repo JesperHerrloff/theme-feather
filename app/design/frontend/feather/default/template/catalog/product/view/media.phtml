@@ -1,0 +1,49 @@
+<?php
+/**
+ * Produktbilder: en huvudbild och miniatyrer som knappar. Utan JS visas bara huvudbilden.
+ * Huvudbilden laddas med hög prioritet (LCP); miniatyrerna laddas lat.
+ *
+ * @var Mage_Catalog_Block_Product_View_Media $this
+ */
+$product = $this->getProduct();
+$imageHelper = $this->helper('catalog/image');
+$name = $product->getName();
+
+$images = [];
+foreach ($this->getGalleryImages() as $image) {
+    $images[] = [
+        'src' => (string) $imageHelper->init($product, 'image', $image->getFile())->resize(600),
+        'src2x' => (string) $imageHelper->init($product, 'image', $image->getFile())->resize(1000),
+        'thumb' => (string) $imageHelper->init($product, 'thumbnail', $image->getFile())->resize(96),
+        'alt' => $image->getLabel() ?: $name,
+    ];
+}
+if (!$images) {
+    $images[] = [
+        'src' => (string) $imageHelper->init($product, 'image')->resize(600),
+        'src2x' => (string) $imageHelper->init($product, 'image')->resize(1000),
+        'thumb' => '',
+        'alt' => $product->getImageLabel() ?: $name,
+    ];
+}
+$first = $images[0];
+?>
+<div x-data="featherGallery(<?= $this->escapeHtml(Mage::helper('core')->jsonEncode($images)) ?>)">
+    <img src="<?= $this->escapeHtml($first['src']) ?>" srcset="<?= $this->escapeHtml($first['src']) ?> 600w, <?= $this->escapeHtml($first['src2x']) ?> 1000w"
+         :src="current.src" :srcset="current.src + ' 600w, ' + current.src2x + ' 1000w'" :alt="current.alt"
+         sizes="(min-width: 64rem) 50vw, 100vw" width="600" height="600" fetchpriority="high"
+         alt="<?= $this->escapeHtml($first['alt']) ?>" class="aspect-square w-full bg-gray-100 object-contain">
+    <?php if (count($images) > 1): ?>
+        <ul class="mt-3 flex flex-wrap gap-2 no-js:hidden" aria-label="<?= $this->escapeHtml($this->__('Product images')) ?>">
+            <?php foreach ($images as $i => $image): ?>
+                <li>
+                    <button type="button" class="block rounded border-2 border-transparent p-0.5" :class="index === <?= $i ?> ? 'border-gray-900' : 'border-transparent'"
+                            aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>" :aria-pressed="(index === <?= $i ?>).toString()" @click="index = <?= $i ?>">
+                        <img src="<?= $this->escapeHtml($image['thumb']) ?>" width="64" height="64" loading="lazy" decoding="async"
+                             alt="<?= $this->escapeHtml($this->__('Image %s of %s', $i + 1, count($images))) ?>" class="size-16 object-contain">
+                    </button>
+                </li>
+            <?php endforeach ?>
+        </ul>
+    <?php endif ?>
+</div>

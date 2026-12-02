@@ -1,0 +1,46 @@
+<?php
+/**
+ * Produktkort i listor och widgetar. Inkluderas från listmallen, så $this är listblocket.
+ *
+ * Bildlänken ligger utanför tabbordningen och döljs för skärmläsare; produktnamnet är den
+ * enda länken till produkten, så att varje produkt bara läses upp och tabbas till en gång.
+ *
+ * @var Mage_Catalog_Block_Product_Abstract $this
+ * @var Mage_Catalog_Model_Product $product
+ * @var int $position Kortets ordning i listan (de första bilderna laddas direkt)
+ * @var string $headingTag
+ */
+$output = $this->helper('catalog/output');
+$name = $output->productAttribute($product, $product->getName(), 'name');
+$url = $product->getProductUrl();
+$image = $this->helper('catalog/image')->init($product, 'small_image');
+$simpleAddToCart = $product->isSaleable()
+    && !$product->getTypeInstance(true)->hasRequiredOptions($product)
+    && !$product->isComposite();
+$headingTag = $headingTag ?? 'h2';
+?>
+<article class="flex h-full flex-col">
+    <a href="<?= $this->escapeHtml($url) ?>" tabindex="-1" aria-hidden="true" class="block">
+        <img src="<?= $this->escapeHtml((string) $image->resize(300)) ?>"
+             srcset="<?= $this->escapeHtml((string) $image->resize(300)) ?> 300w, <?= $this->escapeHtml((string) $this->helper('catalog/image')->init($product, 'small_image')->resize(600)) ?> 600w"
+             sizes="(min-width: 64rem) 16rem, 50vw" width="300" height="300" alt=""
+             class="aspect-square w-full bg-gray-100 object-contain"
+             <?= $position > 4 ? 'loading="lazy" decoding="async"' : '' ?>>
+    </a>
+    <<?= $headingTag ?> class="mt-3 text-base font-semibold leading-snug">
+        <a href="<?= $this->escapeHtml($url) ?>" class="no-underline hover:underline"><?= $name ?></a>
+    </<?= $headingTag ?>>
+    <div class="mt-1"><?= $this->getPriceHtml($product, true) ?></div>
+    <div class="mt-auto pt-3">
+        <?php if ($simpleAddToCart): ?>
+            <form action="<?= $this->escapeHtml($this->helper('checkout/cart')->getAddUrl($product)) ?>" method="post">
+                <?= $this->getBlockHtml('formkey') ?>
+                <button type="submit" class="btn w-full"><?= $this->__('Add to Cart') ?><span class="sr-only">: <?= $this->escapeHtml($product->getName()) ?></span></button>
+            </form>
+        <?php elseif ($product->isSaleable()): ?>
+            <a href="<?= $this->escapeHtml($url) ?>" class="btn-secondary w-full"><?= $this->__('View options') ?><span class="sr-only">: <?= $this->escapeHtml($product->getName()) ?></span></a>
+        <?php else: ?>
+            <p class="text-sm text-gray-700"><?= $this->__('Out of stock') ?></p>
+        <?php endif ?>
+    </div>
+</article>

@@ -1,0 +1,21 @@
+<?php
+/**
+ * Mängdpriser på produktsidan.
+ *
+ * @var Mage_Catalog_Block_Product_Price $this
+ */
+$tiers = $this->getTierPrices();
+if (!$tiers) {
+    return;
+}
+?>
+<ul class="mt-3 space-y-1 text-gray-800">
+    <?php foreach ($tiers as $tier): ?>
+        <li>
+            <?= $this->__('Buy %1$s for %2$s each', (float) $tier['price_qty'], $tier['formated_price']) ?>
+            <?php if (!empty($tier['savePercent'])): ?>
+                <?= $this->__('and save') ?> <strong><?= (int) $tier['savePercent'] ?>%</strong>
+            <?php endif ?>
+        </li>
+    <?php endforeach ?>
+</ul>

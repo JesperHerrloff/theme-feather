@@ -1,0 +1,20 @@
+<?php
+/**
+ * Produktlista för kategori och sök. Bara rutnät; listläget i core används inte.
+ *
+ * @var Mage_Catalog_Block_Product_List $this
+ */
+$collection = $this->getLoadedProductCollection();
+$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+?>
+<?php if (!$collection->count()): ?>
+    <p class="py-6"><?= $this->__('There are no products matching the selection.') ?></p>
+<?php else: ?>
+    <?= $this->getToolbarHtml() ?>
+    <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+        <?php $position = 0; foreach ($collection as $product): $position++ ?>
+            <li><?php include $card ?></li>
+        <?php endforeach ?>
+    </ul>
+    <?= $this->getChild('toolbar') ? $this->getChild('toolbar')->getPagerHtml() : '' ?>
+<?php endif ?>

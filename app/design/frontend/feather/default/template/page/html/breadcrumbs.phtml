@@ -1,0 +1,26 @@
+<?php
+/**
+ * @var Mage_Page_Block_Html_Breadcrumbs $this
+ * @var array<string, array{label: string, title?: string, link?: string, last?: bool}> $crumbs
+ */
+if (!$crumbs) {
+    return;
+}
+?>
+<nav aria-label="<?= $this->escapeHtml($this->__('Breadcrumb')) ?>" class="mb-4 text-sm">
+    <ol class="flex flex-wrap items-center gap-x-2 text-gray-700">
+        <?php foreach ($crumbs as $crumb): ?>
+            <li class="flex items-center gap-x-2">
+                <?php if (!empty($crumb['link']) && empty($crumb['last'])): ?>
+                    <a href="<?= $this->escapeHtml($crumb['link']) ?>" class="inline-flex min-h-6 items-center"><?= $this->escapeHtml($crumb['label']) ?></a>
+                    <span aria-hidden="true">/</span>
+                <?php elseif (!empty($crumb['last'])): ?>
+                    <span aria-current="page"><?= $this->escapeHtml($crumb['label']) ?></span>
+                <?php else: ?>
+                    <span><?= $this->escapeHtml($crumb['label']) ?></span>
+                    <span aria-hidden="true">/</span>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+    </ol>
+</nav>

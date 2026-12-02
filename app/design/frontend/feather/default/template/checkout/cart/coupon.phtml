@@ -1,0 +1,21 @@
+<?php
+/**
+ * Rabattkod. "Ta bort" är en egen knapp i samma formulär (remove=1), så att inget JS behövs.
+ *
+ * @var Mage_Checkout_Block_Cart_Coupon $this
+ */
+$code = (string) $this->getCouponCode();
+?>
+<form action="<?= $this->escapeHtml($this->getFormActionUrl()) ?>" method="post" class="space-y-2">
+    <?= $this->getBlockHtml('formkey') ?>
+    <h2 class="text-lg font-semibold"><label for="coupon_code"><?= $this->__('Discount Codes') ?></label></h2>
+    <div class="flex">
+        <input id="coupon_code" type="text" name="coupon_code" value="<?= $this->escapeHtml($code) ?>" autocomplete="off"
+               class="field rounded-r-none"<?= $code === '' ? ' required' : '' ?>>
+        <?php if ($code === ''): ?>
+            <button type="submit" name="remove" value="0" class="btn rounded-l-none"><?= $this->__('Apply') ?></button>
+        <?php else: ?>
+            <button type="submit" name="remove" value="1" class="btn-secondary rounded-l-none"><?= $this->__('Cancel Coupon') ?></button>
+        <?php endif ?>
+    </div>
+</form>

@@ -1,0 +1,36 @@
+<?php
+/**
+ * @var Mage_Page_Block_Html_Pager $this
+ */
+if ($this->getLastPageNum() <= 1) {
+    return;
+}
+$link = 'tap-target inline-flex min-w-10 justify-center rounded border border-gray-300 px-3 no-underline hover:bg-gray-100';
+?>
+<nav aria-label="<?= $this->escapeHtml($this->__('Pagination')) ?>" class="mt-8">
+    <ul class="flex flex-wrap items-center gap-2">
+        <?php if (!$this->isFirstPage()): ?>
+            <li><a class="<?= $link ?>" href="<?= $this->escapeHtml($this->getPreviousPageUrl()) ?>" rel="prev"><?= $this->__('Previous') ?><span class="sr-only"> <?= $this->__('page') ?></span></a></li>
+        <?php endif ?>
+        <?php if ($this->canShowFirst()): ?>
+            <li><a class="<?= $link ?>" href="<?= $this->escapeHtml($this->getFirstPageUrl()) ?>"><span class="sr-only"><?= $this->__('Page') ?> </span>1</a></li>
+            <?php if ($this->canShowPreviousJump()): ?><li aria-hidden="true">…</li><?php endif ?>
+        <?php endif ?>
+        <?php foreach ($this->getFramePages() as $page): ?>
+            <li>
+                <?php if ($this->isPageCurrent($page)): ?>
+                    <a class="<?= $link ?> border-gray-900 bg-gray-900 text-white hover:bg-gray-900" href="<?= $this->escapeHtml($this->getPageUrl($page)) ?>" aria-current="page"><span class="sr-only"><?= $this->__('Page') ?> </span><?= (int) $page ?></a>
+                <?php else: ?>
+                    <a class="<?= $link ?>" href="<?= $this->escapeHtml($this->getPageUrl($page)) ?>"><span class="sr-only"><?= $this->__('Page') ?> </span><?= (int) $page ?></a>
+                <?php endif ?>
+            </li>
+        <?php endforeach ?>
+        <?php if ($this->canShowLast()): ?>
+            <?php if ($this->canShowNextJump()): ?><li aria-hidden="true">…</li><?php endif ?>
+            <li><a class="<?= $link ?>" href="<?= $this->escapeHtml($this->getLastPageUrl()) ?>"><span class="sr-only"><?= $this->__('Page') ?> </span><?= (int) $this->getLastPageNum() ?></a></li>
+        <?php endif ?>
+        <?php if (!$this->isLastPage()): ?>
+            <li><a class="<?= $link ?>" href="<?= $this->escapeHtml($this->getNextPageUrl()) ?>" rel="next"><?= $this->__('Next') ?><span class="sr-only"> <?= $this->__('page') ?></span></a></li>
+        <?php endif ?>
+    </ul>
+</nav>

@@ -1,0 +1,36 @@
+<?php
+/**
+ * Kontaktformulär. Fältet "hideit" är core-formulärets fälla för spambotar och ska vara tomt.
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+$customer = $this->helper('contacts');
+$required = ' <span aria-hidden="true">*</span>';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Contact Us') ?></h1>
+
+<form action="<?= $this->escapeHtml($this->getFormAction()) ?>" method="post" class="mt-6 max-w-xl space-y-4">
+    <?= $this->getBlockHtml('formkey') ?>
+    <div>
+        <label for="name" class="block font-medium"><?= $this->__('Name') ?><?= $required ?></label>
+        <input id="name" type="text" name="name" value="<?= $this->escapeHtml($customer->getUserName()) ?>" autocomplete="name" required class="field">
+    </div>
+    <div>
+        <label for="email" class="block font-medium"><?= $this->__('Email') ?><?= $required ?></label>
+        <input id="email" type="email" name="email" value="<?= $this->escapeHtml($customer->getUserEmail()) ?>" autocomplete="email" required class="field">
+    </div>
+    <div>
+        <label for="telephone" class="block font-medium"><?= $this->__('Telephone') ?></label>
+        <input id="telephone" type="tel" name="telephone" autocomplete="tel" class="field">
+    </div>
+    <div>
+        <label for="comment" class="block font-medium"><?= $this->__('Comment') ?><?= $required ?></label>
+        <textarea id="comment" name="comment" rows="6" required class="field"></textarea>
+    </div>
+    <div class="hidden" aria-hidden="true">
+        <label for="hideit">hideit</label>
+        <input id="hideit" type="text" name="hideit" value="" tabindex="-1" autocomplete="off">
+    </div>
+    <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $this->__('Required Fields') ?></p>
+    <button type="submit" class="btn"><?= $this->__('Submit') ?></button>
+</form>

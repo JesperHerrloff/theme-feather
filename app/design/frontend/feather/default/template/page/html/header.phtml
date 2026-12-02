@@ -1,0 +1,46 @@
+<?php
+/**
+ * Sidhuvud: logotyp, sök, konto, kundvagn och huvudmeny. Ingen minikorg med rullgardin; länken
+ * till kundvagnen visar antalet varor och fungerar utan JS.
+ *
+ * @var Mage_Page_Block_Html_Header $this
+ */
+/** @var Mage_Customer_Helper_Data $customerHelper */
+$customerHelper = $this->helper('customer');
+$cartCount = (int) $this->helper('checkout/cart')->getSummaryCount();
+$storeName = $this->getLogoAlt() ?: Mage::app()->getStore()->getFrontendName();
+$homeUrl = $this->getUrl('');
+?>
+<header class="border-b border-gray-200">
+    <div class="container-page flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+        <?php if ($this->getIsHomePage()): ?>
+            <p class="text-xl font-bold tracking-tight"><?= $this->escapeHtml($storeName) ?></p>
+        <?php else: ?>
+            <a href="<?= $this->escapeHtml($homeUrl) ?>" class="text-xl font-bold tracking-tight no-underline hover:underline">
+                <?= $this->escapeHtml($storeName) ?><span class="sr-only"> – <?= $this->__('Home') ?></span>
+            </a>
+        <?php endif ?>
+
+        <ul class="ml-auto flex items-center gap-4 lg:order-3" aria-label="<?= $this->escapeHtml($this->__('Account and cart')) ?>">
+            <li>
+                <?php if ($customerHelper->isLoggedIn()): ?>
+                    <a class="tap-target" href="<?= $this->escapeHtml($this->getUrl('customer/account')) ?>"><?= $this->__('My Account') ?></a>
+                <?php else: ?>
+                    <a class="tap-target" href="<?= $this->escapeHtml($customerHelper->getLoginUrl()) ?>"><?= $this->__('Log In') ?></a>
+                <?php endif ?>
+            </li>
+            <li>
+                <a class="tap-target font-semibold" href="<?= $this->escapeHtml($this->getUrl('checkout/cart')) ?>">
+                    <?= $this->__('Cart') ?>
+                    <span class="ml-1 inline-flex min-w-6 justify-center rounded-full bg-gray-900 px-1.5 text-sm text-white" aria-hidden="true"><?= $cartCount ?></span>
+                    <span class="sr-only"><?= $cartCount === 1 ? $this->__('1 item') : $this->__('%s items', $cartCount) ?></span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="w-full lg:order-2 lg:w-auto lg:flex-1 lg:max-w-xl">
+            <?= $this->getChildHtml('search') ?>
+        </div>
+    </div>
+    <?= $this->getChildHtml('topmenu') ?>
+</header>

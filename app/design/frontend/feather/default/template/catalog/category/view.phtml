@@ -1,0 +1,21 @@
+<?php
+/**
+ * @var Mage_Catalog_Block_Category_View $this
+ */
+$category = $this->getCurrentCategory();
+$output = $this->helper('catalog/output');
+$description = $category->getDescription() ? $output->categoryAttribute($category, $category->getDescription(), 'description') : '';
+?>
+<h1 class="text-3xl font-bold"><?= $output->categoryAttribute($category, $this->escapeHtml($category->getName()), 'name') ?></h1>
+<?php if ($description): ?>
+    <div class="cms-content mt-3 max-w-prose text-gray-800"><?= Mage::helper('feather/html')->lazyImages($description, 0) ?></div>
+<?php endif ?>
+
+<?php if ($this->isContentMode()): ?>
+    <div class="cms-content mt-6"><?= Mage::helper('feather/html')->lazyImages($this->getCmsBlockHtml()) ?></div>
+<?php elseif ($this->isMixedMode()): ?>
+    <div class="cms-content mt-6"><?= Mage::helper('feather/html')->lazyImages($this->getCmsBlockHtml()) ?></div>
+    <div class="mt-6"><?= $this->getProductListHtml() ?></div>
+<?php else: ?>
+    <div class="mt-6"><?= $this->getProductListHtml() ?></div>
+<?php endif ?>

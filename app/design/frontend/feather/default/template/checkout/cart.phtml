@@ -1,0 +1,36 @@
+<?php
+/**
+ * Kundvagn med varor. Varorna är en lista (inte en tabell), så att den läses och skalas likadant
+ * på mobil och dator. Ändrat antal sparas med knappen "Uppdatera kundvagn"; inget skickas automatiskt.
+ *
+ * @var Mage_Checkout_Block_Cart $this
+ */
+$items = $this->getItems();
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Shopping Cart') ?></h1>
+
+<div class="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem]">
+    <form action="<?= $this->escapeHtml($this->getFormActionUrl()) ?>" method="post">
+        <?= $this->getBlockHtml('formkey') ?>
+        <ul class="divide-y divide-gray-200 border-y border-gray-200" aria-label="<?= $this->escapeHtml($this->__('Items in your cart')) ?>">
+            <?php foreach ($items as $item): ?>
+                <?= $this->getItemHtml($item) ?>
+            <?php endforeach ?>
+        </ul>
+        <div class="mt-4 flex flex-wrap justify-between gap-3">
+            <a href="<?= $this->escapeHtml($this->getContinueShoppingUrl()) ?>" class="btn-secondary"><?= $this->__('Continue Shopping') ?></a>
+            <button type="submit" name="update_cart_action" value="update_qty" class="btn-secondary"><?= $this->__('Update Shopping Cart') ?></button>
+        </div>
+    </form>
+
+    <div class="space-y-6">
+        <section aria-labelledby="cart-summary" class="rounded border border-gray-200 bg-gray-50 p-4">
+            <h2 id="cart-summary" class="text-xl font-bold"><?= $this->__('Summary') ?></h2>
+            <?= $this->getChildHtml('totals') ?>
+            <?php if (!$this->hasError()): ?>
+                <a href="<?= $this->escapeHtml($this->getCheckoutUrl()) ?>" class="btn mt-4 w-full"><?= $this->__('Proceed to Checkout') ?></a>
+            <?php endif ?>
+        </section>
+        <?= $this->getChildHtml('coupon') ?>
+    </div>
+</div>

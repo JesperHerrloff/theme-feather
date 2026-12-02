@@ -1,0 +1,44 @@
+<?php
+/**
+ * Inloggning. Fälten har autocomplete-värden så att lösenordshanterare fungerar (WCAG 1.3.5).
+ *
+ * @var Mage_Customer_Block_Form_Login $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Login or Create an Account') ?></h1>
+
+<div class="mt-6 grid gap-10 md:grid-cols-2">
+    <section aria-labelledby="login-heading">
+        <h2 id="login-heading" class="text-xl font-bold"><?= $this->__('Registered Customers') ?></h2>
+        <p class="mt-1 text-gray-700"><?= $this->__('If you have an account with us, please log in.') ?></p>
+        <form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="mt-4 max-w-md space-y-4">
+            <?= $this->getBlockHtml('formkey') ?>
+            <div>
+                <label for="email" class="block font-medium"><?= $this->__('Email Address') ?> <span aria-hidden="true">*</span></label>
+                <input id="email" type="email" name="login[username]" value="<?= $this->escapeHtml($this->getUsername()) ?>"
+                       autocomplete="username" required class="field">
+            </div>
+            <div>
+                <label for="pass" class="block font-medium"><?= $this->__('Password') ?> <span aria-hidden="true">*</span></label>
+                <input id="pass" type="password" name="login[password]" autocomplete="current-password" required class="field">
+            </div>
+            <?= $this->getChildHtml('form.additional.info') ?>
+            <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $this->__('Required Fields') ?></p>
+            <div class="flex flex-wrap items-center gap-4">
+                <button type="submit" class="btn"><?= $this->__('Login') ?></button>
+                <a href="<?= $this->escapeHtml($this->getForgotPasswordUrl()) ?>"><?= $this->__('Forgot Your Password?') ?></a>
+            </div>
+        </form>
+    </section>
+
+    <section aria-labelledby="new-customer-heading">
+        <h2 id="new-customer-heading" class="text-xl font-bold"><?= $this->__('New Here?') ?></h2>
+        <p class="mt-1 text-gray-700"><?= $this->__('Registration is free and easy!') ?></p>
+        <ul class="mt-3 list-disc space-y-1 pl-5 text-gray-800">
+            <li><?= $this->__('Faster checkout') ?></li>
+            <li><?= $this->__('Save multiple shipping addresses') ?></li>
+            <li><?= $this->__('View and track orders and more') ?></li>
+        </ul>
+        <a href="<?= $this->escapeHtml($this->getCreateAccountUrl()) ?>" class="btn-secondary mt-4"><?= $this->__('Create an Account') ?></a>
+    </section>
+</div>

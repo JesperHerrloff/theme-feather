@@ -1,0 +1,54 @@
+<?php
+/**
+ * Sortering och antal per sida som ett GET-formulär med en Visa-knapp. Formuläret ändrar inte sidan
+ * förrän man skickar det (WCAG 3.2.2) och fungerar utan JS. Aktiva filter följer med som dolda fält.
+ *
+ * @var Mage_Catalog_Block_Product_List_Toolbar $this
+ */
+if (!$this->getTotalNum()) {
+    return;
+}
+$skip = [$this->getOrderVarName(), $this->getDirectionVarName(), $this->getLimitVarName(), $this->getPageVarName(), $this->getModeVarName()];
+$hidden = array_diff_key($this->getRequest()->getQuery(), array_flip($skip));
+$action = strtok($this->helper('core/url')->getCurrentUrl(), '?');
+?>
+<div class="flex flex-wrap items-end justify-between gap-4 border-y border-gray-200 py-3">
+    <p class="text-gray-700">
+        <?php if ($this->getLastPageNum() > 1): ?>
+            <?= $this->__('Items %s to %s of %s total', $this->getFirstNum(), $this->getLastNum(), $this->getTotalNum()) ?>
+        <?php else: ?>
+            <?= $this->getTotalNum() == 1 ? $this->__('1 item') : $this->__('%s items', $this->getTotalNum()) ?>
+        <?php endif ?>
+    </p>
+    <form method="get" action="<?= $this->escapeHtml($action) ?>" class="flex flex-wrap items-end gap-3">
+        <?php foreach ($hidden as $key => $value): ?>
+            <?php if (is_scalar($value)): ?>
+                <input type="hidden" name="<?= $this->escapeHtml($key) ?>" value="<?= $this->escapeHtml($value) ?>">
+            <?php endif ?>
+        <?php endforeach ?>
+        <div>
+            <label for="toolbar-order" class="block text-sm font-medium"><?= $this->__('Sort By') ?></label>
+            <select id="toolbar-order" name="<?= $this->escapeHtml($this->getOrderVarName()) ?>" class="field w-auto">
+                <?php foreach ($this->getAvailableOrders() as $key => $label): ?>
+                    <option value="<?= $this->escapeHtml($key) ?>"<?= $this->isOrderCurrent($key) ? ' selected' : '' ?>><?= $this->escapeHtml($this->__($label)) ?></option>
+                <?php endforeach ?>
+            </select>
+        </div>
+        <div>
+            <label for="toolbar-dir" class="block text-sm font-medium"><?= $this->__('Direction') ?></label>
+            <select id="toolbar-dir" name="<?= $this->escapeHtml($this->getDirectionVarName()) ?>" class="field w-auto">
+                <option value="asc"<?= $this->getCurrentDirection() === 'asc' ? ' selected' : '' ?>><?= $this->__('Ascending') ?></option>
+                <option value="desc"<?= $this->getCurrentDirection() === 'desc' ? ' selected' : '' ?>><?= $this->__('Descending') ?></option>
+            </select>
+        </div>
+        <div>
+            <label for="toolbar-limit" class="block text-sm font-medium"><?= $this->__('Show') ?></label>
+            <select id="toolbar-limit" name="<?= $this->escapeHtml($this->getLimitVarName()) ?>" class="field w-auto">
+                <?php foreach ($this->getAvailableLimit() as $key => $limit): ?>
+                    <option value="<?= $this->escapeHtml($key) ?>"<?= $this->isLimitCurrent($key) ? ' selected' : '' ?>><?= $this->escapeHtml($limit) ?></option>
+                <?php endforeach ?>
+            </select>
+        </div>
+        <button type="submit" class="btn-secondary"><?= $this->__('Apply') ?></button>
+    </form>
+</div>

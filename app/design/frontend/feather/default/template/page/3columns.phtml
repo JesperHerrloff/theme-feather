@@ -1,0 +1,8 @@
+<?php
+/**
+ * Rotmall "3columns". Alla rotmallar i Feather delar dokumentet i page/html/document.phtml.
+ *
+ * @var Mage_Page_Block_Html $this
+ */
+$this->setFeatherSidebar('left');
+echo $this->fetchView(Mage::getDesign()->getTemplateFilename('page/html/document.phtml', ['_relative' => true]));

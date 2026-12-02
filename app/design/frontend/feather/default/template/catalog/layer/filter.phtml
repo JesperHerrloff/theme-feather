@@ -1,0 +1,21 @@
+<?php
+/**
+ * @var Mage_Catalog_Block_Layer_Filter_Abstract $this
+ */
+?>
+<ul class="space-y-1">
+    <?php foreach ($this->getItems() as $item): ?>
+        <li>
+            <?php if ($item->getCount() > 0): ?>
+                <a href="<?= $this->escapeHtml($item->getUrl()) ?>" class="tap-target">
+                    <?= $item->getLabel() ?>
+                    <?php if ($this->shouldDisplayProductCount()): ?>
+                        <span class="ml-1 text-gray-700">(<?= (int) $item->getCount() ?><span class="sr-only"> <?= $this->__('products') ?></span>)</span>
+                    <?php endif ?>
+                </a>
+            <?php else: ?>
+                <span class="text-gray-700"><?= $item->getLabel() ?></span>
+            <?php endif ?>
+        </li>
+    <?php endforeach ?>
+</ul>

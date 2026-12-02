@@ -1,0 +1,8 @@
+<?php
+/**
+ * @var Mage_Checkout_Block_Cart $this
+ */
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Shopping Cart is Empty') ?></h1>
+<p class="mt-4"><?= $this->__('You have no items in your shopping cart.') ?></p>
+<p class="mt-4"><a href="<?= $this->escapeHtml($this->getContinueShoppingUrl()) ?>" class="btn-secondary"><?= $this->__('Continue Shopping') ?></a></p>

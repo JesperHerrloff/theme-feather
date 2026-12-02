@@ -1,0 +1,14 @@
+<?php
+/**
+ * @var Mage_Catalog_Block_Product_View_Description $this
+ */
+$product = $this->getProduct();
+$description = $product->getDescription();
+if (!$description) {
+    return;
+}
+?>
+<section class="mt-12 max-w-prose" aria-labelledby="product-details">
+    <h2 id="product-details" class="mb-3 text-2xl font-bold"><?= $this->__('Details') ?></h2>
+    <div class="cms-content"><?= $this->helper('catalog/output')->productAttribute($product, $description, 'description') ?></div>
+</section>

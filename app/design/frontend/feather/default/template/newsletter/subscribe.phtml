@@ -1,0 +1,19 @@
+<?php
+/**
+ * Nyhetsbrev i sidfoten. Formuläret skickas utan JS; webbläsaren kontrollerar e-postadressen.
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+if (!Mage::helper('core')->isModuleOutputEnabled('Mage_Newsletter')) {
+    return;
+}
+?>
+<form action="<?= $this->escapeHtml($this->getUrl('newsletter/subscriber/new', ['_secure' => $this->getRequest()->isSecure()])) ?>" method="post" class="space-y-2">
+    <?= $this->getBlockHtml('formkey') ?>
+    <h2 class="text-base font-semibold"><?= $this->__('Newsletter') ?></h2>
+    <label for="newsletter-email" class="block"><?= $this->__('Email address') ?></label>
+    <div class="flex max-w-md">
+        <input id="newsletter-email" type="email" name="email" autocomplete="email" required class="field rounded-r-none">
+        <button type="submit" class="btn rounded-l-none"><?= $this->__('Subscribe') ?></button>
+    </div>
+</form>

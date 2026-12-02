@@ -1,0 +1,81 @@
+<?php
+/**
+ * Registrering. Feather har inte födelsedatum, kön, personnummer/momsnummer eller adressfält ännu;
+ * är något av dem påslaget faller sidan tillbaka till reservtemat (se Helper_Data).
+ *
+ * @var Mage_Customer_Block_Form_Register $this
+ */
+$data = $this->getFormData();
+$name = $this->getLayout()->createBlock('customer/widget_name')->setObject($data)->setForceUseCustomerAttributes(true);
+$minLength = (int) $this->getMinPasswordLength();
+$fields = [];
+if ($name->showPrefix()) {
+    $fields[] = ['prefix', 'Prefix', 'honorific-prefix', $name->isPrefixRequired(), $name->getPrefixOptions()];
+}
+$fields[] = ['firstname', 'First Name', 'given-name', true, null];
+if ($name->showMiddlename()) {
+    $fields[] = ['middlename', 'Middle Name/Initial', 'additional-name', $name->isMiddlenameRequired(), null];
+}
+$fields[] = ['lastname', 'Last Name', 'family-name', true, null];
+if ($name->showSuffix()) {
+    $fields[] = ['suffix', 'Suffix', 'honorific-suffix', $name->isSuffixRequired(), $name->getSuffixOptions()];
+}
+$required = ' <span aria-hidden="true">*</span>';
+?>
+<h1 class="text-3xl font-bold"><?= $this->__('Create an Account') ?></h1>
+
+<form action="<?= $this->escapeHtml($this->getPostActionUrl()) ?>" method="post" class="mt-6 max-w-xl space-y-6">
+    <?= $this->getBlockHtml('formkey') ?>
+    <input type="hidden" name="success_url" value="<?= $this->escapeHtml($this->getSuccessUrl()) ?>">
+    <input type="hidden" name="error_url" value="<?= $this->escapeHtml($this->getErrorUrl()) ?>">
+    <?= $this->getChildHtml('form_fields_before') ?>
+
+    <fieldset class="space-y-4">
+        <legend class="text-xl font-bold"><?= $this->__('Personal Information') ?></legend>
+        <?php foreach ($fields as [$code, $label, $autocomplete, $isRequired, $options]): ?>
+            <div>
+                <label for="<?= $code ?>" class="block font-medium"><?= $this->escapeHtml($name->getStoreLabel($code) ?: $this->__($label)) ?><?= $isRequired ? $required : '' ?></label>
+                <?php if ($options): ?>
+                    <select id="<?= $code ?>" name="<?= $code ?>" autocomplete="<?= $autocomplete ?>" class="field"<?= $isRequired ? ' required' : '' ?>>
+                        <?php foreach ($options as $value => $optionLabel): ?>
+                            <option value="<?= $this->escapeHtml($value) ?>"<?= $data->getData($code) == $value ? ' selected' : '' ?>><?= $this->escapeHtml($this->__($optionLabel)) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                <?php else: ?>
+                    <input id="<?= $code ?>" type="text" name="<?= $code ?>" value="<?= $this->escapeHtml($data->getData($code)) ?>"
+                           autocomplete="<?= $autocomplete ?>" maxlength="255" class="field"<?= $isRequired ? ' required' : '' ?>>
+                <?php endif ?>
+            </div>
+        <?php endforeach ?>
+        <div>
+            <label for="email_address" class="block font-medium"><?= $this->__('Email Address') ?><?= $required ?></label>
+            <input id="email_address" type="email" name="email" value="<?= $this->escapeHtml($data->getEmail()) ?>" autocomplete="email" required class="field">
+        </div>
+        <?php if ($this->isNewsletterEnabled()): ?>
+            <div class="flex items-center gap-2">
+                <input id="is_subscribed" type="checkbox" name="is_subscribed" value="1" class="checkbox"<?= $data->getIsSubscribed() ? ' checked' : '' ?>>
+                <label for="is_subscribed"><?= $this->__('Sign Up for Newsletter') ?></label>
+            </div>
+        <?php endif ?>
+    </fieldset>
+
+    <fieldset class="space-y-4">
+        <legend class="text-xl font-bold"><?= $this->__('Login Information') ?></legend>
+        <div>
+            <label for="password" class="block font-medium"><?= $this->__('Password') ?><?= $required ?></label>
+            <input id="password" type="password" name="password" autocomplete="new-password" required minlength="<?= $minLength ?>"
+                   aria-describedby="password-hint" class="field">
+            <p id="password-hint" class="mt-1 text-sm text-gray-700"><?= $this->__('Please enter %s or more characters. Leading or trailing spaces will be ignored.', $minLength) ?></p>
+        </div>
+        <div>
+            <label for="confirmation" class="block font-medium"><?= $this->__('Confirm Password') ?><?= $required ?></label>
+            <input id="confirmation" type="password" name="confirmation" autocomplete="new-password" required minlength="<?= $minLength ?>" class="field">
+        </div>
+    </fieldset>
+
+    <p class="text-sm text-gray-700"><span aria-hidden="true">*</span> <?= $this->__('Required Fields') ?></p>
+    <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class="btn"><?= $this->__('Register') ?></button>
+        <a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back') ?></a>
+    </div>
+</form>

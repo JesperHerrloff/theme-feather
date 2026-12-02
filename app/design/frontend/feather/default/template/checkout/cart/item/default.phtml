@@ -1,0 +1,54 @@
+<?php
+/**
+ * En vara i kundvagnen. Används för enkla, virtuella, konfigurerbara, grupperade och paketprodukter.
+ *
+ * @var Mage_Checkout_Block_Cart_Item_Renderer $this
+ */
+$item = $this->getItem();
+$checkout = $this->helper('checkout');
+$tax = $this->helper('tax');
+$name = $this->getProductName();
+$inclTax = $tax->displayCartPriceInclTax();
+$unit = $inclTax ? $checkout->getPriceInclTax($item) : $item->getCalculationPrice();
+$row = $inclTax ? $checkout->getSubtotalInclTax($item) : $item->getRowTotal();
+$qtyId = 'cart-qty-' . (int) $item->getId();
+$url = $this->hasProductUrl() ? $this->getProductUrl() : null;
+?>
+<li class="flex gap-4 py-4">
+    <img src="<?= $this->escapeHtml((string) $this->getProductThumbnail()->resize(96)) ?>" width="96" height="96" alt="" loading="lazy" decoding="async"
+         class="size-24 shrink-0 bg-gray-100 object-contain">
+    <div class="flex flex-1 flex-wrap gap-x-6 gap-y-3">
+        <div class="min-w-48 flex-1">
+            <h2 class="font-semibold">
+                <?php if ($url): ?>
+                    <a href="<?= $this->escapeHtml($url) ?>"><?= $this->escapeHtml($name) ?></a>
+                <?php else: ?>
+                    <?= $this->escapeHtml($name) ?>
+                <?php endif ?>
+            </h2>
+            <?php if ($options = $this->getOptionList()): ?>
+                <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-sm text-gray-700">
+                    <?php foreach ($options as $option): ?>
+                        <?php $value = $this->getFormatedOptionValue($option) ?>
+                        <dt><?= $this->escapeHtml($option['label']) ?>:</dt>
+                        <dd><?= $value['value'] ?></dd>
+                    <?php endforeach ?>
+                </dl>
+            <?php endif ?>
+            <?php foreach ($this->getMessages() as $message): ?>
+                <p class="mt-1 text-sm <?= $message['type'] === 'error' ? 'text-red-800' : 'text-gray-800' ?>"><?= $this->escapeHtml($message['text']) ?></p>
+            <?php endforeach ?>
+            <p class="mt-1 text-sm text-gray-700"><?= $this->__('Unit Price') ?>: <?= $checkout->formatPrice($unit) ?></p>
+        </div>
+        <div>
+            <label for="<?= $qtyId ?>" class="block text-sm font-medium"><?= $this->__('Qty') ?><span class="sr-only">, <?= $this->escapeHtml($name) ?></span></label>
+            <input id="<?= $qtyId ?>" type="number" name="cart[<?= (int) $item->getId() ?>][qty]" value="<?= (float) $this->getQty() ?>"
+                   min="0" step="any" inputmode="decimal" class="field w-20">
+        </div>
+        <div class="text-right">
+            <p class="text-sm text-gray-700"><?= $this->__('Subtotal') ?></p>
+            <p class="font-semibold"><?= $checkout->formatPrice($row) ?></p>
+            <a href="<?= $this->escapeHtml($this->getDeleteUrl()) ?>" class="mt-1 inline-block text-sm"><?= $this->__('Remove') ?><span class="sr-only"> <?= $this->escapeHtml($name) ?></span></a>
+        </div>
+    </div>
+</li>

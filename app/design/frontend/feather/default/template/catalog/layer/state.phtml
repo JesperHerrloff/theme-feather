@@ -1,0 +1,29 @@
+<?php
+/**
+ * Valda filter, med knapp för att ta bort varje filter och alla på en gång.
+ *
+ * @var Mage_Catalog_Block_Layer_State $this
+ */
+$filters = $this->getActiveFilters();
+if (!$filters) {
+    return;
+}
+?>
+<div>
+    <h3 class="mb-2 font-semibold"><?= $this->__('Currently Shopping by:') ?></h3>
+    <ul class="flex flex-wrap gap-2">
+        <?php foreach ($filters as $filter): ?>
+            <?php $label = $this->__($filter->getName()) . ': ' . strip_tags((string) $filter->getLabel()) ?>
+            <li>
+                <a href="<?= $this->escapeHtml($filter->getRemoveUrl()) ?>" class="tap-target inline-flex items-center gap-1 rounded-full border border-gray-400 px-3 text-sm no-underline hover:bg-gray-100">
+                    <?= $this->escapeHtml($label) ?>
+                    <span aria-hidden="true">×</span>
+                    <span class="sr-only">– <?= $this->__('Remove This Item') ?></span>
+                </a>
+            </li>
+        <?php endforeach ?>
+    </ul>
+    <?php if ($this->getLayer()->getState()->getFilters()): ?>
+        <a href="<?= $this->escapeHtml($this->getClearUrl()) ?>" class="mt-2 inline-block text-sm"><?= $this->__('Clear All') ?></a>
+    <?php endif ?>
+</div>

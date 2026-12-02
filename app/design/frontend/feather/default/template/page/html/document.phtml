@@ -1,0 +1,41 @@
+<?php
+/**
+ * Hela html-dokumentet. Rotmallarna sätter featherSidebar till none, left eller empty.
+ *
+ * @var Mage_Page_Block_Html $this
+ */
+$sidebarMode = $this->getFeatherSidebar() ?: 'none';
+$sidebar = $sidebarMode === 'left' ? trim((string) $this->getChildHtml('sidebar')) : '';
+$isEmpty = $sidebarMode === 'empty';
+?>
+<!doctype html>
+<html lang="<?= $this->escapeHtml($this->getLang()) ?>" class="no-js">
+<head>
+<?= $this->getChildHtml('head') ?>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-gray-900 antialiased<?= $this->getBodyClass() ? ' ' . $this->escapeHtml($this->getBodyClass()) : '' ?>">
+<?php if (!$isEmpty): ?>
+<a href="#main" class="skip-link"><?= $this->__('Skip to main content') ?></a>
+<?= $this->getChildHtml('header') ?>
+<?php endif ?>
+<main id="main" tabindex="-1" class="container-page flex-1 py-6 focus:outline-none">
+    <?= $this->getChildHtml('breadcrumbs') ?>
+    <?= $this->getChildHtml('global_messages') ?>
+    <?= $this->getChildHtml('messages') ?>
+<?php if ($sidebar !== ''): ?>
+    <div class="grid gap-8 lg:grid-cols-[16rem_1fr]">
+        <?php /* Sidopanelen först i DOM:en, så att fokusordningen följer den visuella ordningen. */ ?>
+        <div><?= $sidebar ?></div>
+        <div class="min-w-0"><?= $this->getChildHtml('content') ?></div>
+    </div>
+<?php else: ?>
+    <?= $this->getChildHtml('content') ?>
+<?php endif ?>
+</main>
+<?php if (!$isEmpty): ?>
+<?= $this->getChildHtml('footer') ?>
+<?php endif ?>
+<?= $this->getChildHtml('before_body_end') ?>
+<?= $this->getAbsoluteFooter() ?>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Produktsida. */
+@import "../base.css";
+@import "../cms.css";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/view.phtml";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/view";
+@source "../../../app/design/frontend/feather/default/template/catalog/product/price.phtml";
+@source "../../js/components/gallery.js";
+@source "../../js/components/configurable.js";

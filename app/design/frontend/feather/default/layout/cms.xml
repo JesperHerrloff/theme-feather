@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<layout version="0.1.0">
+    <cms_page translate="label">
+        <label>CMS Pages (All)</label>
+        <reference name="content">
+            <block type="core/template" name="page_content_heading" template="cms/content_heading.phtml"/>
+            <block type="feather/cms_page" name="cms_page"/>
+        </reference>
+    </cms_page>
+
+    <!-- Startsidan och 404 renderar CMS-innehåll, ibland med produktwidgetar. -->
+    <cms_index_index>
+        <reference name="root">
+            <action method="addBodyClass"><classname>feather-home</classname></action>
+        </reference>
+    </cms_index_index>
+</layout>

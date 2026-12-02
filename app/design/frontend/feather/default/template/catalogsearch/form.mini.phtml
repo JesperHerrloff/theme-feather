@@ -1,0 +1,17 @@
+<?php
+/**
+ * Snabbsök i sidhuvudet. Ingen autokomplettering ännu (core-versionen bygger på Prototype).
+ *
+ * @var Mage_Core_Block_Template $this
+ */
+/** @var Mage_CatalogSearch_Helper_Data $helper */
+$helper = $this->helper('catalogsearch');
+?>
+<form role="search" action="<?= $this->escapeHtml($helper->getResultUrl()) ?>" method="get" class="flex">
+    <label for="search-q" class="sr-only"><?= $this->__('Search the store') ?></label>
+    <input id="search-q" type="search" name="<?= $this->escapeHtml($helper->getQueryParamName()) ?>"
+           value="<?= $helper->getEscapedQueryText() ?>" maxlength="<?= (int) $helper->getMaxQueryLength() ?>"
+           placeholder="<?= $this->escapeHtml($this->__('Search the store')) ?>" autocomplete="off"
+           class="field rounded-r-none" required>
+    <button type="submit" class="btn rounded-l-none"><?= $this->__('Search') ?></button>
+</form>

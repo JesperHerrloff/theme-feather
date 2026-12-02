@@ -1,0 +1,27 @@
+<?php
+/**
+ * @var CtrlGuru_Feather_Block_Page_Html_Head $this
+ */
+$css = $this->getFeatherCssUrl();
+$js = $this->getFeatherJsUrl();
+?>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= $this->getTitle() ?></title>
+<meta name="description" content="<?= $this->escapeHtml($this->getDescription()) ?>">
+<meta name="robots" content="<?= $this->escapeHtml($this->getRobots()) ?>">
+<?php /* Före css: skript-beroende stilar (.js / .no-js) gäller från första målningen. */ ?>
+<script>document.documentElement.classList.replace('no-js','js')</script>
+<?php if ($css): ?>
+<link rel="stylesheet" href="<?= $this->escapeHtml($css) ?>">
+<?php endif ?>
+<?php if ($js): ?>
+<script src="<?= $this->escapeHtml($js) ?>" defer></script>
+<?php endif ?>
+<link rel="icon" href="<?= $this->escapeHtml($this->getFaviconFile()) ?>">
+<?= $this->getCssJsHtml() ?>
+<?= $this->getAllowedChildrenHtml() ?>
+<?= $this->getIncludes() ?>
+<?php if (Mage::getIsDeveloperMode() && ($skipped = $this->getSkippedAssets())): ?>
+<!-- Feather skrev inte ut <?= count($skipped) ?> legacy-filer från layouten: <?= $this->escapeHtml(implode(', ', $skipped)) ?> -->
+<?php endif ?>
