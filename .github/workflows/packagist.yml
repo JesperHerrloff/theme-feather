@@ -1,0 +1,44 @@
+# Tells Packagist to re-read the repository, so new commits on main and new
+# tags show up as versions of ctrlguru/feather without waiting for its crawler.
+#
+# Needs the repository secret PACKAGIST_TOKEN: the API token from
+# https://packagist.org/profile/ (Show API Token). Set it with
+#   gh secret set PACKAGIST_TOKEN --repo JesperHerrloff/theme-feather
+name: Update Packagist
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: packagist
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Forks have no token and are not the package Packagist reads.
+    if: github.repository == 'JesperHerrloff/theme-feather'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Notify Packagist
+        env:
+          PACKAGIST_USERNAME: JesperHerrloff
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+          REPOSITORY_URL: https://github.com/${{ github.repository }}
+        run: |
+          if [ -z "$PACKAGIST_TOKEN" ]; then
+            echo "::error::The repository secret PACKAGIST_TOKEN is not set."
+            exit 1
+          fi
+          curl --silent --show-error --fail-with-body \
+            --retry 3 --retry-all-errors --max-time 30 \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --url "https://packagist.org/api/update-package?username=${PACKAGIST_USERNAME}&apiToken=${PACKAGIST_TOKEN}" \
+            --data "{\"repository\":{\"url\":\"${REPOSITORY_URL}\"}}"
+          echo
