@@ -30,8 +30,8 @@
                             <show_in_store>1</show_in_store>
                         </fallback_theme>
                         <log_legacy_templates translate="label comment" module="feather">
-                            <label>Log legacy templates</label>
-                            <comment>Writes base/default templates rendered on Feather pages to var/log/feather.log.</comment>
+                            <label>Log legacy templates and scripts</label>
+                            <comment>Writes base/default templates rendered on Feather pages, and the JS and CSS files from layout files that Feather leaves out, to var/log/feather.log. Requires logging (Developer > Log Settings).</comment>
                             <frontend_type>select</frontend_type>
                             <source_model>adminhtml/system_config_source_yesno</source_model>
                             <config_path>feather/general/log_legacy_templates</config_path>

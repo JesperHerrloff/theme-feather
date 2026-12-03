@@ -4,6 +4,7 @@
  */
 $css = $this->getFeatherCssUrl();
 $js = $this->getFeatherJsUrl();
+$alpine = $this->getFeatherAlpineUrl();
 ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +18,10 @@ $js = $this->getFeatherJsUrl();
 <?php endif ?>
 <?php if ($js): ?>
 <script src="<?= $this->escapeHtml($js) ?>" defer></script>
+<?php endif ?>
+<?php /* After the page's bundle: deferred scripts run in order, so its components are registered on alpine:init. */ ?>
+<?php if ($alpine): ?>
+<script src="<?= $this->escapeHtml($alpine) ?>" defer></script>
 <?php endif ?>
 <link rel="icon" href="<?= $this->escapeHtml($this->getFaviconFile()) ?>">
 <?= $this->getCssJsHtml() ?>

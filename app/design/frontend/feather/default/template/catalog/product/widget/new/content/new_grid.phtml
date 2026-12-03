@@ -9,6 +9,8 @@ if (!$collection || !$collection->getSize()) {
     return;
 }
 $card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+// grid-cols-2 md:grid-cols-3 xl:grid-cols-5, gap-x-4, in the page's full content width.
+$imageSizes = '(min-width: 80rem) 15rem, (min-width: 48rem) calc(33vw - 1.75rem), calc(50vw - 1.5rem)';
 $headingTag = 'h3';
 $headingId = Mage::helper('feather/html')->uid('widget-new');
 ?>

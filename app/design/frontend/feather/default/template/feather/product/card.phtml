@@ -9,11 +9,19 @@
  * @var Mage_Catalog_Model_Product $product
  * @var int $position Position of the card in the list (the first images load immediately)
  * @var string $headingTag
+ * The image comes in 300, 450, 520 and 600 px. 450 suits screens at density 2, 520 phones at
+ * 2.6 to 3, which need about 480 to 515 px for a card in a two-column grid.
+ *
+ * @var string|null $imageSizes The image's rendered width (sizes attribute). The default fits the
+ *      category list; a grid with other columns or gaps sets its own, so phones don't load a larger
+ *      image than they show.
  */
 $output = $this->helper('catalog/output');
 $name = $output->productAttribute($product, $product->getName(), 'name');
 $url = $product->getProductUrl();
 $image = $this->helper('catalog/image')->init($product, 'small_image');
+$imageUrl = fn(int $width): string => (string) $this->helper('catalog/image')->init($product, 'small_image')->resize($width);
+$imageSizes = $imageSizes ?? '(min-width: 64rem) 14rem, (min-width: 48rem) calc(33vw - 1.75rem), calc(50vw - 1.5rem)';
 $simpleAddToCart = $product->isSaleable()
     && !$product->getTypeInstance(true)->hasRequiredOptions($product)
     && !$product->isComposite();
@@ -22,8 +30,8 @@ $headingTag = $headingTag ?? 'h2';
 <article class="flex h-full flex-col">
     <a href="<?= $this->escapeHtml($url) ?>" tabindex="-1" aria-hidden="true" class="block">
         <img src="<?= $this->escapeHtml((string) $image->resize(300)) ?>"
-             srcset="<?= $this->escapeHtml((string) $image->resize(300)) ?> 300w, <?= $this->escapeHtml((string) $this->helper('catalog/image')->init($product, 'small_image')->resize(600)) ?> 600w"
-             sizes="(min-width: 64rem) 16rem, 50vw" width="300" height="300" alt=""
+             srcset="<?= $this->escapeHtml((string) $image->resize(300)) ?> 300w, <?= $this->escapeHtml($imageUrl(450)) ?> 450w, <?= $this->escapeHtml($imageUrl(520)) ?> 520w, <?= $this->escapeHtml($imageUrl(600)) ?> 600w"
+             sizes="<?= $this->escapeHtml($imageSizes) ?>" width="300" height="300" alt=""
              class="aspect-square w-full bg-gray-100 object-contain"
              <?= $position > 4 ? 'loading="lazy" decoding="async"' : '' ?>>
     </a>

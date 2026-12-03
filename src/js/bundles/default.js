@@ -1,5 +1,6 @@
-import Alpine from 'alpinejs';
+/** Pages without their own bundle: the menu. Alpine itself is in alpine.js. */
 import nav from '../components/nav.js';
 
-Alpine.data('featherNav', nav);
-Alpine.start();
+document.addEventListener('alpine:init', () => {
+  window.Alpine.data('featherNav', nav);
+});

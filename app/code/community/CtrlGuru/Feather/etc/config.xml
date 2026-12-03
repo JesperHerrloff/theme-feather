@@ -118,7 +118,8 @@
                 <package>feather</package>
                 <fallback_package>rwd</fallback_package>
                 <fallback_theme>default</fallback_theme>
-                <!-- Logs templates from base/default rendered on Feather pages (var/log/feather.log). -->
+                <!-- Logs templates from base/default rendered on Feather pages, and the layout's JS and css
+                     files Feather leaves out (var/log/feather.log). -->
                 <log_legacy_templates>0</log_legacy_templates>
             </general>
             <head>
@@ -128,6 +129,10 @@
                     <google_tag_manager/>
                     <csp_meta/>
                 </children>
+                <!-- JS bundles that don't use Alpine: the head leaves out js/alpine.js for them. -->
+                <bundles_without_alpine>
+                    <print/>
+                </bundles_without_alpine>
             </head>
             <supported>
                 <!-- Layout handles (full action name) that Feather has templates for. -->

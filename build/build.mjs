@@ -6,8 +6,9 @@
  *
  * Css: src/css/bundles/<name>.css is run through Tailwind. Each bundle reads only the templates for its
  * page type (@source), so it contains only classes the page type uses.
- * JS: src/js/bundles/<name>.js is bundled with esbuild (Alpine and the page type's components in one file).
- * Page types without their own JS bundle get default.js (see CtrlGuru_Feather_Block_Page_Html_Head).
+ * JS: src/js/alpine.js is Alpine, shared by all page types (js/alpine.js). src/js/bundles/<name>.js holds a
+ * page type's components and must not import Alpine (the build stops if it does). Page types without
+ * their own JS bundle get default.js (see CtrlGuru_Feather_Block_Page_Html_Head).
  */
 import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -35,17 +36,33 @@ function tailwind(input) {
   });
 }
 
-const jsOptions = {
-  entryPoints: list('src/js/bundles', '.js'),
+// A second copy of Alpine in a page bundle would start a second Alpine on the page.
+const noAlpine = {
+  name: 'no-alpine',
+  setup(build) {
+    build.onResolve({ filter: /^alpinejs(\/|$)/ }, (args) => ({
+      errors: [{ text: `${args.importer} imports Alpine: page bundles get it from src/js/alpine.js` }],
+    }));
+  },
+};
+
+const common = {
   outdir: join(skin, 'js'),
   bundle: true,
   minify: true,
   format: 'iife',
   target: ['es2020'],
   legalComments: 'none',
-  banner: { js: `/*! Feather | Alpine.js ${alpineVersion} (MIT, Caleb Porzio and contributors) */` },
   logLevel: 'warning',
 };
+const jsBuilds = [
+  {
+    ...common,
+    entryPoints: [{ in: join(root, 'src/js/alpine.js'), out: 'alpine' }],
+    banner: { js: `/*! Alpine.js ${alpineVersion} (MIT, Caleb Porzio and contributors) */` },
+  },
+  { ...common, entryPoints: list('src/js/bundles', '.js'), plugins: [noAlpine] },
+];
 
 function sizes() {
   const rows = [];
@@ -59,11 +76,10 @@ function sizes() {
 }
 
 if (watch) {
-  const ctx = await esbuild.context(jsOptions);
-  await ctx.watch();
+  for (const options of jsBuilds) await (await esbuild.context(options)).watch();
   await Promise.all(list('src/css/bundles', '.css').map(tailwind));
   console.log('Watching src/ and the templates. Exit with Ctrl+C.');
 } else {
-  await Promise.all([esbuild.build(jsOptions), ...list('src/css/bundles', '.css').map(tailwind)]);
+  await Promise.all([...jsBuilds.map((options) => esbuild.build(options)), ...list('src/css/bundles', '.css').map(tailwind)]);
   sizes();
 }

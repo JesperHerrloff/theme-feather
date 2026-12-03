@@ -1,6 +1,6 @@
 # Feather
 
-Feather is a frontend theme for OpenMage 20.x that doesn't use Prototype, Scriptaculous or jQuery. Each page gets one CSS file and one JS file built for its page type. Tailwind provides the CSS and Alpine.js handles what needs JS. The markup is written to WCAG 2.2 AA. Pages that Feather doesn't have templates for render with rwd as before, so the theme can be switched on in a running store and extended one page type at a time.
+Feather is a frontend theme for OpenMage 20.x that doesn't use Prototype, Scriptaculous or jQuery. Each page gets one CSS file and one small JS file built for its page type, plus Alpine.js in a file shared by all page types. Tailwind provides the CSS and Alpine.js handles what needs JS. The markup is written to WCAG 2.2 AA. Pages that Feather doesn't have templates for render with rwd as before, so the theme can be switched on in a running store and extended one page type at a time.
 
 Composer: `ctrlguru/feather`. Design package: `feather/default`. Module: `CtrlGuru_Feather`.
 
@@ -10,15 +10,15 @@ Measured against a clean OpenMage 20.18.4 install with sample data. Each row com
 
 | Page | Requests | JS KB (gzip) | CSS KB (gzip) | CSS used |
 |---|--:|--:|--:|--:|
-| Home | 42 → 12 | 159 → 20 | 36 → 4 | 9 % → 84 % |
-| Category | 47 → 15 | 162 → 20 | 36 → 4 | 11 % → 81 % |
-| Product (configurable) | 48 → 7 | 200 → 21 | 38 → 4 | 11 % → 88 % |
-| Cart (empty) | 32 → 3 | 159 → 20 | 36 → 4 | 6 % → 85 % |
-| Login | 31 → 3 | 159 → 20 | 36 → 3 | 7 % → 85 % |
+| Home | 42 → 13 | 159 → 20 | 36 → 4 | 9 % → 84 % |
+| Category | 47 → 16 | 162 → 20 | 36 → 4 | 11 % → 81 % |
+| Product (configurable) | 48 → 8 | 200 → 21 | 38 → 4 | 11 % → 88 % |
+| Cart (empty) | 32 → 4 | 159 → 20 | 36 → 4 | 6 % → 85 % |
+| Login | 31 → 4 | 159 → 20 | 36 → 4 | 7 % → 85 % |
 
-The figures are for mobile (Pixel 7). The remaining requests are images. About 28 % of the JS is used. The JS is Alpine itself (about 19 KB gzip), and only a part of it runs on any one page.
+The figures are for mobile (Pixel 7) with an empty cache. Each page loads its CSS, its page type's JS and `alpine.js`; the remaining requests are images. Nearly all of the JS is Alpine itself (about 19 KB gzip), and only a part of it runs on any one page. Alpine is a file of its own, shared by all page types, so it stays cached: moving from the home page to a category, a product or the checkout downloads only that page type's JS, 0.2 to 1.9 KB gzip.
 
-On mobile, the category and search pages load more image KB than rwd. That's because product cards there use 600w images for high-resolution screens. If 300w is sharp enough for the store, change `sizes` in `feather/product/card.phtml`.
+Product cards come in 300, 450, 520 and 600 px, and each grid tells the browser how wide its cards really are (`sizes`). A desktop gets the 300 px image. A phone gets 450 px at density 2, and 520 px at density 2.6 to 3 (a Pixel 7 or an iPhone 13). Phones still load more image KB than desktops: on a Pixel 7 the category page loads 319 KB of images, against 134 KB on a desktop. If smaller images are sharp enough for the store, take the larger sizes out of `srcset` in `feather/product/card.phtml`.
 
 Measured with Playwright: transferred bytes per resource type, and CSS/JS coverage after load, with third-party requests blocked and nginx gzip at level 5.
 
@@ -88,15 +88,18 @@ The fallback is decided in two places, before any layout file or template is loo
    <default><feather><supported><page_handles><wishlist_index_index/></page_handles></supported></feather></default>
    ```
 
-To find base/default templates rendered on Feather pages, which are usually written for Prototype, turn on System > Configuration > Design > Feather > Log legacy templates. They're written to `var/log/feather.log`, which requires logging to be on (Developer > Log Settings).
+To find what's left to port, turn on System > Configuration > Design > Feather > Log legacy templates and scripts. It writes to `var/log/feather.log`, which requires logging to be on (Developer > Log Settings):
+
+- base/default templates rendered on Feather pages, which are usually written for Prototype;
+- JS and CSS files that layout files add with `addJs`, `addItem` or `addCss`, which Feather leaves out, one line per file and page (`left out skin_js:js/foo.js (page catalog_product_view)`). A store's own scripts, added in its layout, would otherwise disappear without anyone noticing. On a clean OpenMage they're `varien/weee.js` (fixed product taxes, on most pages) and `mage/centinel.js` in the checkout (3-D Secure).
 
 ## How it works
 
-- **One CSS and one JS per page.**
+- **One CSS file and two JS files per page.**
   - `CtrlGuru_Feather_Block_Page_Html_Head` doesn't output any `addJs`, `addItem` or `addCss` from layout files. These are all written for Prototype.
-  - Instead, the page gets `skin/frontend/feather/default/css/<bundle>.css` and `js/<bundle>.js`. The layout picks the bundle with `setFeatherBundle`, and `default` is used if the bundle is missing.
+  - Instead, the page gets `skin/frontend/feather/default/css/<bundle>.css`, `js/<bundle>.js` and `js/alpine.js`. The layout picks the bundle with `setFeatherBundle`, and `default` is used if the bundle is missing. JS bundles that don't use Alpine (`print`) are listed under `feather/head/bundles_without_alpine` and don't get `alpine.js`.
   - The URL carries the file's modification time as `?v=`, so the files can be cached for a long time.
-  - In developer mode, the head prints a comment listing the files that were skipped.
+  - In developer mode, the head prints a comment listing the files that were left out, and Log legacy templates and scripts writes them to `feather.log` (see above).
 - **Head children.** Only head children listed in `feather/head/children` are rendered: Google Analytics, GTM and CSP meta. Other modules' head blocks, such as `optional_zip_countries`, are skipped.
 - **Own block names.** Containers are named `feather.*`, so references from other modules to `left`, `right` or `product.info.*` hit nothing. Feather's layout files replace base files with the same name. One exception: the product page has a `core/text_list` named `alert.urls`, so base `productalert.xml` puts the price and stock alert links in it. Templates only use named `getChildHtml('x')`, so blocks other modules add aren't rendered by accident.
 - **CSS.**
@@ -105,7 +108,8 @@ To find base/default templates rendered on Feather pages, which are usually writ
   - Shared component classes (`btn`, `field`, `tap-target`, ...) are `@utility` and only emitted in bundles that use them.
   - The layer order is set explicitly (`@layer theme, base, utilities`), so classes win over the reset.
 - **JS.**
-  - Alpine 3 is bundled per page type by esbuild: `default` (menu), `category` (plus filters), `product` (plus gallery, price and the product type components), `customer` (address forms), `checkout` (steps and address forms) and `print` (print and close buttons). The checkout bundle is about 21 KB gzip, its CSS about 4 KB.
+  - esbuild builds Alpine 3 into `js/alpine.js` (about 19 KB gzip), shared by all page types, and one bundle per page type with only its components: `default` (menu), `category` (plus filters), `product` (plus gallery, price and the product type components), `customer` (address forms), `checkout` (steps and address forms) and `print` (print and close buttons, without Alpine). The largest, `product` and `checkout`, are under 2 KB gzip.
+  - The head prints the page type's bundle before `alpine.js`, both with `defer`, so they run in that order. A bundle registers its components on `alpine:init`, which Alpine dispatches when it starts. A bundle must not import Alpine itself: the build stops if one does.
   - The components are in `src/js/components/`.
   - An inline script in the head swaps `no-js` for `js` on `<html>`, and the `js:`/`no-js:` variants hide things only when JS is running. Without JS, the menu and filters are visible and the forms still post as usual.
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
@@ -165,6 +169,8 @@ BASE_URL=http://your-store.test npm run test:a11y -- --screenshots
 The built files in `skin/` are checked in, so the store doesn't need Node. `node_modules`, `src`, `build` and `tests` are left out of the Composer archive.
 
 A new template has to be covered by an `@source` in the bundle that renders it. Otherwise its classes are missing from the CSS. The shared sources (page shell, header, menu, footer, blocks) are in `src/css/base.css`, and the page-type ones in `src/css/bundles/*.css`.
+
+A new JS bundle in `src/js/bundles/` registers its components inside `document.addEventListener('alpine:init', ...)` with `window.Alpine`, and doesn't import Alpine. A bundle that doesn't use Alpine at all belongs under `feather/head/bundles_without_alpine`.
 
 Pitfalls:
 

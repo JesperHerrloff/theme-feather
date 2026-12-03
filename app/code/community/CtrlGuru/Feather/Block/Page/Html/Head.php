@@ -7,13 +7,15 @@ declare(strict_types=1);
  *
  * Layout files from core and extensions add JS and css with addJs/addItem/addCss. Those files
  * assume Prototype and are not printed here. Instead the page gets a css bundle and a JS bundle
- * for its page type (setFeatherBundle in the layout). Other head items (rss, link rel=canonical) and
+ * for its page type (setFeatherBundle in the layout), plus js/alpine.js, which all page types share. Other head items (rss, link rel=canonical) and
  * child blocks (Google Analytics, CSP meta) are printed as usual.
  */
 class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
 {
     protected const ASSET_TYPES = ['js', 'skin_js', 'js_css', 'skin_css'];
     protected const DEFAULT_BUNDLE = 'default';
+    /** Left-out files Feather has its own code for, so they aren't logged. */
+    protected const REPLACED_ASSETS = ['skin_js:js/bundle.js'];
 
     protected string $_featherBundle = self::DEFAULT_BUNDLE;
 
@@ -42,10 +44,13 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * As in core, but without the JS and css files from the layout.
+     * As in core, but without the JS and css files from the layout. With Log legacy templates on,
+     * the files left out are written to feather.log, since a store's own scripts would otherwise
+     * disappear without anyone noticing.
      */
     public function getCssJsHtml()
     {
+        $this->_logSkippedAssets();
         $items = $this->_data['items'] ?? [];
         $this->_data['items'] = array_filter(
             $items,
@@ -72,6 +77,22 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
             }
         }
         return $skipped;
+    }
+
+    protected function _logSkippedAssets(): void
+    {
+        if (!Mage::getStoreConfigFlag('feather/general/log_legacy_templates')) {
+            return;
+        }
+        $skipped = array_diff($this->getSkippedAssets(), self::REPLACED_ASSETS);
+        if (!$skipped) {
+            return;
+        }
+        $action = Mage::app()->getFrontController()->getAction();
+        $page = $action ? $action->getFullActionName() : '';
+        foreach ($skipped as $asset) {
+            Mage::log(sprintf('left out %s (page %s)', $asset, $page), Zend_Log::NOTICE, 'feather.log');
+        }
     }
 
     /**
@@ -102,19 +123,53 @@ class CtrlGuru_Feather_Block_Page_Html_Head extends Mage_Page_Block_Html_Head
     }
 
     /**
-     * Skin URL of the page type's bundle, falling back to default. The file's modification time is added
-     * as a version, so browsers can cache the bundles for a long time.
+     * Alpine, printed after the page type's JS bundle (both deferred, so the bundle registers its
+     * components first). Null when the page's JS bundle doesn't use Alpine (feather/head/bundles_without_alpine).
+     */
+    public function getFeatherAlpineUrl(): ?string
+    {
+        $bundle = $this->_resolveBundle('js', 'js');
+        $without = Mage::getStoreConfig('feather/head/bundles_without_alpine');
+        if ($bundle === null || (is_array($without) && array_key_exists($bundle, $without))) {
+            return null;
+        }
+        return $this->_skinFileUrl('js/alpine.js');
+    }
+
+    /**
+     * Skin URL of the page type's bundle, falling back to default.
      */
     protected function _bundleUrl(string $dir, string $extension): ?string
     {
-        $design = Mage::getDesign();
+        $bundle = $this->_resolveBundle($dir, $extension);
+        return $bundle === null ? null : $this->_skinFileUrl($dir . '/' . $bundle . '.' . $extension);
+    }
+
+    /**
+     * The bundle the page gets: the page type's, or default when the page type has none.
+     */
+    protected function _resolveBundle(string $dir, string $extension): ?string
+    {
         foreach (array_unique([$this->_featherBundle, self::DEFAULT_BUNDLE]) as $bundle) {
-            $file = $dir . '/' . $bundle . '.' . $extension;
-            $path = $design->getFilename($file, ['_type' => 'skin']);
-            if ($path && is_file($path)) {
-                return $design->getSkinUrl($file) . '?v=' . filemtime($path);
+            if ($this->_skinFilePath($dir . '/' . $bundle . '.' . $extension) !== null) {
+                return $bundle;
             }
         }
         return null;
+    }
+
+    /**
+     * Skin URL with the file's modification time as a version, so browsers can cache it for a long time.
+     */
+    protected function _skinFileUrl(string $file): ?string
+    {
+        $path = $this->_skinFilePath($file);
+        return $path === null ? null : Mage::getDesign()->getSkinUrl($file) . '?v=' . filemtime($path);
+    }
+
+    protected function _skinFilePath(string $file): ?string
+    {
+        $path = Mage::getDesign()->getFilename($file, ['_type' => 'skin']);
+        return $path && is_file($path) ? $path : null;
     }
 }
