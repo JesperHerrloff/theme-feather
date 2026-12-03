@@ -77,6 +77,8 @@ The fallback is decided in two places, before any layout file or template is loo
 1. `controller_action_predispatch` handles actions that answer a Feather page without a layout handle of their own, like the checkout's AJAX save actions. They're listed under `feather/supported/actions`, and every request in a checkout gets the same answer, since the decision only reads config.
 2. `controller_action_layout_load_before` checks the page's handles against `feather/supported/page_handles`, the product type and custom options. A fallback page gets the extra handle `feather_fallback`, so its layout cache doesn't mix with Feather's.
 
+Core loads the translations, with the theme's `translate.csv`, before either event. When the design changes, Feather loads them again, so a fallback page gets the fallback theme's `translate.csv` and not Feather's (or a child theme's). The translation cache has one entry per package and theme.
+
 ### Turning a page type off
 
 The lists under `feather/supported` (`page_handles`, `actions`, `payment_methods` and `product_types`) are merged from every module's `config.xml` and from `core_config_data`, so an entry can't be removed. Instead, set it to `0`, and the page renders with the fallback theme. An empty node (`<cms_page_view/>`) or `1` is on. This lets a store that migrates page type by page type leave a page on its old theme while it's rebuilt.
@@ -174,6 +176,8 @@ php path/to/feather/tests/fixtures/product-links.php      # feather-related and 
 ```
 
 `php path/to/feather/tests/config.php`, from the OpenMage root, tests turning entries off with `0` (in memory, and over HTTP with `core_config_data` rows on two store views, which it deletes afterwards) the `feather.after_body_start` container and where the GTM parts are printed. `--no-http` skips the HTTP part.
+
+`php path/to/feather/tests/translate.php`, from the OpenMage root, tests that pages falling back in either place get the fallback theme's `translate.csv` and Feather pages keep Feather's, with a cold and a warm translation cache. It writes a `translate.csv` to both themes for the default store view's locale and saves `core_config_data` rows, and deletes both afterwards.
 
 `node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`, `extras`, `links`). axe finds only part of what WCAG covers. Test these by hand before production:
 

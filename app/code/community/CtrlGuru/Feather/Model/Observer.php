@@ -35,34 +35,39 @@ class CtrlGuru_Feather_Model_Observer
             return;
         }
 
-        if ($this->_fellBack) {
-            $design->setPackageName($this->_original['package']);
-            foreach ($this->_original['themes'] as $type => $theme) {
-                $design->setTheme($type, $theme);
+        try {
+            if ($this->_fellBack) {
+                $design->setPackageName($this->_original['package']);
+                foreach ($this->_original['themes'] as $type => $theme) {
+                    $design->setTheme($type, $theme);
+                }
+                $this->_fellBack = false;
             }
-            $this->_fellBack = false;
-        }
 
-        /** @var CtrlGuru_Feather_Helper_Data $helper */
-        $helper = Mage::helper('feather');
-        if (!$helper->isFeatherPackage($design)) {
-            return;
-        }
+            /** @var CtrlGuru_Feather_Helper_Data $helper */
+            $helper = Mage::helper('feather');
+            if (!$helper->isFeatherPackage($design)) {
+                return;
+            }
 
-        /** @var Mage_Core_Controller_Varien_Action $action */
-        $action = $observer->getEvent()->getControllerAction();
-        if ($helper->isActionSupported(strtolower($action->getFullActionName()))) {
-            return;
-        }
+            /** @var Mage_Core_Controller_Varien_Action $action */
+            $action = $observer->getEvent()->getControllerAction();
+            if ($helper->isActionSupported(strtolower($action->getFullActionName()))) {
+                return;
+            }
 
-        $themes = [];
-        foreach (['layout', 'template', 'skin', 'locale'] as $type) {
-            $themes[$type] = $design->getTheme($type);
+            $themes = [];
+            foreach (['layout', 'template', 'skin', 'locale'] as $type) {
+                $themes[$type] = $design->getTheme($type);
+            }
+            $this->_original = ['package' => $design->getPackageName(), 'themes' => $themes];
+            $this->_fellBack = true;
+            $design->setPackageName($helper->getFallbackPackage())
+                ->setTheme($helper->getFallbackTheme());
+        } finally {
+            // Once, after any restore and fallback: a forward between two unsupported actions changes nothing.
+            $this->_syncTranslations();
         }
-        $this->_original = ['package' => $design->getPackageName(), 'themes' => $themes];
-        $this->_fellBack = true;
-        $design->setPackageName($helper->getFallbackPackage())
-            ->setTheme($helper->getFallbackTheme());
     }
 
     /**
@@ -95,6 +100,30 @@ class CtrlGuru_Feather_Model_Observer
         $design->setPackageName($helper->getFallbackPackage())
             ->setTheme($helper->getFallbackTheme());
         $update->addHandle('feather_fallback');
+        $this->_syncTranslations();
+    }
+
+    /**
+     * Loads the translations again if the design changed after they were loaded. Core's
+     * preDispatch() loads them, with the theme's translate.csv, before controller_action_predispatch,
+     * so after a switch they would still be the previous theme's.
+     */
+    protected function _syncTranslations(): void
+    {
+        $design = Mage::getDesign();
+        $translator = Mage::app()->getTranslator();
+        if ($translator->getConfig(Mage_Core_Model_Translate::CONFIG_KEY_DESIGN_PACKAGE) === $design->getPackageName()
+            && $translator->getConfig(Mage_Core_Model_Translate::CONFIG_KEY_DESIGN_THEME) === $design->getTheme('locale')
+        ) {
+            return;
+        }
+
+        // The translator computes its cache id once and keeps it: without the reset, init() would load
+        // the previous theme's translations from the cache. The new id has the new package and theme.
+        (function (): void {
+            $this->_cacheId = null;
+        })->call($translator);
+        $translator->init($design->getArea());
     }
 
     /**
