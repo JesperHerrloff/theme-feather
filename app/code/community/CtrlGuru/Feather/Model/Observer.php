@@ -103,10 +103,7 @@ class CtrlGuru_Feather_Model_Observer
      */
     public function logLegacyTemplate(Varien_Event_Observer $observer): void
     {
-        if ($this->_logLegacy === null) {
-            $this->_logLegacy = Mage::getStoreConfigFlag('feather/general/log_legacy_templates');
-        }
-        if (!$this->_logLegacy) {
+        if (!$this->_isLoggingLegacy()) {
             return;
         }
 
@@ -131,6 +128,45 @@ class CtrlGuru_Feather_Model_Observer
                 'feather.log',
             );
         }
+    }
+
+    /**
+     * Logs <reference name="..."> in the layout that points to a block the Feather page doesn't
+     * have, like left, right or after_body_start from other modules. Magento skips them without a
+     * word, and they are what a child theme has to move to Feather's containers. Only for whole
+     * pages (with a head block), not the partial layouts of AJAX actions. Off with Log legacy templates.
+     */
+    public function logUnattachedReferences(Varien_Event_Observer $observer): void
+    {
+        if (!$this->_isLoggingLegacy() || !Mage::helper('feather')->isFeatherPackage(Mage::getDesign())) {
+            return;
+        }
+
+        /** @var Mage_Core_Model_Layout $layout */
+        $layout = $observer->getEvent()->getLayout();
+        if (!$layout->getBlock('head')) {
+            return;
+        }
+
+        $missing = [];
+        foreach ($layout->getNode()->xpath('//reference[@name]') ?: [] as $reference) {
+            $name = (string) $reference['name'];
+            // Removed with <remove>, or empty (does nothing either way).
+            if (isset($reference['ignore']) || !$reference->children()->count() || $layout->getBlock($name)) {
+                continue;
+            }
+            $missing[$name] = true;
+        }
+
+        $page = strtolower((string) $observer->getEvent()->getAction()?->getFullActionName());
+        foreach (array_keys($missing) as $name) {
+            Mage::log(sprintf('unattached reference %s (page %s)', $name, $page), Zend_Log::NOTICE, 'feather.log');
+        }
+    }
+
+    protected function _isLoggingLegacy(): bool
+    {
+        return $this->_logLegacy ??= Mage::getStoreConfigFlag('feather/general/log_legacy_templates');
     }
 
     /**

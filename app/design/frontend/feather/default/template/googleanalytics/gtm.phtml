@@ -1,0 +1,13 @@
+<?php
+/**
+ * Google Tag Manager's script, in head. The block prints nothing unless GTM is on and has a container
+ * ID. Its noscript part is in feather/googleanalytics/gtm-noscript.phtml, right after <body>.
+ *
+ * @var Mage_GoogleAnalytics_Block_Gtm $this
+ */
+if ($this->helper('core/cookie')->isUserNotAllowSaveCookie()) {
+    return;
+}
+$containerId = (string) $this->helper('googleanalytics')->getGoogleTagManagerContainerId();
+?>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',<?= json_encode($containerId, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);</script>

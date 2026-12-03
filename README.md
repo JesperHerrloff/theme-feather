@@ -77,6 +77,26 @@ The fallback is decided in two places, before any layout file or template is loo
 1. `controller_action_predispatch` handles actions that answer a Feather page without a layout handle of their own, like the checkout's AJAX save actions. They're listed under `feather/supported/actions`, and every request in a checkout gets the same answer, since the decision only reads config.
 2. `controller_action_layout_load_before` checks the page's handles against `feather/supported/page_handles`, the product type and custom options. A fallback page gets the extra handle `feather_fallback`, so its layout cache doesn't mix with Feather's.
 
+### Turning a page type off
+
+The lists under `feather/supported` (`page_handles`, `actions`, `payment_methods` and `product_types`) are merged from every module's `config.xml` and from `core_config_data`, so an entry can't be removed. Instead, set it to `0`, and the page renders with the fallback theme. An empty node (`<cms_page_view/>`) or `1` is on. This lets a store that migrates page type by page type leave a page on its old theme while it's rebuilt.
+
+- In the `config.xml` of the module that ships your child theme. The module must depend on Feather (`<depends><CtrlGuru_Feather/></depends>`), so its config is merged after Feather's:
+
+  ```xml
+  <default><feather><supported><page_handles><cms_page_view>0</cms_page_view></page_handles></supported></feather></default>
+  ```
+
+- Per website or store view, in `core_config_data`, to try a page type on one store view at a time. Clear the config cache afterwards.
+
+  ```bash
+  php -r 'require "app/Mage.php"; Mage::app("admin"); Mage::getConfig()->saveConfig("feather/supported/page_handles/cms_page_view", "0", "stores", 2);'
+  ```
+
+  `1` in a store view turns the page back on there when the default or website scope has `0`.
+
+The onepage checkout's steps (the `actions` and `checkout_onepage_review`) follow `checkout_onepage_index`: turning the checkout page off sends them to the fallback too. Turning a single step off while the checkout page is on breaks the checkout, since that step then answers with the fallback theme's HTML. The product page's cart and wishlist editing (`checkout_cart_configure`, `wishlist_index_configure`) are entries of their own and don't follow `catalog_product_view`.
+
 ### Adding a page type
 
 1. Write the layout in `app/design/frontend/feather/default/layout/` with `<action method="setFeatherBundle">` on the `head` block.
@@ -92,6 +112,7 @@ To find what's left to port, turn on System > Configuration > Design > Feather >
 
 - base/default templates rendered on Feather pages, which are usually written for Prototype;
 - JS and CSS files that layout files add with `addJs`, `addItem` or `addCss`, which Feather leaves out, one line per file and page (`left out skin_js:js/foo.js (page catalog_product_view)`). A store's own scripts, added in its layout, would otherwise disappear without anyone noticing. On a clean OpenMage they're `varien/weee.js` (fixed product taxes, on most pages) and `mage/centinel.js` in the checkout (3-D Secure).
+- `<reference name="...">` in the layout that points to a block the Feather page doesn't have, one line per name and page (`unattached reference left (page catalog_category_view)`). Magento skips them without a word, so what other modules add to `left`, `right`, `after_body_start` and the like never shows. A child theme moves what it needs to Feather's containers. On a clean OpenMage, core's own layout files leave about ten per page (`left`, `right`, `footer_links`, `cart_sidebar`, `wishlist_sidebar`, `product.info.*` and more), which Feather replaces with its own blocks. Only whole pages are checked, not the partial layouts of AJAX actions.
 
 ## How it works
 
@@ -101,7 +122,8 @@ To find what's left to port, turn on System > Configuration > Design > Feather >
   - The URL carries the file's modification time as `?v=`, so the files can be cached for a long time.
   - In developer mode, the head prints a comment listing the files that were left out, and Log legacy templates and scripts writes them to `feather.log` (see above).
 - **Head children.** Only head children listed in `feather/head/children` are rendered: Google Analytics, GTM and CSP meta. Other modules' head blocks, such as `optional_zip_countries`, are skipped.
-- **Own block names.** Containers are named `feather.*`, so references from other modules to `left`, `right` or `product.info.*` hit nothing. Feather's layout files replace base files with the same name. One exception: the product page has a `core/text_list` named `alert.urls`, so base `productalert.xml` puts the price and stock alert links in it. Templates only use named `getChildHtml('x')`, so blocks other modules add aren't rendered by accident.
+- **Google Tag Manager.** Feather has its own `googleanalytics.xml` and GTM templates. The script is in the head, and the `noscript` part is in `feather.after_body_start`, right after `<body>`, as Google asks. Core's `gtm.phtml` prints both in the head, where an `iframe` is invalid HTML: without JS, the browser ends the head there and puts the rest of it in the body. Both parts print nothing unless GTM is on (Sales > Google API) with a container ID, and nothing when the cookie restriction notice is on and the customer hasn't accepted.
+- **Own block names.** Containers are named `feather.*`, so references from other modules to `left`, `right`, `after_body_start` or `product.info.*` hit nothing. A child theme adds to a container by its name, for example `<reference name="feather.after_body_start">`. Every page built on `page/html/document.phtml` (all root templates except print and popup) has `feather.after_body_start`, printed right after `<body>` (also with the `empty` page layout, as in core), and `feather.before_body_end`, printed before `</body>`. The print and popup windows print neither. Feather's layout files replace base files with the same name. One exception: the product page has a `core/text_list` named `alert.urls`, so base `productalert.xml` puts the price and stock alert links in it. Templates only use named `getChildHtml('x')`, so blocks other modules add aren't rendered by accident.
 - **CSS.**
   - Tailwind v4 is used without preflight. A minimal reset is in `src/css/base.css`.
   - Each bundle scans only the templates of its own page type (`@source`), so unused classes aren't included.
@@ -127,6 +149,7 @@ Standard Alpine evaluates expressions with `new Function` and needs `unsafe-eval
 ## Accessibility
 
 - Skip link to `main`, and landmarks (header, nav, main, footer). Breadcrumbs are an `ol` with `aria-current`.
+- The skip link is the first thing that takes focus. `feather.after_body_start` comes before it, so it's for content that takes no focus: GTM's `noscript`, tracking pixels, an SVG sprite. Put a cookie banner or anything else with links or buttons in `feather.before_body_end` and place it with CSS. A banner that is a modal dialog moves focus into itself when it opens.
 - The menu is a disclosure: buttons with `aria-expanded` and `aria-controls`. Escape closes and returns focus to the button.
 - Filters are hidden behind a button on mobile, and visible without JS.
 - All fields have a `label`. Required fields use `required`, and the personal fields have `autocomplete` tokens (1.3.5). The password hint is linked with `aria-describedby`.
@@ -149,6 +172,8 @@ php path/to/feather/tests/fixtures/custom-options.php     # SKU feather-options,
 php path/to/feather/tests/fixtures/checkout-product.php   # SKU feather-checkout, without stock management
 php path/to/feather/tests/fixtures/product-links.php      # feather-related and feather-crosssell, linked to feather-checkout
 ```
+
+`php path/to/feather/tests/config.php`, from the OpenMage root, tests turning entries off with `0` (in memory, and over HTTP with `core_config_data` rows on two store views, which it deletes afterwards) the `feather.after_body_start` container and where the GTM parts are printed. `--no-http` skips the HTTP part.
 
 `node tests/a11y.mjs --only=checkout,account` runs only those groups (`pages`, `keyboard`, `account`, `options`, `types`, `checkout`, `extras`, `links`). axe finds only part of what WCAG covers. Test these by hand before production:
 

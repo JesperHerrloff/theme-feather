@@ -14,6 +14,8 @@ $isEmpty = $sidebarMode === 'empty';
 <?= $this->getChildHtml('head') ?>
 </head>
 <body class="min-h-screen flex flex-col bg-white text-gray-900 antialiased<?= $this->getBodyClass() ? ' ' . $this->escapeHtml($this->getBodyClass()) : '' ?>">
+<?php /* Also on empty pages, as in core. Before the skip link, so it must not take focus (README). */ ?>
+<?= $this->getChildHtml('after_body_start') ?>
 <?php if (!$isEmpty): ?>
 <a href="#main" class="skip-link"><?= $this->__('Skip to main content') ?></a>
 <?= $this->getChildHtml('header') ?>

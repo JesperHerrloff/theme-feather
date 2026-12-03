@@ -81,6 +81,14 @@
                     </feather_fallback>
                 </observers>
             </controller_action_layout_load_before>
+            <controller_action_layout_generate_blocks_after>
+                <observers>
+                    <feather_unattached_references>
+                        <class>feather/observer</class>
+                        <method>logUnattachedReferences</method>
+                    </feather_unattached_references>
+                </observers>
+            </controller_action_layout_generate_blocks_after>
             <core_block_abstract_to_html_before>
                 <observers>
                     <feather_legacy_templates>
@@ -118,8 +126,8 @@
                 <package>feather</package>
                 <fallback_package>rwd</fallback_package>
                 <fallback_theme>default</fallback_theme>
-                <!-- Logs templates from base/default rendered on Feather pages, and the layout's JS and css
-                     files Feather leaves out (var/log/feather.log). -->
+                <!-- Logs templates from base/default rendered on Feather pages, the layout's JS and css
+                     files Feather leaves out, and <reference> names with no block on the page (var/log/feather.log). -->
                 <log_legacy_templates>0</log_legacy_templates>
             </general>
             <head>
@@ -134,6 +142,21 @@
                     <print/>
                 </bundles_without_alpine>
             </head>
+            <!--
+                The lists below (page_handles, actions, payment_methods, product_types) are merged
+                from every module's config.xml and core_config_data, so another module can add
+                entries but not remove them. To turn one off, give it the value 0. An empty node or
+                1 is on.
+
+                - In a child theme's module (with <depends><CtrlGuru_Feather/></depends>, so its
+                  config.xml is merged after this one):
+                  <default><feather><supported><page_handles><cms_page_view>0</cms_page_view></page_handles></supported></feather></default>
+                - Per website or store view, in core_config_data:
+                  feather/supported/page_handles/cms_page_view = 0 (or 1 to turn it back on).
+
+                A page that is off renders with the fallback theme. The onepage checkout's steps
+                (actions below and checkout_onepage_review) follow checkout_onepage_index.
+            -->
             <supported>
                 <!-- Layout handles (full action name) that Feather has templates for. -->
                 <page_handles>

@@ -1,0 +1,14 @@
+<?php
+/**
+ * Google Tag Manager without JS, in feather.after_body_start (right after <body>). The block prints
+ * nothing unless GTM is on and has a container ID; the cookie check is the same as the script's.
+ * The iframe is hidden and takes no focus, so the skip link stays the first tab stop.
+ *
+ * @var Mage_GoogleAnalytics_Block_Gtm $this
+ */
+if ($this->helper('core/cookie')->isUserNotAllowSaveCookie()) {
+    return;
+}
+$containerId = (string) $this->helper('googleanalytics')->getGoogleTagManagerContainerId();
+?>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?= $this->escapeHtml(rawurlencode($containerId)) ?>" height="0" width="0" hidden></iframe></noscript>

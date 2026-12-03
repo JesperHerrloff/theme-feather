@@ -9,6 +9,8 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
 {
     protected $_moduleName = 'CtrlGuru_Feather';
 
+    protected const ONEPAGE_CHECKOUT = 'checkout_onepage_index';
+
     public function isFeatherPackage(?Mage_Core_Model_Design_Package $design = null): bool
     {
         $design = $design ?: Mage::getDesign();
@@ -18,16 +20,35 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Whether a controller action (full action name, lower case) keeps Feather: the pages in
      * feather/supported/page_handles plus the actions in feather/supported/actions, which
-     * return partial HTML or JSON to Feather pages.
+     * return partial HTML or JSON to Feather pages. Entries set to 0 don't count (getEnabledKeys).
      */
     public function isActionSupported(string $fullActionName): bool
     {
-        $listed = in_array($fullActionName, $this->_configKeys('feather/supported/page_handles'), true)
-            || in_array($fullActionName, $this->_configKeys('feather/supported/actions'), true);
-        if ($listed && $this->_isCheckoutPage($fullActionName)) {
+        $pageHandles = $this->getEnabledKeys('feather/supported/page_handles');
+        $listed = in_array($fullActionName, $pageHandles, true)
+            || in_array($fullActionName, $this->getEnabledKeys('feather/supported/actions'), true);
+        if (!$listed) {
+            return false;
+        }
+        // The onepage checkout's steps answer the checkout page with HTML for its own theme: they
+        // follow checkout_onepage_index, so turning that page off sends the steps to the fallback too.
+        if ($this->_isOnepageStep($fullActionName) && !in_array(self::ONEPAGE_CHECKOUT, $pageHandles, true)) {
+            return false;
+        }
+        if ($this->_isCheckoutPage($fullActionName)) {
             return $this->isCheckoutSupported();
         }
-        return $listed;
+        return true;
+    }
+
+    /**
+     * Requests of the onepage checkout that answer checkout_onepage_index (AJAX steps and the
+     * review), not pages of their own.
+     */
+    protected function _isOnepageStep(string $name): bool
+    {
+        return str_starts_with($name, 'checkout_onepage_')
+            && !in_array($name, [self::ONEPAGE_CHECKOUT, 'checkout_onepage_success', 'checkout_onepage_failure'], true);
     }
 
     /**
@@ -46,7 +67,7 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function isCheckoutSupported(): bool
     {
-        $supported = $this->_configKeys('feather/supported/payment_methods');
+        $supported = $this->getEnabledKeys('feather/supported/payment_methods');
         $active = array_keys(Mage::getSingleton('payment/config')->getActiveMethods(Mage::app()->getStore()));
         return !array_diff(array_map('strval', $active), $supported);
     }
@@ -56,7 +77,7 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function isSupported(array $handles): bool
     {
-        $pageHandles = $this->_configKeys('feather/supported/page_handles');
+        $pageHandles = $this->getEnabledKeys('feather/supported/page_handles');
         $matched = array_intersect($handles, $pageHandles);
         if (!$matched) {
             return false;
@@ -80,7 +101,7 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
             return false;
         }
 
-        if (!in_array($product->getTypeId(), $this->_configKeys('feather/supported/product_types'), true)) {
+        if (!in_array($product->getTypeId(), $this->getEnabledKeys('feather/supported/product_types'), true)) {
             return false;
         }
 
@@ -104,11 +125,26 @@ class CtrlGuru_Feather_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * The entries that are on in a list under feather/supported (page_handles, actions,
+     * payment_methods, product_types). Lists are merged from every module's config.xml and
+     * core_config_data, so an entry can't be removed, only turned off: the value "0" is off,
+     * anything else (an empty node or "1") is on. core_config_data can set it per website or
+     * store view, e.g. feather/supported/page_handles/cms_page_view = 0.
+     *
      * @return string[]
      */
-    protected function _configKeys(string $path): array
+    public function getEnabledKeys(string $path): array
     {
         $value = Mage::getStoreConfig($path);
-        return is_array($value) ? array_map('strval', array_keys($value)) : [];
+        if (!is_array($value)) {
+            return [];
+        }
+        $keys = [];
+        foreach ($value as $key => $flag) {
+            if (is_array($flag) || trim((string) $flag) !== '0') {
+                $keys[] = (string) $key;
+            }
+        }
+        return $keys;
     }
 }

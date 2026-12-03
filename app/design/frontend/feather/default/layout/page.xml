@@ -4,7 +4,8 @@
 
     Block names that core code looks up (root, head, content, messages, global_messages, breadcrumbs)
     are kept. The other containers are named feather.* so that other modules cannot add blocks with
-    legacy-JS via left, right, top.links, footer_links, before_body_end and similar.
+    legacy-JS via left, right, top.links, footer_links, after_body_start, before_body_end and similar.
+    A child theme adds to them by name, e.g. <reference name="feather.after_body_start">.
 -->
 <layout version="0.1.0">
     <default>
@@ -34,6 +35,12 @@
                     <action method="setBlockId"><block_id>footer_links_company</block_id></action>
                 </block>
                 <block type="core/template" name="feather.footer.newsletter" as="newsletter" template="newsletter/subscribe.phtml"/>
+            </block>
+
+            <!-- Right after <body>, before the skip link: for content that takes no focus (GTM's noscript,
+                 an SVG sprite). Banners with buttons belong in feather.before_body_end (see README). -->
+            <block type="core/text_list" name="feather.after_body_start" as="after_body_start" translate="label">
+                <label>Feather page top</label>
             </block>
 
             <block type="core/text_list" name="feather.before_body_end" as="before_body_end" translate="label">

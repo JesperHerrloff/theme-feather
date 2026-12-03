@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+    Replaces base/default/layout/googleanalytics.xml (read only when Mage_GoogleAnalytics is active).
+
+    The same head blocks as core, and GTM's noscript part in feather.after_body_start: Google wants it
+    right after <body>, and inside <head> (core's gtm.phtml) it is invalid HTML that ends the head early
+    when JS is off.
+-->
+<layout version="0.1.0">
+    <default>
+        <reference name="head">
+            <block type="googleanalytics/gtm" name="google_tag_manager" as="google_tag_manager" template="googleanalytics/gtm.phtml"/>
+            <block type="googleanalytics/ga" name="google_analytics" as="google_analytics" template="googleanalytics/ga.phtml"/>
+        </reference>
+        <reference name="feather.after_body_start">
+            <block type="googleanalytics/gtm" name="feather.google_tag_manager.noscript" template="feather/googleanalytics/gtm-noscript.phtml"/>
+        </reference>
+    </default>
+</layout>
