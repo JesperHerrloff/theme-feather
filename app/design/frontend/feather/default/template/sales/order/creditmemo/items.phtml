@@ -13,7 +13,7 @@ $order = $this->getOrder();
         $tableId = 'creditmemo-items-' . (int) $creditmemo->getId();
         $caption = $this->__('Items Refunded');
         $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right', 'Discount Amount' => 'right', 'Row Total' => 'right'];
-        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
         ?>
             <tbody>
                 <?php foreach ($creditmemo->getAllItems() as $item): ?>

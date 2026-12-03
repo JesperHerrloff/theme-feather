@@ -1,10 +1,12 @@
 <?php
 /**
  * Addresses and methods at the top of a printed order, invoice, shipment or credit memo.
- * Set $order, and optionally $shippingHtml (a shipment's own address) and $payment (false to leave it out).
+ * Pass $order, and optionally $shippingHtml (a shipment's own address) and $payment (false to leave it out).
  *
  * @var Mage_Core_Block_Template $this
  * @var Mage_Sales_Model_Order $order
+ * @var string|null $shippingHtml
+ * @var bool|null $payment
  */
 $shippingHtml = $shippingHtml ?? ($order->getIsVirtual() ? '' : $order->getShippingAddress()->format('html'));
 $payment = $payment ?? true;

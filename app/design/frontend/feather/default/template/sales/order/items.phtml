@@ -6,7 +6,7 @@ $order = $this->getOrder();
 $tableId = 'order-items';
 $caption = $this->__('Items Ordered');
 $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right'];
-include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
 ?>
     <tbody>
         <?php foreach ($order->getItemsCollection() as $item): ?>

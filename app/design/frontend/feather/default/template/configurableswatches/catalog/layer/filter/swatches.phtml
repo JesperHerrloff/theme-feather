@@ -5,4 +5,4 @@
  *
  * @var Mage_Catalog_Block_Layer_Filter_Abstract $this
  */
-include Mage::getDesign()->getTemplateFilename('catalog/layer/filter.phtml');
+echo $this->helper('feather/partial')->render($this, 'catalog/layer/filter.phtml');

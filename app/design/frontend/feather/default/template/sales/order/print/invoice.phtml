@@ -13,12 +13,12 @@ $invoices = $this->getInvoice() ? [$this->getInvoice()] : $order->getInvoiceColl
     <section class="space-y-4 break-inside-avoid-page" aria-labelledby="invoice-<?= (int) $invoice->getId() ?>">
         <h2 id="invoice-<?= (int) $invoice->getId() ?>" class="text-2xl font-bold"><?= $this->__('Invoice #%s', $this->escapeHtml($invoice->getIncrementId())) ?></h2>
         <?php $shippingHtml = $order->getIsVirtual() ? '' : $invoice->getShippingAddress()->format('html') ?>
-        <?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+        <?= $this->helper('feather/partial')->render($this, 'feather/sales/print-info.phtml', compact('order', 'shippingHtml')) ?>
         <?php
         $tableId = 'invoice-items-' . (int) $invoice->getId();
         $caption = $this->__('Items Invoiced');
         $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty Invoiced' => 'right', 'Subtotal' => 'right'];
-        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
         ?>
             <tbody>
                 <?php foreach ($invoice->getItemsCollection() as $item): ?>

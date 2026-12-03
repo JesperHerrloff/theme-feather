@@ -136,6 +136,14 @@ To find what's left to port, turn on System > Configuration > Design > Feather >
   - The head prints the page type's bundle before `alpine.js`, both with `defer`, so they run in that order. A bundle registers its components on `alpine:init`, which Alpine dispatches when it starts. A bundle must not import Alpine itself: the build stops if one does.
   - The components are in `src/js/components/`.
   - An inline script in the head swaps `no-js` for `js` on `<html>`, and the `js:`/`no-js:` variants hide things only when JS is running. Without JS, the menu and filters are visible and the forms still post as usual.
+- **Partials.** Markup shared by several templates is in partials under `template/feather/`: the product card, the item tables of orders, invoices, shipments and credit memos, the review rating, the checkout's address step and more. A template renders one with the `feather/partial` helper and passes the variables it needs:
+
+  ```php
+  <?php $partial = $this->helper('feather/partial') ?>
+  <?= $partial->render($this, 'feather/product/card.phtml', ['product' => $product, 'position' => $i]) ?>
+  ```
+
+  The partial runs with `$this` bound to the block, as its template would, but in a scope of its own. It sees only the variables passed to it, and it can't change the caller's. Each partial lists its variables in its docblock. Partials are found through the design fallback, so a child theme overrides one by putting a file at the same path, as with any template. Template path hints show the partial's own file, and files outside `app/design` are refused, as `fetchView()` does. A partial is much cheaper than a block (a few µs against the card's own 0.2 ms), so it suits markup repeated in a loop. The cost is that layout XML can't move or replace it, and no `core_block_abstract_to_html_*` events fire for it. Markup that other modules should reach goes in a block.
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
 - **Prices.** The `featherPrice` store (`src/js/components/price.js`) adds up the parts a product page sets: configurable options, custom options, downloadable links and bundle selections. Tier prices are shown but not used in the live total, as in core's bundle price.
 - **Date of birth.** Core reads `dob` as one field in the locale's date format. Feather shows day, month and year fields in the locale's order, and an observer (`controller_action_predispatch` of registration, account edit and the checkout's billing step) puts them together into `dob` in that format before core reads it.
@@ -176,6 +184,16 @@ php path/to/feather/tests/fixtures/product-links.php      # feather-related and 
 ```
 
 `php path/to/feather/tests/config.php`, from the OpenMage root, tests turning entries off with `0` (in memory, and over HTTP with `core_config_data` rows on two store views, which it deletes afterwards) the `feather.after_body_start` container and where the GTM parts are printed. `--no-http` skips the HTTP part.
+
+`php path/to/feather/tests/partial.php`, from the OpenMage root, tests partials:
+
+- the scope and `$this`;
+- a child theme's override, and the fallback when it has none;
+- refused and missing files;
+- exceptions;
+- template hints.
+
+It writes a few templates to Feather's theme and to a test theme, and deletes them afterwards.
 
 `php path/to/feather/tests/translate.php`, from the OpenMage root, tests that pages falling back in either place get the fallback theme's `translate.csv` and Feather pages keep Feather's, with a cold and a warm translation cache. It writes a `translate.csv` to both themes for the default store view's locale and saves `core_config_data` rows, and deletes both afterwards.
 
@@ -221,6 +239,14 @@ node vendor/ctrlguru/feather/build/build.mjs --theme nmc/default --watch
 
 ## Development
 
+[AGENTS.md](AGENTS.md) is a short guide for coding agents: where things are, and the rules for templates, bundles and accessibility. `CLAUDE.md` imports it. In a store, Feather is in `vendor/ctrlguru/feather/`, where agents don't look by themselves. Point to it from the store's own agent instructions. A line in its `CLAUDE.md` imports it:
+
+```
+@vendor/ctrlguru/feather/AGENTS.md
+```
+
+In an `AGENTS.md`, write it as an instruction: "Before changing the theme or the child theme, read `vendor/ctrlguru/feather/AGENTS.md`".
+
 ```bash
 npm ci
 npm run build                 # CSS and JS for all bundles to skin/frontend/feather/default/
@@ -237,7 +263,8 @@ A new JS bundle in `src/js/bundles/` registers its components inside `document.a
 
 Pitfalls:
 
-- Templates run inside `Mage_Core_Block_Template::fetchView()`, so their variables share its scope. A template variable named `$hints` makes core print an extra `</div>` after the block (it's core's template-hints flag), and `$directOutput` is also taken.
+- Templates run inside `Mage_Core_Block_Template::fetchView()`, so their variables share its scope. A template variable named `$hints` makes core print an extra `</div>` after the block (it's core's template-hints flag), and `$directOutput` is also taken. Partials have their own scope and aren't affected.
+- Don't share markup with `include Mage::getDesign()->getTemplateFilename(...)`. The included file shares the caller's variables, template hints don't show it, and it skips the check against `app/design`. Use a partial.
 - Over plain http, Orders and Returns doesn't get past the lookup: OpenMage sends the `guest-view` cookie as `Secure`, so the browser drops it. Test it over https (the test suite sets the cookie by hand).
 - JSON in an Alpine attribute must not contain a URL with `___SID`: core's `sessionUrlVar` cuts it out together with the `&quot;` that follows it. Build such URLs with `'_nosid' => true`, or put the JSON in a `<script type="application/json">`.
 

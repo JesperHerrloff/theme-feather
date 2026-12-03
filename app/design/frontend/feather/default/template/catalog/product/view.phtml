@@ -34,7 +34,7 @@ if ($hasOptions) {
         <p class="mt-1 text-sm text-gray-700"><?= $this->__('SKU') ?>: <?= $this->escapeHtml($product->getSku()) ?></p>
 
         <?php if ($this->getChild('reviews')): ?>
-            <div class="mt-2"><?php $reviewsUrl = '#reviews'; $formUrl = '#review-form'; include Mage::getDesign()->getTemplateFilename('feather/review/summary.phtml') ?></div>
+            <div class="mt-2"><?= $this->helper('feather/partial')->render($this, 'feather/review/summary.phtml', ['product' => $product, 'reviewsUrl' => '#reviews', 'formUrl' => '#review-form']) ?></div>
         <?php endif ?>
 
         <div class="mt-4 text-2xl" aria-live="polite" aria-atomic="true"><?= $this->getPriceHtml($product) ?></div>

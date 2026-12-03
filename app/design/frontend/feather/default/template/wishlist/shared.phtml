@@ -22,7 +22,7 @@ $items = $this->getWishlistItems();
                 <div class="min-w-48 flex-1 space-y-2">
                     <h2 class="font-semibold"><a href="<?= $this->escapeHtml($url) ?>"><?= $this->escapeHtml($name) ?></a></h2>
                     <?= $this->getPriceHtml($product, false, '-shared-' . (int) $item->getId()) ?>
-                    <?php include Mage::getDesign()->getTemplateFilename('feather/wishlist/options.phtml') ?>
+                    <?= $this->helper('feather/partial')->render($this, 'feather/wishlist/options.phtml', compact('item')) ?>
                     <?php if ($this->hasDescription($item)): ?>
                         <p class="text-sm"><?= $this->__('Comment') ?>: <?= $this->getEscapedDescription($item) ?></p>
                     <?php endif ?>

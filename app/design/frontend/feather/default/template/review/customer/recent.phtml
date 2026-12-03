@@ -19,7 +19,7 @@ if (!$this->getCollection() || !$this->count()) {
                 <a href="<?= $this->escapeHtml($this->getReviewUrl($review->getReviewId())) ?>" class="font-bold"><?= $this->escapeHtml($review->getName()) ?></a>
                 <?php if ($review->getSum()): ?>
                     <?php $percent = $review->getSum() / $review->getCount() ?>
-                    <div><?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?></div>
+                    <div><?= $this->helper('feather/partial')->render($this, 'feather/review/rating.phtml', compact('percent')) ?></div>
                 <?php endif ?>
             </li>
         <?php endforeach ?>

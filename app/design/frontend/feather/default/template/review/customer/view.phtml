@@ -13,6 +13,6 @@ $reviewUrl = null;
 <h1 class="text-3xl font-bold"><?= $this->__('Review Details') ?></h1>
 <?php if ($this->isReviewOwner() && $product && $product->getId()): ?>
     <p><?= $this->__('Product') ?>: <a href="<?= $this->escapeHtml($product->getProductUrl()) ?>"><?= $this->escapeHtml($product->getName()) ?></a></p>
-    <?php include Mage::getDesign()->getTemplateFilename('feather/review/item.phtml') ?>
+    <?= $this->helper('feather/partial')->render($this, 'feather/review/item.phtml', compact('review', 'votes', 'headingLevel', 'reviewUrl')) ?>
 <?php endif ?>
 <p><a href="<?= $this->escapeHtml($this->getBackUrl()) ?>"><?= $this->__('Back to My Reviews') ?></a></p>

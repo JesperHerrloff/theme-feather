@@ -39,7 +39,7 @@ $tracking = fn($model) => $this->escapeHtml($this->helper('shipping')->getTracki
         $tableId = 'shipment-items-' . (int) $shipment->getId();
         $caption = $this->__('Items Shipped');
         $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Qty Shipped' => 'right'];
-        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
         ?>
             <tbody>
                 <?php foreach ($shipment->getAllItems() as $item): ?>

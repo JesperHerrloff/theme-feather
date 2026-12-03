@@ -5,4 +5,4 @@
  *
  * @var Mage_Checkout_Block_Cart_Item_Renderer $this
  */
-include Mage::getDesign()->getTemplateFilename('checkout/onepage/review/item.phtml');
+echo $this->helper('feather/partial')->render($this, 'checkout/onepage/review/item.phtml');

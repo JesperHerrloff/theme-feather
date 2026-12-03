@@ -13,12 +13,12 @@ $creditmemos = $this->getCreditmemo() ? [$this->getCreditmemo()] : $order->getCr
     <section class="space-y-4 break-inside-avoid-page" aria-labelledby="creditmemo-<?= (int) $creditmemo->getId() ?>">
         <h2 id="creditmemo-<?= (int) $creditmemo->getId() ?>" class="text-2xl font-bold"><?= $this->__('Refund #%s', $this->escapeHtml($creditmemo->getIncrementId())) ?></h2>
         <?php $shippingHtml = $order->getIsVirtual() ? '' : $creditmemo->getShippingAddress()->format('html') ?>
-        <?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+        <?= $this->helper('feather/partial')->render($this, 'feather/sales/print-info.phtml', compact('order', 'shippingHtml')) ?>
         <?php
         $tableId = 'creditmemo-items-' . (int) $creditmemo->getId();
         $caption = $this->__('Items Refunded');
         $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right', 'Discount Amount' => 'right', 'Row Total' => 'right'];
-        include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+        echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
         ?>
             <tbody>
                 <?php foreach ($creditmemo->getAllItems() as $item): ?>

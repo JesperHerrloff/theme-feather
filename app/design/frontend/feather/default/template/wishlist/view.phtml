@@ -33,7 +33,7 @@ $count = count($items);
                     <div class="min-w-48 flex-1 space-y-2">
                         <h2 class="font-semibold"><a href="<?= $this->escapeHtml($url) ?>"><?= $this->escapeHtml($name) ?></a></h2>
                         <?= $this->getPriceHtml($product, false, '-wishlist-' . $itemId) ?>
-                        <?php include Mage::getDesign()->getTemplateFilename('feather/wishlist/options.phtml') ?>
+                        <?= $this->helper('feather/partial')->render($this, 'feather/wishlist/options.phtml', compact('item')) ?>
                         <div>
                             <label for="wishlist-comment-<?= $itemId ?>" class="block text-sm font-medium"><?= $this->__('Comment') ?><span class="sr-only">, <?= $this->escapeHtml($name) ?></span></label>
                             <textarea id="wishlist-comment-<?= $itemId ?>" name="description[<?= $itemId ?>]" rows="2" class="field max-w-md"><?= $this->hasDescription($item) ? $this->getEscapedDescription($item) : '' ?></textarea>

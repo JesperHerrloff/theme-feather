@@ -14,7 +14,7 @@ $payment = false;
         <section class="space-y-4 break-inside-avoid-page" aria-labelledby="shipment-<?= (int) $shipment->getId() ?>">
             <h2 id="shipment-<?= (int) $shipment->getId() ?>" class="text-2xl font-bold"><?= $this->__('Shipment #%s', $this->escapeHtml($shipment->getIncrementId())) ?></h2>
             <?php $shippingHtml = $this->getShipmentAddressFormattedHtml($shipment) ?>
-            <?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+            <?= $this->helper('feather/partial')->render($this, 'feather/sales/print-info.phtml', compact('order', 'shippingHtml', 'payment')) ?>
             <?php if ($tracks = $this->getShipmentTracks($shipment)): ?>
                 <table class="border-collapse">
                     <caption class="text-left font-bold"><?= $this->__('Tracking Number(s):') ?></caption>
@@ -38,7 +38,7 @@ $payment = false;
             $tableId = 'shipment-items-' . (int) $shipment->getId();
             $caption = $this->__('Items Shipped');
             $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Qty Shipped' => 'right'];
-            include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+            echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
             ?>
                 <tbody>
                     <?php foreach ($this->getShipmentItems($shipment) as $item): ?>

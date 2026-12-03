@@ -7,7 +7,7 @@
 $products = $this->getMyProducts();
 $tag = $this->getTagInfo();
 $confirm = $this->escapeHtml(json_encode($this->__('Are you sure you want to delete this tag?')));
-$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+$partial = $this->helper('feather/partial');
 // grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4, beside the account menu on large screens.
 $imageSizes = '(min-width: 64rem) 12rem, (min-width: 48rem) calc(33vw - 2.5rem), calc(50vw - 1.75rem)';
 $headingTag = 'h2';
@@ -22,7 +22,7 @@ $headingTag = 'h2';
     <?= $this->getToolbarHtml() ?>
     <ul class="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
         <?php foreach ($products as $position => $product): ?>
-            <li><?php include $card ?></li>
+            <li><?= $partial->render($this, 'feather/product/card.phtml', compact('product', 'position', 'headingTag', 'imageSizes')) ?></li>
         <?php endforeach ?>
     </ul>
     <?= $this->getToolbarHtml() ?>

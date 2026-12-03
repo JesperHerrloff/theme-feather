@@ -1,6 +1,6 @@
 <?php
 /**
- * A titled section of product cards (related products, up-sells, cross-sells). Set $products,
+ * A titled section of product cards (related products, up-sells, cross-sells). Pass $products,
  * $sectionId, $title and, optionally, $intro and $afterCard (a function printing extra markup
  * under a card, given the product).
  *
@@ -11,7 +11,7 @@
  * @var string|null $intro
  * @var callable|null $afterCard
  */
-$card = Mage::getDesign()->getTemplateFilename('feather/product/card.phtml');
+$partial = $this->helper('feather/partial');
 $headingTag = 'h3';
 // grid-cols-2 gap-6 md:grid-cols-4, in the page's content width.
 $imageSizes = '(min-width: 80rem) 18rem, (min-width: 48rem) calc(25vw - 1.875rem), calc(50vw - 1.75rem)';
@@ -24,7 +24,7 @@ $imageSizes = '(min-width: 80rem) 18rem, (min-width: 48rem) calc(25vw - 1.875rem
     <ul class="grid grid-cols-2 gap-6 md:grid-cols-4">
         <?php foreach ($products as $position => $product): ?>
             <li class="flex flex-col">
-                <?php $position = 10 + (int) $position; include $card ?>
+                <?= $partial->render($this, 'feather/product/card.phtml', ['product' => $product, 'position' => 10 + (int) $position, 'headingTag' => $headingTag, 'imageSizes' => $imageSizes]) ?>
                 <?php if (!empty($afterCard)) { $afterCard($product); } ?>
             </li>
         <?php endforeach ?>

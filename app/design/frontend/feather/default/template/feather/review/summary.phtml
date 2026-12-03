@@ -1,7 +1,7 @@
 <?php
 /**
  * Rating and number of reviews for $product, linking to $reviewsUrl (the reviews section or page).
- * With no reviews: a link to the review form. Set $product and $reviewsUrl before including.
+ * With no reviews: a link to the review form. Pass $product, $reviewsUrl and $formUrl.
  *
  * @var Mage_Core_Block_Template $this
  * @var Mage_Catalog_Model_Product $product
@@ -20,7 +20,7 @@ $count = (int) $summary->getReviewsCount();
 <p class="flex flex-wrap items-center gap-x-3 text-sm">
     <?php if ($count): ?>
         <?php if ($percent = (float) $summary->getRatingSummary()): ?>
-            <?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?>
+            <?= $this->helper('feather/partial')->render($this, 'feather/review/rating.phtml', compact('percent')) ?>
         <?php endif ?>
         <a href="<?= $this->escapeHtml($reviewsUrl) ?>"><?= $count === 1 ? $this->__('1 Review') : $this->__('%d Review(s)', $count) ?></a>
     <?php else: ?>

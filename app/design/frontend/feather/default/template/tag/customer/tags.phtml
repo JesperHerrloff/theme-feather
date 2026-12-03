@@ -11,7 +11,7 @@ $url = fn($tag) => $this->getUrl('tag/customer/view', ['tagId' => $tag->getTagId
 <h1 class="text-3xl font-bold"><?= $this->__('My Tags') ?></h1>
 <?php if ($tags): ?>
     <p><?= $this->__('Click on a tag to view your corresponding products.') ?></p>
-    <?php include Mage::getDesign()->getTemplateFilename('feather/tag/cloud.phtml') ?>
+    <?= $this->helper('feather/partial')->render($this, 'feather/tag/cloud.phtml', compact('tags', 'url')) ?>
 <?php else: ?>
     <p><?= $this->__('You have not tagged any products yet.') ?></p>
 <?php endif ?>

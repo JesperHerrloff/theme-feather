@@ -4,4 +4,4 @@
  *
  * @var Mage_Bundle_Block_Catalog_Product_Price $this
  */
-include Mage::getDesign()->getTemplateFilename('catalog/product/price.phtml');
+echo $this->helper('feather/partial')->render($this, 'catalog/product/price.phtml');

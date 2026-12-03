@@ -17,7 +17,7 @@ $headingLevel = 3;
         <ul class="space-y-6">
             <?php foreach ($collection as $review): ?>
                 <?php $votes = $review->getRatingVotes(); $reviewUrl = $this->getReviewUrl($review->getId()) ?>
-                <li class="border-b border-gray-200 pb-6"><?php include Mage::getDesign()->getTemplateFilename('feather/review/item.phtml') ?></li>
+                <li class="border-b border-gray-200 pb-6"><?= $this->helper('feather/partial')->render($this, 'feather/review/item.phtml', compact('review', 'votes', 'headingLevel', 'reviewUrl')) ?></li>
             <?php endforeach ?>
         </ul>
         <?php if ($toolbar): ?>

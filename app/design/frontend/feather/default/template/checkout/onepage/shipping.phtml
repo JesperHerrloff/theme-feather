@@ -10,4 +10,4 @@ $customer = $this->getCustomer();
 $addresses = $loggedIn ? $customer->getAddresses() : [];
 $selected = $address->getCustomerAddressId() ?: ($loggedIn && $customer->getDefaultShipping() ? $customer->getDefaultShipping() : '');
 $type = 'shipping';
-include Mage::getDesign()->getTemplateFilename('feather/checkout/address.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/checkout/address.phtml', compact('type', 'address', 'loggedIn', 'customer', 'addresses', 'selected'));

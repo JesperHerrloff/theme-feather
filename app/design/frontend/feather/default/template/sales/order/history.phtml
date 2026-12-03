@@ -7,7 +7,7 @@ $orders = $this->getOrders();
 <h1 class="text-3xl font-bold"><?= $this->__('My Orders') ?></h1>
 <?php if ($orders->getSize()): ?>
     <?php $tableId = 'my-orders'; $caption = '<span class="sr-only">' . $this->__('My Orders') . '</span>' ?>
-    <?php include Mage::getDesign()->getTemplateFilename('feather/sales/orders.phtml') ?>
+    <?= $this->helper('feather/partial')->render($this, 'feather/sales/orders.phtml', compact('orders', 'tableId', 'caption')) ?>
     <?= $this->getPagerHtml() ?>
 <?php else: ?>
     <p><?= $this->__('You have placed no orders.') ?></p>

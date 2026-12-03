@@ -1,16 +1,18 @@
 <?php
 /**
- * Order list for history and the dashboard's recent orders. Set $orders, $tableId and $caption.
+ * Order list for history and the dashboard's recent orders. Pass $orders, $tableId and $caption.
  * The order number is the row header; the links name the order for screen readers.
  *
  * @var Mage_Sales_Block_Order_History|Mage_Sales_Block_Order_Recent $this
  * @var iterable<Mage_Sales_Model_Order> $orders
+ * @var string $tableId
+ * @var string $caption HTML
  */
 $columns = ['Order #' => 'left', 'Date' => 'left', 'Ship To' => 'left', 'Order Total' => 'right', 'Order Status' => 'left', 'Actions' => 'left'];
 $cell = 'border-t border-gray-200 px-3 py-2 align-top';
 /** @var Mage_Sales_Helper_Reorder $reorder */
 $reorder = $this->helper('sales/reorder');
-include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
 ?>
     <tbody>
         <?php foreach ($orders as $order): ?>

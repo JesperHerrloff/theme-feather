@@ -26,4 +26,4 @@ $afterCard = function ($product) use ($main) {
     </label>
     <?php
 };
-include Mage::getDesign()->getTemplateFilename('feather/product/section.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/product/section.phtml', compact('products', 'sectionId', 'title', 'intro', 'afterCard'));

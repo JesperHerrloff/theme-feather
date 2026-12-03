@@ -17,7 +17,7 @@ $collection = $this->getCollection();
                 <h2 class="font-semibold"><a href="<?= $this->escapeHtml($this->getProductLink() . 'id/' . (int) $review->getEntityPkValue()) ?>"><?= $this->escapeHtml($review->getName()) ?></a></h2>
                 <p class="text-sm text-gray-700"><?= $this->dateFormat($review->getReviewCreatedAt()) ?></p>
                 <?php if ($review->getCount() && ($percent = $review->getSum() / $review->getCount())): ?>
-                    <?php include Mage::getDesign()->getTemplateFilename('feather/review/rating.phtml') ?>
+                    <?= $this->helper('feather/partial')->render($this, 'feather/review/rating.phtml', compact('percent')) ?>
                 <?php endif ?>
                 <p><?= $this->escapeHtml(Mage::helper('core/string')->truncate((string) $review->getDetail(), 100)) ?></p>
                 <p><a href="<?= $this->escapeHtml($this->getReviewLink() . 'id/' . (int) $review->getReviewId()) ?>"><?= $this->__('View Details') ?><span class="sr-only">: <?= $this->escapeHtml($review->getName()) ?></span></a></p>

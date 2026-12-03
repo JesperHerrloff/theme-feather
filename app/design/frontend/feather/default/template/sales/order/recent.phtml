@@ -15,7 +15,7 @@ $orders = $this->getOrders();
     </div>
     <?php if (count($orders->getItems())): ?>
         <?php $tableId = 'recent-orders'; $caption = '<span class="sr-only">' . $this->__('Recent Orders') . '</span>' ?>
-        <?php include Mage::getDesign()->getTemplateFilename('feather/sales/orders.phtml') ?>
+        <?= $this->helper('feather/partial')->render($this, 'feather/sales/orders.phtml', compact('orders', 'tableId', 'caption')) ?>
     <?php else: ?>
         <p><?= $this->__('You have placed no orders.') ?></p>
     <?php endif ?>

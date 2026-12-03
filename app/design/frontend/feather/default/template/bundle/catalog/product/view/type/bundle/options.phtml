@@ -1,7 +1,7 @@
 <?php
 /**
  * Options of a bundle product. Each option is rendered by its type's block (select, radio,
- * checkbox, multi), whose templates include feather/bundle/option.phtml. featherBundle reads core's
+ * checkbox, multi), whose templates render the partial feather/bundle/option.phtml. featherBundle reads core's
  * bundle JSON, sums the chosen selections times their quantity into the featherPrice store, which
  * shows the total in "Price as configured", and switches the quantity field when the selection
  * changes. Tier prices of selections are not included in the live total; the cart applies them.

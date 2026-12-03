@@ -8,12 +8,12 @@ $order = $this->getOrder();
 ?>
 <h1 class="text-3xl font-bold"><?= $this->__('Order #%s', $this->escapeHtml($order->getRealOrderId())) ?></h1>
 <p><?= $this->__('Order Date: %s', $this->formatDate($order->getCreatedAtStoreDate(), 'long')) ?></p>
-<?php include Mage::getDesign()->getTemplateFilename('feather/sales/print-info.phtml') ?>
+<?= $this->helper('feather/partial')->render($this, 'feather/sales/print-info.phtml', ['order' => $order]) ?>
 <?php
 $tableId = 'order-items';
 $caption = $this->__('Items Ordered');
 $columns = ['Product Name' => 'left', 'SKU' => 'left', 'Price' => 'right', 'Qty' => 'right', 'Subtotal' => 'right'];
-include Mage::getDesign()->getTemplateFilename('feather/sales/table-head.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/sales/table-head.phtml', compact('tableId', 'caption', 'columns'));
 ?>
     <tbody>
         <?php foreach ($order->getItemsCollection() as $item): ?>

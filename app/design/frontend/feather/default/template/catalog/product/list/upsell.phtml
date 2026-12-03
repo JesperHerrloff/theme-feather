@@ -10,4 +10,4 @@ if (!count($products)) {
 }
 $sectionId = 'upsell-products';
 $title = $this->__('You may also be interested in the following product(s)');
-include Mage::getDesign()->getTemplateFilename('feather/product/section.phtml');
+echo $this->helper('feather/partial')->render($this, 'feather/product/section.phtml', compact('products', 'sectionId', 'title'));
