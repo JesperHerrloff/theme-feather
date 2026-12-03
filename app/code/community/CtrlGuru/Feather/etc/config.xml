@@ -9,7 +9,7 @@
 <config>
     <modules>
         <CtrlGuru_Feather>
-            <version>0.4.1</version>
+            <version>0.5.0</version>
         </CtrlGuru_Feather>
     </modules>
     <global>
