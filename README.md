@@ -34,7 +34,7 @@ Feather requires `magento-hackathon/magento-composer-installer`, which OpenMage 
            { "type": "vcs", "url": "https://github.com/JesperHerrloff/theme-feather" }
        ],
        "require": {
-           "ctrlguru/feather": "^0.5"
+           "ctrlguru/feather": "^0.6"
        },
        "extra": {
            "magento-deploystrategy-overwrite": {
