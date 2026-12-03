@@ -186,16 +186,50 @@ php path/to/feather/tests/fixtures/product-links.php      # feather-related and 
 - Contrast of the store's own colours and images.
 - The CMS content written in the admin.
 
+## Child themes
+
+A child theme is a design package of its own. Its `etc/theme.xml` has `<parent>feather/default</parent>`, and `feather/general/package` is set to its package. Templates, layout and skin files are looked up in the child theme first and then in Feather.
+
+### CSS and JS
+
+Feather's CSS bundles only contain classes that Feather's templates use. A child theme with templates of its own therefore builds its own bundles with Feather's build. The Composer package includes `src/`, `build/` and `package.json` for this. They stay in `vendor/ctrlguru/feather`, since `extra.map` doesn't place them.
+
+In the child theme's repository, add Feather's build tools as devDependencies, at the versions in Feather's `package.json`: `@tailwindcss/cli`, `tailwindcss` and `esbuild`. Then build from the child theme's root:
+
+```bash
+node vendor/ctrlguru/feather/build/build.mjs --theme nmc/default
+node vendor/ctrlguru/feather/build/build.mjs --theme nmc/default --watch
+```
+
+`--theme` is the child theme's `<package>/<theme>`. `--root` sets the child theme's root if it isn't the current folder. The build tools are looked up from the root.
+
+| In the child theme's root | What the build does with it |
+|---|---|
+| `app/design/frontend/<package>/<theme>/template/` | A template at the same path as one of Feather's is read by the same bundles as Feather's. |
+| `src/css/theme.css` | Included in every bundle: `@theme` tokens, `@utility`, and `@source` for the child theme's own template folders and blocks. |
+| `src/css/bundles/<name>.css` | Included in bundle `<name>` only. A name Feather doesn't have becomes a new bundle on Feather's `base.css`. |
+| `src/js/bundles/<name>.js` | The child theme's components, built together with Feather's bundle of the same name. |
+| `skin/frontend/<package>/<theme>/css/`, `js/` | The output. Check it in and add it to `extra.map`. |
+
+- **One CSS file per page.** Every CSS bundle is built, and each one has Feather's bundle, the child theme's templates and its own CSS in a single Tailwind run.
+- **JS only where needed.** A JS bundle is only built where the child theme has a source file. Other page types and `js/alpine.js` use Feather's files through the design fallback.
+- **Alpine.** A child bundle registers its components on `alpine:init` and doesn't import Alpine; the build stops if it does. Feather's components can be imported as `@ctrlguru/feather/components/<name>.js`.
+- **Layers.** CSS outside a layer wins over every utility. Put rules in `@layer base` or write them as `@utility`.
+- **Rebuild after a Feather update**, since the bundles contain Feather's CSS and JS.
+- **New template files.** The build only adds a template path that exists when it starts. A new template at one of Feather's paths needs a new build, or a restart of `--watch`.
+- **Where Feather must be.** Feather has to be in a folder below the child theme's root, as `vendor/` is: Tailwind looks up `tailwindcss` from Feather's CSS files.
+
 ## Development
 
 ```bash
 npm ci
 npm run build                 # CSS and JS for all bundles to skin/frontend/feather/default/
 npm run watch                 # rebuild on changes
+npm run test:child            # builds a small child theme in tests/results/ and checks its bundles
 BASE_URL=http://your-store.test npm run test:a11y -- --screenshots
 ```
 
-The built files in `skin/` are checked in, so the store doesn't need Node. `node_modules`, `src`, `build` and `tests` are left out of the Composer archive.
+The built files in `skin/` are checked in, so the store doesn't need Node. `node_modules`, `tests` and `package-lock.json` are left out of the Composer archive. `src`, `build` and `package.json` are included for child themes.
 
 A new template has to be covered by an `@source` in the bundle that renders it. Otherwise its classes are missing from the CSS. The shared sources (page shell, header, menu, footer, blocks) are in `src/css/base.css`, and the page-type ones in `src/css/bundles/*.css`.
 

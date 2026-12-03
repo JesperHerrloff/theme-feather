@@ -19,6 +19,6 @@
         ]
     },
     "archive": {
-        "exclude": ["/node_modules", "/src", "/build", "/tests", "/package.json", "/package-lock.json"]
+        "exclude": ["/node_modules", "/tests", "/package-lock.json"]
     }
 }

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build/build.mjs",
     "watch": "node build/build.mjs --watch",
-    "test:a11y": "node tests/a11y.mjs"
+    "test:a11y": "node tests/a11y.mjs",
+    "test:child": "node tests/child-build.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
