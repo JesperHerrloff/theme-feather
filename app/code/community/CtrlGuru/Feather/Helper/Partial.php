@@ -15,9 +15,14 @@ declare(strict_types=1);
  * the same path. Template path hints show the partial's own file. Like
  * Mage_Core_Block_Template::fetchView(), it refuses files outside app/design.
  *
- * A partial costs much less than a block (no events, no block cache lookup, no layout), so it suits
- * markup repeated in a loop. Use a block in the layout instead when other modules or layout XML
- * should be able to move, remove or replace the markup.
+ * Design > Feather > Render partials as chooses how:
+ *
+ * - partial (default): the file is included directly. No events, no layout, no block cache: the
+ *   cheapest way, for markup repeated in a loop.
+ * - block: each partial is rendered through a block of type feather/partial named after the
+ *   template (getBlockName(): feather/product/card.phtml is feather.partial.feather.product.card),
+ *   so extensions get core's block events and layout XML can reach it. See
+ *   CtrlGuru_Feather_Block_Partial. The HTML is the same; it costs some µs more per partial.
  */
 class CtrlGuru_Feather_Helper_Partial extends Mage_Core_Helper_Abstract
 {
@@ -28,11 +33,48 @@ class CtrlGuru_Feather_Helper_Partial extends Mage_Core_Helper_Abstract
      */
     protected array $_files = [];
 
+    public const XML_PATH_RENDER = 'feather/general/partial_render';
+    public const RENDER_PARTIAL = 'partial';
+    public const RENDER_BLOCK = 'block';
+    public const BLOCK_NAME_PREFIX = 'feather.partial.';
+
     /**
+     * @var array<int, array<string, bool>> Per layout: whether its XML removes a partial's block
+     */
+    protected array $_removed = [];
+
+    /**
+     * Renders a partial in the way the store's configuration chooses (see the class comment).
+     *
      * @param string $template Path below the theme's template folder, e.g. 'feather/product/card.phtml'
      * @param array<string, mixed> $vars Variables for the partial (a key 'this' is ignored)
      */
     public function render(Mage_Core_Block_Template $block, string $template, array $vars = []): string
+    {
+        return $this->isBlockMode()
+            ? $this->_renderBlock($block, $template, $vars)
+            : $this->fetch($block, $template, $vars);
+    }
+
+    public function isBlockMode(): bool
+    {
+        return Mage::getStoreConfig(self::XML_PATH_RENDER) === self::RENDER_BLOCK;
+    }
+
+    /**
+     * Name of the block a partial is rendered through in block mode.
+     */
+    public function getBlockName(string $template): string
+    {
+        return self::BLOCK_NAME_PREFIX . str_replace('/', '.', (string) preg_replace('/\.phtml$/', '', $template));
+    }
+
+    /**
+     * Includes the partial's file for the block, in a scope of its own. Both modes end here.
+     *
+     * @param array<string, mixed> $vars
+     */
+    public function fetch(Mage_Core_Block_Template $block, string $template, array $vars = []): string
     {
         $relative = $this->_resolve($template, $block->getArea());
         if ($relative === false) {
@@ -66,6 +108,44 @@ class CtrlGuru_Feather_Helper_Partial extends Mage_Core_Helper_Abstract
             }
             Varien_Profiler::stop($relative);
         }
+    }
+
+    /**
+     * Block mode: a block declared in the layout under the partial's name is used as it is (its
+     * template, or any other change layout XML made). Otherwise one is created and reused for every
+     * call on the page. <remove name="..."/> in the layout leaves the partial out.
+     *
+     * @param array<string, mixed> $vars
+     */
+    protected function _renderBlock(Mage_Core_Block_Template $block, string $template, array $vars): string
+    {
+        $layout = $block->getLayout() ?: Mage::app()->getLayout();
+        $name = $this->getBlockName($template);
+        $partial = $layout->getBlock($name);
+        if (!$partial) {
+            if ($this->_isRemoved($layout, $name)) {
+                return '';
+            }
+            $partial = $layout->createBlock('feather/partial', $name)->setTemplate($template);
+        }
+        if (!$partial instanceof CtrlGuru_Feather_Block_Partial) {
+            // A block of another type under this name replaces the partial: it gets the variables as
+            // a template's, but $this is that block.
+            return $partial instanceof Mage_Core_Block_Template ? $partial->assign($vars)->toHtml() : $partial->toHtml();
+        }
+        // The cache key belongs to one call: an observer sets it again for each (see the block).
+        return $partial->unsetData('cache_key')->setPartialBlock($block)->setPartialVars($vars)->toHtml();
+    }
+
+    protected function _isRemoved(Mage_Core_Model_Layout $layout, string $name): bool
+    {
+        $id = spl_object_id($layout);
+        if (!isset($this->_removed[$id][$name])) {
+            $xml = $layout->getNode();
+            $this->_removed[$id][$name] = $xml instanceof SimpleXMLElement
+                && (bool) $xml->xpath('//remove[@name="' . $name . '"]');
+        }
+        return $this->_removed[$id][$name];
     }
 
     /**

@@ -40,6 +40,17 @@
                             <show_in_website>1</show_in_website>
                             <show_in_store>1</show_in_store>
                         </log_legacy_templates>
+                        <partial_render translate="label comment" module="feather">
+                            <label>Render partials as</label>
+                            <comment>Partials are markup shared by templates, such as the product card. Blocks give extensions core's block events (core_block_abstract_to_html_before/after) and let layout XML change or remove a partial (block feather.partial.&lt;template path with dots&gt;). The HTML is the same; blocks cost a little more per partial.</comment>
+                            <frontend_type>select</frontend_type>
+                            <source_model>feather/system_config_source_partialRender</source_model>
+                            <config_path>feather/general/partial_render</config_path>
+                            <sort_order>40</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>1</show_in_website>
+                            <show_in_store>1</show_in_store>
+                        </partial_render>
                     </fields>
                 </feather>
             </groups>

@@ -129,6 +129,9 @@
                 <!-- Logs templates from base/default rendered on Feather pages, the layout's JS and css
                      files Feather leaves out, and <reference> names with no block on the page (var/log/feather.log). -->
                 <log_legacy_templates>0</log_legacy_templates>
+                <!-- partial: shared template markup is included directly. block: through blocks of type
+                     feather/partial, for extensions that need block events or layout XML. -->
+                <partial_render>partial</partial_render>
             </general>
             <head>
                 <!-- Child blocks in head that are printed. The rest (e.g. optional_zip_countries) are skipped. -->

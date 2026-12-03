@@ -143,7 +143,18 @@ To find what's left to port, turn on System > Configuration > Design > Feather >
   <?= $partial->render($this, 'feather/product/card.phtml', ['product' => $product, 'position' => $i]) ?>
   ```
 
-  The partial runs with `$this` bound to the block, as its template would, but in a scope of its own. It sees only the variables passed to it, and it can't change the caller's. Each partial lists its variables in its docblock. Partials are found through the design fallback, so a child theme overrides one by putting a file at the same path, as with any template. Template path hints show the partial's own file, and files outside `app/design` are refused, as `fetchView()` does. A partial is much cheaper than a block (a few µs against the card's own 0.2 ms), so it suits markup repeated in a loop. The cost is that layout XML can't move or replace it, and no `core_block_abstract_to_html_*` events fire for it. Markup that other modules should reach goes in a block.
+  The partial runs with `$this` bound to the block, as its template would, but in a scope of its own. It sees only the variables passed to it, and it can't change the caller's. Each partial lists its variables in its docblock. Partials are found through the design fallback, so a child theme overrides one by putting a file at the same path, as with any template. Template path hints show the partial's own file, and files outside `app/design` are refused, as `fetchView()` does. A partial costs a few µs, against the card's own 0.15 ms. That makes it cheap enough for markup repeated in a loop.
+
+  **Partials or blocks.** System > Configuration > Design > Feather > Render partials as chooses how partials are rendered, per store view:
+  - **Partials (default).** The file is included directly. No block events fire for it, and layout XML can't reach it.
+  - **Blocks.** Each partial is rendered through a block of type `feather/partial`. The block is named after the template, with slashes as dots: `feather/product/card.phtml` becomes `feather.partial.feather.product.card`. The template and the HTML are the same in both modes: `$this` in the partial is still the calling block.
+
+  Turn Blocks on for extensions that need the standard ways in:
+  - `core_block_abstract_to_html_before` and `_after` fire for every partial. `getPartialBlock()` is the calling block, `getPartialVars()` the variables (`_before` may change them with `setPartialVars()`), and the transport of `_after` changes the HTML.
+  - In layout XML, `<remove name="feather.partial.…"/>` leaves a partial out. A block of type `feather/partial` declared under that name with another template replaces it.
+  - Core's block cache works per call: an observer of `_before` sets `cache_key`, `cache_lifetime` and `cache_tags` on the block. Without a `cache_key` the block is never cached, since one block renders different content on every call. The key has to cover everything the HTML depends on (for the product card: store, currency, customer group, date, the page URL in the add-to-cart link, and the product). A form key in cached HTML has to be swapped.
+
+  Measured on a page with 36 product cards, Blocks costs about 10 µs more per card (0.3 ms per page). Page times are the same within the noise, with both the file and the Redis cache. Template path hints show the partial's file in both modes. With Blocks, disabling the module output of `CtrlGuru_Feather` (Advanced > Disable Modules Output) also removes the partials, as it does for any of Feather's blocks.
 - **Forms.** All forms post the same way as in core, with form key, so the controllers don't need changes. The toolbar is a GET form with an Apply button, not auto-submit on change.
 - **Prices.** The `featherPrice` store (`src/js/components/price.js`) adds up the parts a product page sets: configurable options, custom options, downloadable links and bundle selections. Tier prices are shown but not used in the live total, as in core's bundle price.
 - **Date of birth.** Core reads `dob` as one field in the locale's date format. Feather shows day, month and year fields in the locale's order, and an observer (`controller_action_predispatch` of registration, account edit and the checkout's billing step) puts them together into `dob` in that format before core reads it.
@@ -191,7 +202,8 @@ php path/to/feather/tests/fixtures/product-links.php      # feather-related and 
 - a child theme's override, and the fallback when it has none;
 - refused and missing files;
 - exceptions;
-- template hints.
+- template hints;
+- with Blocks: the same HTML, block events, `<remove>` and a block declared in the layout, and the block cache per call.
 
 It writes a few templates to Feather's theme and to a test theme, and deletes them afterwards.
 

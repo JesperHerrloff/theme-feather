@@ -14,7 +14,7 @@ Feather (`ctrlguru/feather`) is an OpenMage 20.x frontend theme without Prototyp
 | `app/code/community/CtrlGuru/Feather/etc/config.xml` | Module config. `default/feather/supported` lists the page handles, AJAX actions, payment methods and product types that render with Feather. Everything else falls back. |
 | `app/code/community/CtrlGuru/Feather/Helper/Data.php` | Decides whether a request keeps Feather or falls back. |
 | `app/code/community/CtrlGuru/Feather/Model/Observer.php` | The fallback switch (`controller_action_predispatch`, `controller_action_layout_load_before`), translations reloaded for fallback pages, `dob` and related-product form glue, and the `feather.log` checks. |
-| `app/code/community/CtrlGuru/Feather/Helper/Partial.php` | Renders template partials (see below). |
+| `app/code/community/CtrlGuru/Feather/Helper/Partial.php`, `Block/Partial.php` | Render template partials, directly or through a block per partial (see below). |
 | `app/code/community/CtrlGuru/Feather/Block/` | Blocks that replace core's: the head (bundles instead of `addJs`/`addCss`), messages, top menu, review list, CMS page, select options. |
 | `app/design/frontend/feather/default/layout/` | Layout. These files replace base files with the same name. Containers are named `feather.*`. |
 | `app/design/frontend/feather/default/template/<core path>` | Templates at core's paths, used by core's blocks. |
@@ -36,7 +36,7 @@ Feather (`ctrlguru/feather`) is an OpenMage 20.x frontend theme without Prototyp
   <?= $partial->render($this, 'feather/product/card.phtml', ['product' => $product, 'position' => $i]) ?>
   ```
 
-  A partial runs with `$this` bound to the block, but in a scope of its own: it sees only what you pass it. It is found through the design fallback, shows up in template path hints, and must be under `app/design`. Each partial's docblock lists its inputs (`@var`). Keep that list in step when you change what a partial reads. Use a real block in the layout instead when other modules or layout XML should be able to move or replace the markup.
+  A partial runs with `$this` bound to the block, but in a scope of its own: it sees only what you pass it. It is found through the design fallback, shows up in template path hints, and must be under `app/design`. Each partial's docblock lists its inputs (`@var`). Keep that list in step when you change what a partial reads. The setting Design > Feather > Render partials as can render every partial through a block named `feather.partial.<template path with dots>` (type `feather/partial`) instead. That gives extensions core's block events, layout `<remove>` and the block cache per call. A partial must therefore render the same either way: don't rely on anything but `$this` and the variables passed. `tests/partial.php` covers both modes.
 - **Children by name.** Templates render children with `getChildHtml('name')`. The no-argument form renders every child that any module adds. Use it only where core means exactly that, as in the checkout success page and payment info.
 - **Variable names.** A template runs inside `fetchView()`, so don't name a variable `$hints` or `$directOutput`. Partials don't have this problem.
 - **URLs in Alpine attributes.** A URL inside JSON in an Alpine attribute needs `'_nosid' => true`. Otherwise core's `___SID` handling cuts the attribute apart.
